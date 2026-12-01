@@ -2,7 +2,7 @@
 
 **The community home for UAE Open Finance**
 
-[![Build](https://github.com/openfinance-os/community-website/actions/workflows/build.yml/badge.svg)](https://github.com/openfinance-os/community-website/actions/workflows/build.yml)
+[![CI](https://github.com/openfinance-os/community-website/actions/workflows/ci.yml/badge.svg)](https://github.com/openfinance-os/community-website/actions/workflows/ci.yml)
 [![Observatory Update](https://github.com/openfinance-os/community-website/actions/workflows/observatory-update.yml/badge.svg)](https://github.com/openfinance-os/community-website/actions/workflows/observatory-update.yml)
 
 ---
@@ -133,7 +133,7 @@ Brand assets are in `/brand/`. See `/brand/logo-preview.html` for the complete v
 | Primary Light | `#1A6B6B` | Gradients, hover states |
 | Accent | `#E8A85C` | Highlights, CTAs |
 
-**Typography:** DM Sans (body) + Fraunces (headings)
+**Typography:** DM Sans (display & UI) + JetBrains Mono (code & data)
 
 ## Contributing
 
@@ -164,7 +164,7 @@ We welcome contributions! See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidel
 
 - **Framework:** [Astro 7.3](https://astro.build)
 - **Styling:** CSS with custom properties
-- **Fonts:** DM Sans, Fraunces, JetBrains Mono
+- **Fonts:** DM Sans, JetBrains Mono
 - **Hosting:** Cloudflare Pages
 - **CI/CD:** GitHub Actions
 

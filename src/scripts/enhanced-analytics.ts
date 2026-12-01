@@ -13,6 +13,41 @@ import { outboundAttempt } from '../lib/engagement-events';
 
 // Types are declared in analytics.ts
 
+const MAX_POSTHOG_WAIT_ATTEMPTS = 50;
+const POSTHOG_POLL_INTERVAL_MS = 100;
+
+function safeSessionGet(key: string): string | null {
+  try {
+    return window.sessionStorage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string, value: string): void {
+  try {
+    window.sessionStorage?.setItem(key, value);
+  } catch {
+    // Storage can be unavailable (private mode, blocked site data).
+  }
+}
+
+function onPageLeave(callback: () => void): void {
+  let fired = false;
+  const runOnce = () => {
+    if (fired) return;
+    fired = true;
+    callback();
+  };
+
+  window.addEventListener('pagehide', runOnce, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      runOnce();
+    }
+  });
+}
+
 /**
  * Initialize all enhanced analytics features
  * Should be called once per page load
@@ -25,7 +60,9 @@ export function initEnhancedAnalytics(): void {
   if (window.__enhancedAnalyticsInitialized) return;
   window.__enhancedAnalyticsInitialized = true;
 
-  // Wait for PostHog to be ready
+  // Wait for PostHog to be ready, with a bounded retry limit so pages without
+  // PostHog (localhost, previews, ad blockers) do not poll indefinitely.
+  let attempts = 0;
   const initWhenReady = () => {
     if (window.posthog) {
       captureUTMParameters();
@@ -34,16 +71,16 @@ export function initEnhancedAnalytics(): void {
       initEngagementTracking();
       initOutboundLinkTracking();
       initPerformanceTracking();
-    } else {
-      // Retry after a short delay if PostHog isn't loaded yet
-      setTimeout(initWhenReady, 100);
+    } else if (attempts < MAX_POSTHOG_WAIT_ATTEMPTS) {
+      attempts += 1;
+      setTimeout(initWhenReady, POSTHOG_POLL_INTERVAL_MS);
     }
   };
 
   if (document.readyState === 'complete') {
     initWhenReady();
   } else {
-    window.addEventListener('load', initWhenReady);
+    window.addEventListener('load', initWhenReady, { once: true });
   }
 }
 
@@ -66,7 +103,7 @@ function captureUTMParameters(): void {
   // Only track if we have UTM parameters
   if (Object.keys(utmParams).length > 0) {
     // Store in session for attribution across pages
-    sessionStorage.setItem('utm_params', JSON.stringify(utmParams));
+    safeSessionSet('utm_params', JSON.stringify(utmParams));
 
     // Register as super properties (attached to all events)
     window.posthog?.register(utmParams);
@@ -78,7 +115,7 @@ function captureUTMParameters(): void {
     });
   } else {
     // Check if we have stored UTM params from earlier in the session
-    const storedParams = sessionStorage.getItem('utm_params');
+    const storedParams = safeSessionGet('utm_params');
     if (storedParams) {
       try {
         const parsed = JSON.parse(storedParams);
@@ -107,8 +144,8 @@ function captureReferrer(): void {
       };
 
       // Store first referrer in session
-      if (!sessionStorage.getItem('first_referrer')) {
-        sessionStorage.setItem('first_referrer', JSON.stringify(referrerData));
+      if (!safeSessionGet('first_referrer')) {
+        safeSessionSet('first_referrer', JSON.stringify(referrerData));
         window.posthog?.register({
           initial_referrer: referrerUrl.hostname,
           initial_referrer_url: referrer,
@@ -220,8 +257,8 @@ function initScrollDepthTracking(): void {
     { passive: true }
   );
 
-  // Track max scroll depth when leaving page
-  window.addEventListener('beforeunload', () => {
+  // Track max scroll depth when leaving page (BFCache-safe)
+  onPageLeave(() => {
     if (maxScrollDepth > 0) {
       window.posthog?.capture('page_scroll_summary', {
         max_scroll_depth: maxScrollDepth,
@@ -283,8 +320,8 @@ function initEngagementTracking(): void {
   // Start activity tracking
   markActive();
 
-  // Track engagement time when leaving
-  window.addEventListener('beforeunload', () => {
+  // Track engagement time when leaving (BFCache-safe)
+  onPageLeave(() => {
     updateEngagedTime();
     const totalSeconds = Math.round(engagedTime / 1000);
 
@@ -368,19 +405,27 @@ function initPerformanceTracking(): void {
     // LCP not supported
   }
 
-  // First Input Delay (FID)
+  // Interaction to Next Paint (INP) — replaces deprecated FID
   try {
-    const fidObserver = new PerformanceObserver((list) => {
-      const entries = list.getEntries();
-      const firstEntry = entries[0] as PerformanceEntry & {
-        processingStart: number;
-        startTime: number;
-      };
-      metrics.fid = Math.round(firstEntry.processingStart - firstEntry.startTime);
+    let maxInp = 0;
+    const inpObserver = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        interactionId?: number;
+        duration: number;
+      })[]) {
+        if (entry.interactionId && entry.duration > maxInp) {
+          maxInp = entry.duration;
+          metrics.inp = Math.round(maxInp);
+        }
+      }
     });
-    fidObserver.observe({ type: 'first-input', buffered: true });
+    inpObserver.observe({
+      type: 'event',
+      buffered: true,
+      durationThreshold: 40,
+    } as PerformanceObserverInit);
   } catch {
-    // FID not supported
+    // INP not supported
   }
 
   // Cumulative Layout Shift (CLS)
@@ -415,49 +460,61 @@ function initPerformanceTracking(): void {
     // Navigation timing not supported
   }
 
-  // Send performance data after page load
-  window.addEventListener('load', () => {
-    // Wait a bit for LCP and CLS to settle
-    setTimeout(() => {
-      if (Object.keys(metrics).length > 0) {
-        // Categorize performance
-        const lcpRating = metrics.lcp
-          ? metrics.lcp < 2500
-            ? 'good'
-            : metrics.lcp < 4000
-              ? 'needs_improvement'
-              : 'poor'
-          : 'unknown';
-        const fidRating =
-          metrics.fid !== undefined
-            ? metrics.fid < 100
-              ? 'good'
-              : metrics.fid < 300
-                ? 'needs_improvement'
-                : 'poor'
-            : 'unknown';
-        const clsRating =
-          metrics.cls !== undefined
-            ? metrics.cls < 0.1
-              ? 'good'
-              : metrics.cls < 0.25
-                ? 'needs_improvement'
-                : 'poor'
-            : 'unknown';
+  let performanceSent = false;
+  const sendPerformanceMetrics = () => {
+    if (performanceSent || Object.keys(metrics).length === 0) return;
+    performanceSent = true;
 
-        window.posthog?.capture('page_performance', {
-          ...metrics,
-          lcp_rating: lcpRating,
-          fid_rating: fidRating,
-          cls_rating: clsRating,
-          page_path: window.location.pathname,
-          connection_type:
-            (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
-              ?.effectiveType || 'unknown',
-        });
-      }
-    }, 3000);
-  });
+    const lcpRating =
+      metrics.lcp !== undefined
+        ? metrics.lcp < 2500
+          ? 'good'
+          : metrics.lcp < 4000
+            ? 'needs_improvement'
+            : 'poor'
+        : 'unknown';
+    const inpRating =
+      metrics.inp !== undefined
+        ? metrics.inp < 200
+          ? 'good'
+          : metrics.inp < 500
+            ? 'needs_improvement'
+            : 'poor'
+        : 'unknown';
+    const clsRating =
+      metrics.cls !== undefined
+        ? metrics.cls < 0.1
+          ? 'good'
+          : metrics.cls < 0.25
+            ? 'needs_improvement'
+            : 'poor'
+        : 'unknown';
+
+    window.posthog?.capture('page_performance', {
+      ...metrics,
+      lcp_rating: lcpRating,
+      inp_rating: inpRating,
+      cls_rating: clsRating,
+      page_path: window.location.pathname,
+      connection_type:
+        (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
+          ?.effectiveType || 'unknown',
+    });
+  };
+
+  // Schedule immediately if load has already completed (the normal path from initWhenReady)
+  const scheduleSend = () => {
+    setTimeout(sendPerformanceMetrics, 3000);
+  };
+
+  if (document.readyState === 'complete') {
+    scheduleSend();
+  } else {
+    window.addEventListener('load', scheduleSend, { once: true });
+  }
+
+  // Flush if the visitor leaves before the 3s settle window completes
+  onPageLeave(sendPerformanceMetrics);
 }
 
 // Auto-initialize if this script is loaded directly

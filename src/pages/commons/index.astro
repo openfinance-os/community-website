@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '@layouts/PageLayout.astro';
-import Badge from '@components/common/Badge.astro';
 import AiToolBadge from '@components/commons/AiToolBadge.astro';
 import InstallCommand from '@components/commons/InstallCommand.astro';
 import PlatformBadges from '@components/commons/PlatformBadges.astro';
@@ -12,9 +11,6 @@ const contributions = allContributions.sort(
 );
 
 const featuredContributions = contributions.filter((c) => c.data.featured);
-
-// Non-featured contributions for the main grid
-const nonFeaturedContributions = contributions.filter((c) => !c.data.featured);
 
 // Contribution statistics
 const stats = {
@@ -318,78 +314,122 @@ function formatDate(date: Date): string {
       <!-- Filters -->
       <section class="filters-section">
         <div class="filter-group">
-          <label class="filter-label">Type</label>
-          <div class="filter-chips" data-filter="type">
-            <button class="filter-chip active" data-value="all">
+          <span class="filter-label" id="commons-filter-type">
+            Type
+          </span>
+          <div
+            class="filter-chips"
+            data-filter="type"
+            role="group"
+            aria-labelledby="commons-filter-type"
+          >
+            <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
               All
             </button>
-            <button class="filter-chip" data-value="insight">
+            <button type="button" class="filter-chip" data-value="insight" aria-pressed="false">
               Insight
             </button>
-            <button class="filter-chip" data-value="reference">
+            <button type="button" class="filter-chip" data-value="reference" aria-pressed="false">
               Reference
             </button>
-            <button class="filter-chip" data-value="artifact">
+            <button type="button" class="filter-chip" data-value="artifact" aria-pressed="false">
               Artifact
             </button>
-            <button class="filter-chip" data-value="utility">
+            <button type="button" class="filter-chip" data-value="utility" aria-pressed="false">
               Utility
             </button>
           </div>
         </div>
         <div class="filter-group">
-          <label class="filter-label">Audience</label>
-          <div class="filter-chips" data-filter="audience">
-            <button class="filter-chip active" data-value="all">
+          <span class="filter-label" id="commons-filter-audience">
+            Audience
+          </span>
+          <div
+            class="filter-chips"
+            data-filter="audience"
+            role="group"
+            aria-labelledby="commons-filter-audience"
+          >
+            <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
               All
             </button>
-            <button class="filter-chip" data-value="bank">
+            <button type="button" class="filter-chip" data-value="bank" aria-pressed="false">
               Banks
             </button>
-            <button class="filter-chip" data-value="tpp">
+            <button type="button" class="filter-chip" data-value="tpp" aria-pressed="false">
               TPPs
             </button>
-            <button class="filter-chip" data-value="developer">
+            <button type="button" class="filter-chip" data-value="developer" aria-pressed="false">
               Developers
             </button>
-            <button class="filter-chip" data-value="regulator">
+            <button type="button" class="filter-chip" data-value="regulator" aria-pressed="false">
               Regulators
             </button>
           </div>
         </div>
         <div class="filter-group">
-          <label class="filter-label">Use Case</label>
-          <div class="filter-chips" data-filter="useCase">
-            <button class="filter-chip active" data-value="all">
+          <span class="filter-label" id="commons-filter-use-case">
+            Use Case
+          </span>
+          <div
+            class="filter-chips"
+            data-filter="useCase"
+            role="group"
+            aria-labelledby="commons-filter-use-case"
+          >
+            <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
               All
             </button>
-            <button class="filter-chip" data-value="payments">
+            <button type="button" class="filter-chip" data-value="payments" aria-pressed="false">
               Payments
             </button>
-            <button class="filter-chip" data-value="data">
+            <button type="button" class="filter-chip" data-value="data" aria-pressed="false">
               Data
             </button>
-            <button class="filter-chip" data-value="underwriting">
+            <button
+              type="button"
+              class="filter-chip"
+              data-value="underwriting"
+              aria-pressed="false"
+            >
               Underwriting
             </button>
-            <button class="filter-chip" data-value="compliance">
+            <button type="button" class="filter-chip" data-value="sme" aria-pressed="false">
+              SME
+            </button>
+            <button type="button" class="filter-chip" data-value="retail" aria-pressed="false">
+              Retail
+            </button>
+            <button type="button" class="filter-chip" data-value="compliance" aria-pressed="false">
               Compliance
             </button>
-            <button class="filter-chip" data-value="identity">
+            <button type="button" class="filter-chip" data-value="identity" aria-pressed="false">
               Identity
             </button>
-            <button class="filter-chip" data-value="onboarding">
+            <button type="button" class="filter-chip" data-value="onboarding" aria-pressed="false">
               Onboarding
             </button>
           </div>
         </div>
         <div class="filter-group">
-          <label class="filter-label">Platform</label>
-          <div class="filter-chips" data-filter="aiTool">
-            <button class="filter-chip active" data-value="all">
+          <span class="filter-label" id="commons-filter-platform">
+            Platform
+          </span>
+          <div
+            class="filter-chips"
+            data-filter="aiTool"
+            role="group"
+            aria-labelledby="commons-filter-platform"
+          >
+            <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
               All
             </button>
-            <button class="filter-chip ai-filter" data-value="ai-tools">
+            <button
+              type="button"
+              class="filter-chip ai-filter"
+              data-value="ai-tools"
+              aria-pressed="false"
+            >
               AI Developer Tools
             </button>
           </div>
@@ -556,8 +596,15 @@ function formatDate(date: Date): string {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View on GitHub"
+                        aria-label={`View ${contribution.data.title} on GitHub`}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
                           <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                         </svg>
                       </a>
@@ -569,6 +616,7 @@ function formatDate(date: Date): string {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View Demo"
+                        aria-label={`View demo for ${contribution.data.title}`}
                       >
                         <svg
                           width="14"
@@ -577,6 +625,7 @@ function formatDate(date: Date): string {
                           fill="none"
                           stroke="currentColor"
                           stroke-width="2"
+                          aria-hidden="true"
                         >
                           <polygon points="5,3 19,12 5,21" />
                         </svg>
@@ -589,6 +638,7 @@ function formatDate(date: Date): string {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Read Article"
+                        aria-label={`Read article for ${contribution.data.title}`}
                       >
                         <svg
                           width="14"
@@ -597,6 +647,7 @@ function formatDate(date: Date): string {
                           fill="none"
                           stroke="currentColor"
                           stroke-width="2"
+                          aria-hidden="true"
                         >
                           <path d="M7 17L17 7M17 7H7M17 7v10" />
                         </svg>
@@ -659,8 +710,8 @@ function formatDate(date: Date): string {
     contributionCards.forEach((card) => {
       const cardEl = card as HTMLElement;
       const cardType = cardEl.dataset.type || '';
-      const cardAudience = cardEl.dataset.audience || '';
-      const cardUseCases = cardEl.dataset.useCases || '';
+      const cardAudience = (cardEl.dataset.audience || '').split(',').filter(Boolean);
+      const cardUseCases = (cardEl.dataset.useCases || '').split(',').filter(Boolean);
       const cardAiTool = cardEl.dataset.aiTool || 'false';
 
       const typeMatch = activeFilters.type === 'all' || cardType === activeFilters.type;
@@ -700,8 +751,12 @@ function formatDate(date: Date): string {
 
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.remove('active'));
+        chips.forEach((c) => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         activeFilters[filterType] = (chip as HTMLElement).dataset.value || 'all';
         applyFilters();
       });
@@ -716,10 +771,9 @@ function formatDate(date: Date): string {
     filterGroups.forEach((group) => {
       const chips = group.querySelectorAll('.filter-chip');
       chips.forEach((chip) => {
-        chip.classList.remove('active');
-        if ((chip as HTMLElement).dataset.value === 'all') {
-          chip.classList.add('active');
-        }
+        const isAll = (chip as HTMLElement).dataset.value === 'all';
+        chip.classList.toggle('active', isAll);
+        chip.setAttribute('aria-pressed', String(isAll));
       });
     });
 
