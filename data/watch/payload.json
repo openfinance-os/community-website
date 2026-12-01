@@ -1,6 +1,6 @@
 {
- "runDate": "2026-11-24",
- "asOfData": "2026-11-22",
+ "runDate": "2026-12-01",
+ "asOfData": "2026-11-29",
  "basis": "full-months-only (excl. partial 2026-11)",
  "scope": "Ecosystem overview — UAE Open Finance (Al Tareq / Nebras): all LFIs, all TPPs, standards & specs, CBUAE calendar.",
  "months": [
@@ -19,7 +19,7 @@
  ],
  "curPartial": "2026-11",
  "headline": {
-  "totalAll": 3131930,
+  "totalAll": 3523145,
   "totalFull": 2259856,
   "errPct": 12.7,
   "byVersion": [
@@ -102,7 +102,7 @@
   ],
   [
    "Nov",
-   872074,
+   1263289,
    true
   ]
  ],
@@ -401,35 +401,28 @@
   "attributed": 2120296.0
  },
  "impact": {
-  "headline": "api-specs main moved for the first time since 21 Aug (PR #35, 17 Nov); website branch v2.2-rc2 adds OFP-017/OFP-021 changes.",
+  "headline": "Website branch v2.2-rc2 swaps File Payments for Bulk/Batch and makes CoP discovery multi-tenant; a v3.0 International Payments draft appears. Main unchanged.",
   "rows": [
    [
-    "Standards Insurance v2.1-errata3 (main)",
-    "v2.1-errata3 (no bump)",
-    "Edited in place: PolicyId and QuoteId path parameters change from uuid to a string of 1–128 characters; ClaimSettlementRatio and ClaimRejectionRate lose the 0–100 range and 0.1 step and may exceed 100.",
-    "Constraints are relaxed, not tightened. TPP validators that require UUID insurance ids or cap ratios at 100 must loosen; insurers may now return non-UUID ids. The published errata label did not change, so the edit is not visible from the version alone.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/main/dist/standards/v2.1-errata3/uae-insurance-openapi.yaml"
+    "Standards bank initiation v2.2-rc2 + API Hub Consent Manager v2.2.6 + Ozone Connect service initiation v2.2.8 (website branch)",
+    "v2.2-rc2 (edited 24–25 Nov) · v2.2.5 → v2.2.6 · v2.2.7 → v2.2.8",
+    "File Payments removed (POST/GET /file-payments, GET /file-payments/{PaymentId}/report, POST /payment-consents/{ConsentId}/file). Bulk/Batch added: POST /bulk-payments (signed, Instructions[] up to 500), GET /bulk-payments, /{BulkPaymentId}, /{BulkPaymentId}/payments/{PaymentId}. Payment-consent data splits into DomesticOrInternational and BulkBatch variants; FilePayment consent schedule removed.",
+    "TPPs build bulk payments as one signed request with per-payment PaymentIds; each payment settles or fails on its own. LFIs offering SME/corporate bulk implement the Ozone Connect bulk operations (optional in v2.2). Nobody built v2.1 File Payments, so no migration.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-bank-initiation-openapi.yaml"
    ],
    [
-    "Ozone Connect Insurance (main)",
-    "v2.1.4 → v2.1.5 · v2.2.1 → v2.2.2",
-    "Same identifier and ratio relaxation on the LFI-side insurance contract; v2.2.2 also splits quote responses into per-product “QuoteAvailable” schemas.",
-    "Insurers implementing Ozone Connect insurance align identifier and ratio validation with the Standards file.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/main/dist/ozone-connect/v2.1.x/uae-ozone-connect-insurance-openapi.yaml"
+    "Confirmation of Payee v2.2-rc2 (website branch)",
+    "v2.2-rc2 (edited 25 Nov)",
+    "POST /discovery response gains required Data.ConfirmationSource[]; AEConfirmationOfPayeeCreditorAccount.AccountType adds enum Retail, SME, Corporate.",
+    "Breaking for TPPs: read an array of sources and try each until one returns 200 (204 = tenant does not hold the account), or filter by AccountType. No LFI change.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-confirmation-of-payee-openapi.yaml"
    ],
    [
-    "API Hub Consent Manager + Ozone Connect Bank Data Sharing v2.2.1 (main)",
-    "v2.2.1 (withdrawn in place)",
-    "Reversions: paymentRail (AANI/FTS/LFI), the multi-valued status filter and payment-log pagination are withdrawn from Consent Manager v2.2.1; the CoP request/response rework and required transactionInformation are withdrawn from Bank Data Sharing v2.2.1. New reverted-versions registers record each withdrawal, signed off by the Nebras CTO.",
-    "LFIs reading v2.2.1 on main see the v2.1.x contract again for these operations. The withdrawn items are deferred to the v2.2-rc2 line, so implementers should track the rc2 branch, not main, for them.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/main/supporting/reverted-versions/api-hub/v2.2.x/uae-api-hub-consent-manager-openapi/reverted-versions.yaml"
-   ],
-   [
-    "Standards v2.2-rc1 on main: authorization endpoints (new file), account information, insurance, product",
-    "v2.2-rc1",
-    "New file uae-authorization-endpoints-openapi.yaml (POST /par, POST /token). TransactionInformation no longer required on AETransaction. Insurance quotes split per product. Ozone Connect products v2.2.2 adds ShariaCertificate links.",
-    "Pre-release folder only; no production obligation until V2.2 Final. Confirms the rc1 surface the rc2 branch builds on.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/main/dist/standards/v2.2-rc1/uae-authorization-endpoints-openapi.yaml"
+    "Standards v3.0-draft1 payment + authorization endpoints (new branch, new files)",
+    "new · v3.0-draft1",
+    "New folder dist/standards/v3.0-draft1 on branch v3.0-draft-1: Payment API 14 operations (rc2 set plus GET /international-payments-discovery) and authorization endpoints.",
+    "Scoping draft for International Payments \"for discussion\". No obligation; signals the v3.0 line where international payments will be specified.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v3.0-draft-1/dist/standards/v3.0-draft1/uae-bank-initiation-openapi.yaml"
    ],
    [
     "Standards v2.2-rc2 account information (website branch)",
@@ -446,13 +439,6 @@
     "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-bank-initiation-openapi.yaml"
    ],
    [
-    "Ozone Connect data sharing v2.2.9 + CAAP v2.2.5 (website branch)",
-    "v2.2.8 → v2.2.9 · v2.2.4 → v2.2.5",
-    "Same OFP-021 field formats and OFP-017 credit statuses on the LFI-side contract, so the API Hub maps without converting.",
-    "LFIs implementing Ozone Connect v2.2 send these fields as strings exactly as held.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/ozone-connect/v2.2.x/uae-ozone-connect-bank-data-sharing-openapi.yaml"
-   ],
-   [
     "API Hub authorisation server v2.2.1 (website branch, new file)",
     "new · v2.2.1",
     "First v2.2.x spec for the authorisation server: GET /auth, POST /auth/{interactionId}/doConfirm and /doFail (400 and 504 documented), GET /hello-mtls.",
@@ -460,8 +446,8 @@
     "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/api-hub/v2.2.x/uae-api-hub-authorisation-server-openapi.yaml"
    ]
   ],
-  "compareUrl": "https://github.com/Nebras-Open-Finance/api-specs/compare/a3c8b8bf22e080046a8e0fbd9933f57431604155...431c7fbbcb39636b25ec6e441e98f648baada766",
-  "crossLayer": "Main 431c7fb (17 Nov) and website branch 668be2c (19 Nov) both moved. The website changelog shows 23 rc2 entries (§22–23 new). Confluence still mirrors v2.1 errata only: its errata3 insurance YAML predates the in-place main edit."
+  "compareUrl": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75",
+  "crossLayer": "Main 431c7fb unchanged since 17 Nov. Website branch 4b0827a (25 Nov) matches the website changelog (§24–25 added). Confluence still mirrors v2.1 errata only. v3.0-draft exists on GitHub and a website draft branch, not on the live site."
  },
  "breaking": {
   "headline": "14 enforced/live breaking changes — 19 TPP-facing, 3 LFI/API-Hub",
@@ -648,6 +634,22 @@
   ],
   "pending": [
    [
+    "Bank Initiation v2.2-rc2 — /file-payments → /bulk-payments",
+    "v2.2-rc2 · draft (branch only)",
+    "endpoints-removed: five File Payment operations removed; Bulk/Batch operations added.",
+    "TPPs or LFIs that prototyped v2.1 File Payments move to /bulk-payments.",
+    "draft",
+    "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
+   ],
+   [
+    "Confirmation of Payee v2.2-rc2 — POST /discovery",
+    "v2.2-rc2 · draft (branch only)",
+    "response-required-property-added: Data.ConfirmationSource[] (one per LFI tenant).",
+    "TPPs iterate sources instead of reading one.",
+    "draft",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-confirmation-of-payee-openapi.yaml"
+   ],
+   [
     "Account Information v2.2-rc2 — MerchantId, TerminalId, BillerId, ExchangeRate, Salary (OFP-021)",
     "v2.2-rc2 · draft (branch only)",
     "response-property-type-changed: numbers become strings (Salary becomes an object).",
@@ -723,20 +725,20 @@
  "repos": [
   [
    "community-standards",
-   "3050583",
-   "21 commits on main 16–19 Nov: proposal outcomes merged, OFP-022 page, v2.2 additions, BioPay, idempotency KB, metrics/pen-test requirements. 4 new ofp-*-outcome branches.",
-   "https://github.com/Nebras-Open-Finance/community-standards/compare/905101065383cce741bab4a7a5ee685c295599d1...30505835737b5991ea1cb2ec5c9b27987d138200"
+   "a63d344",
+   "11 commits on main 24–30 Nov: bulk/batch v2.2 and CoP discovery pages, proposal outcomes #20–#23 merged, OFP-022 reworked, metrics refresh. New branch v3.0-draft1.",
+   "https://github.com/Nebras-Open-Finance/community-standards/compare/587d43c992ed1d860fdd0bb5045f4e3649d59018...a63d34470268a348fddc9fd70b7a4e872dd385af"
   ],
   [
    "api-specs",
    "431c7fb",
-   "Main moved: PR #35 (ozone) merged 17 Nov. v2.2-rc2-nebras 2b966ab → 668be2c (2 commits, 17–19 Nov). Branch set unchanged.",
-   "https://github.com/Nebras-Open-Finance/api-specs/pull/35"
+   "Main unchanged. v2.2-rc2-nebras ad564bc → 4b0827a (3 commits, 24–25 Nov). New branch v3.0-draft-1 (21 ahead of main). PR #37 BioPay open.",
+   "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
   ],
   [
    "postman",
    "08c568f",
-   "No change.",
+   "No change on main.",
    "https://github.com/Nebras-Open-Finance/postman/commit/08c568f0d1f8bf821126f2e33d5ba2b1ae935dd4"
   ],
   [
@@ -754,58 +756,82 @@
  ],
  "commits": [
   [
-   "668be2c",
-   "api-specs: Auth server v2.2.1 — 400/504 on doFail and doConfirm (v2.2-rc2-nebras)",
-   "2026-11-19",
-   "https://github.com/Nebras-Open-Finance/api-specs/commit/668be2c02adc09fed3aa4df7fdc5710872b4a661"
+   "cc2db1f",
+   "api-specs: v3 international payments demo (v3.0-draft-1)",
+   "2026-11-30",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/cc2db1fc388d4bf5a65fe2a2a943e0f1c2a58533"
   ],
   [
-   "3050583",
-   "community-standards: metrics and pen-testing requirements",
-   "2026-11-19",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/30505835737b5991ea1cb2ec5c9b27987d138200"
+   "773ebd1",
+   "community-standards: international v3 draft (v3.0-draft1)",
+   "2026-11-30",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/773ebd175fcf23a8b78c395ab7bfe2150a4164b3"
   ],
   [
-   "36fe5bd",
-   "community-standards: BioPay",
-   "2026-11-19",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/36fe5bd67e4db9ad39b250347581bb25a6897cb8"
+   "a63d344",
+   "community-standards: document repository page",
+   "2026-11-30",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/a63d34470268a348fddc9fd70b7a4e872dd385af"
   ],
   [
-   "62c7823",
-   "community-standards: proposal OFP-022 page",
-   "2026-11-18",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/62c7823323838ca190629629eb0b7f9a6b020d71"
+   "7ff9c7c",
+   "community-standards: metrics refresh (logs to 29 Nov)",
+   "2026-11-30",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/7ff9c7c6ef86725fd054b101ac2afb719465dc81"
   ],
   [
-   "284e4dc",
-   "community-standards: idempotency key KB article",
-   "2026-11-18",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/284e4dc21f663352b0fd43cce36788a5ee6922ba"
+   "fd021e0",
+   "api-specs: scope International Payments for discussion (v3.0-draft-1)",
+   "2026-11-26",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/fd021e03df206eedf0ce68877c12354d38a1d5df"
   ],
   [
-   "1905b94",
-   "api-specs: OFP-017 credit statuses, OFP-021 formats, required AccountStatus on refund (v2.2-rc2-nebras)",
-   "2026-11-17",
-   "https://github.com/Nebras-Open-Finance/api-specs/commit/1905b949fc8f21103260294b74e79e3a173dd54e"
+   "4b0827a",
+   "api-specs: Bulk and Batch — keep batch payments off GET /payments/{PaymentId} (v2.2-rc2-nebras)",
+   "2026-11-25",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
   ],
   [
-   "431c7fb",
-   "api-specs: Merge PR #35 (ozone) to main — errata3 insurance edit, v2.2.1 reversions",
-   "2026-11-17",
-   "https://github.com/Nebras-Open-Finance/api-specs/commit/431c7fbbcb39636b25ec6e441e98f648baada766"
+   "ef9c62a",
+   "api-specs: CoP discovery carries account type, returns multiple tenants (v2.2-rc2-nebras)",
+   "2026-11-25",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/ef9c62a5a70769582a467743cd76bfb6113e6303"
   ],
   [
-   "e4524c4",
-   "community-standards: fixes and v2.2 additions (testing & certification UX, CoP/refund guides)",
-   "2026-11-17",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/e4524c43cff98038bb4f99d1a1a088fd52177101"
+   "d405f71",
+   "community-standards: bulk and batch refinement",
+   "2026-11-25",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/d405f71bf48c9b9806f488e0414b0f4267445b8e"
   ],
   [
-   "9ab430c",
-   "community-standards: Merge proposal-outcome PRs #14–#19 (OFP-001/009/010/012/013/014)",
-   "2026-11-16",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/9ab430c59cdd4dc247d5b9e45b11a4a35d1db801"
+   "408c892",
+   "community-standards: CoP discovery",
+   "2026-11-25",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/408c892413671891d53283b8cf3f93eb1ed09e36"
+  ],
+  [
+   "ef810f2",
+   "community-standards: merge OFP-017/018/020/021 outcome PRs #20–#23",
+   "2026-11-25",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/ef810f24667d852b8e8130b96a610a5720823fa9"
+  ],
+  [
+   "5787e6f",
+   "api-specs: bulk and batch (v2.2-rc2-nebras)",
+   "2026-11-24",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/5787e6f503a4a61f3abaf7b3525e888b10d46ed8"
+  ],
+  [
+   "c0ae0c6",
+   "community-standards: bulk and batch v2.2",
+   "2026-11-24",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/c0ae0c6b35734f3e321bdd882f8697035f8d133a"
+  ],
+  [
+   "01ea1f8",
+   "community-standards: OFP-022 reworked around four points",
+   "2026-11-24",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/01ea1f8a64c568e4d6244f6637982826d43eefff"
   ]
  ],
  "board": [
@@ -1533,7 +1559,7 @@
    ]
   ]
  },
- "adoptionNote": "Registration (production directory, 14 orgs, 23 Nov) and successful public-log traffic (Sep–Oct, demand-side) are separate bases. Logs omit environment, so no traffic is not non-compliance.",
+ "adoptionNote": "Registration (production directory, 14 orgs, 1 Dec) and successful public-log traffic (Sep–Oct, demand-side) are separate bases. Logs omit environment, so no traffic is not non-compliance.",
  "ribbon": [
   {
    "label": "Standards",
@@ -1557,7 +1583,7 @@
   },
   {
    "label": "Next: Standards V2.2",
-   "val": "rc2 · Tier-1 due Dec-2026, <30 days · 0 registered",
+   "val": "rc2 · Tier-1 due Dec-2026 (this month) · 0 registered",
    "state": "upcoming"
   }
  ],
@@ -1597,8 +1623,104 @@
  "changeLog": [
   {
    "layer": "Operations",
-   "title": "November passes October",
+   "title": "November logs to 29 Nov",
    "status": "changed",
+   "since": "2026-12-01",
+   "text": "1–29 Nov: 1,263,289 calls (2.8% 4xx/5xx), 50% above all of October. 33,875 payments, 96.8% accepted, AED 131.93M — above October (AED 124.78M). 29 Nov looks partial. Full months through Oct unchanged.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "layer": "Operations",
+   "title": "First-seen pairings",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "CBD (as TPP) → Liv from 23 Nov: 122 v2.1 accounts, balances and payments calls (117 2xx). MASHREQ BANK PSC → Liv, 2 calls 23 Nov. LEAN TECH → uae-wiosme, 9 2xx (CoP and payment consent) 25–27 Nov.",
+   "url": "https://nebras-open-finance.com/api/api-log-index.json"
+  },
+  {
+   "layer": "Standards",
+   "title": "v2.2-rc2: Bulk/Batch Payments replace File Payments",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "Website branch ad564bc → 4b0827a (24–25 Nov). POST/GET /file-payments and POST /payment-consents/{id}/file removed; POST /bulk-payments, GET /bulk-payments, /{BulkPaymentId}, /{BulkPaymentId}/payments/{PaymentId} added. Max 500 instructions; optional for LFIs in v2.2.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
+  },
+  {
+   "layer": "Standards",
+   "title": "v2.2-rc2: CoP discovery multi-tenant",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "POST /discovery response requires Data.ConfirmationSource[] (one per API Hub tenant of the LFI); creditor AccountType gains enum Retail/SME/Corporate as a filter. Breaking for TPPs that read a single source.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-confirmation-of-payee-openapi.yaml"
+  },
+  {
+   "layer": "Standards",
+   "title": "v2.2-rc2 changelog: 25 rc2 entries",
+   "status": "changed",
+   "since": "2026-12-01",
+   "text": "Website changelog adds §24 (Bulk and Batch Payments) and §25 (CoP discovery returns every tenant): 29 changes in total (25 rc2 + 4 rc1). No rc3 or Final; errata still v2.1-errata3.",
+   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/"
+  },
+  {
+   "layer": "Standards",
+   "title": "v3.0-draft: International Payments scoping",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "Branches api-specs v3.0-draft-1 (cc2db1f, 30 Nov) and community-standards v3.0-draft1 (773ebd1) appear. Payment API v3.0-draft1 adds GET /international-payments-discovery; website draft pages for domestic and international payments.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/commit/cc2db1fc388d4bf5a65fe2a2a943e0f1c2a58533"
+  },
+  {
+   "layer": "GitHub",
+   "title": "Proposal outcomes OFP-017/018/020/021 merged",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "community-standards PRs #20–#23 merged 25 Nov: decision records approve OFP-017 (credit statuses), OFP-018 (product application, optional), OFP-020 (bulk/batch in v2.2) and OFP-021 (field formats). OFP-022 feedback closes 2 Dec.",
+   "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/587d43c992ed1d860fdd0bb5045f4e3649d59018...a63d34470268a348fddc9fd70b7a4e872dd385af"
+  },
+  {
+   "layer": "GitHub",
+   "title": "Open PR: BioPay alpha specs",
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "api-specs PR #37 (open) adds Standards and Ozone Connect biometric-payments OpenAPI files (alpha1, v2.1-compatible variant). Not merged; no obligation.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/pull/37"
+  },
+  {
+   "layer": "Adoption",
+   "title": "Production directory",
+   "status": "nochange",
+   "since": "2026-12-01",
+   "text": "14 orgs; Active families and versions unchanged. Sandbox adoption sets (Sep–Oct window) unchanged.",
+   "url": "https://data.directory.openfinance.ae/participants"
+  },
+  {
+   "layer": "Standards",
+   "title": "api-specs main",
+   "status": "nochange",
+   "since": "2026-12-01",
+   "text": "Main still 431c7fb (17 Nov): 101/101 tracked files unchanged; probe found no v2.2.x / errata4 successor files.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/main"
+  },
+  {
+   "layer": "Regulation",
+   "title": "Confluence OF space",
+   "status": "nochange",
+   "since": "2026-12-01",
+   "text": "No page edited since 28 Oct; no new OpenAPI attachments.",
+   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview"
+  },
+  {
+   "layer": "Regulation",
+   "title": "CBUAE / news",
+   "status": "nochange",
+   "since": "2026-12-01",
+   "text": "No new dated CBUAE rulebook item, licence or go-live found since 20 Nov. Rulebook page returned 403 to the fetcher.",
+   "url": "https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation"
+  },
+  {
+   "layer": "Operations",
+   "title": "November passes October",
+   "status": "standing",
    "since": "2026-11-24",
    "text": "Logs now run to 22 Nov (22 Nov looks partial). 1–22 Nov: 872,074 calls (2.6% errors), already above all of October (842,969). 24,407 payments, 97.1% accepted, AED 96.78M. Full months unchanged.",
    "url": "https://nebras-open-finance.com/api/api-log-index.json"
@@ -1606,7 +1728,7 @@
   {
    "layer": "Operations",
    "title": "First-seen pairing",
-   "status": "new",
+   "status": "standing",
    "since": "2026-11-24",
    "text": "COMMERCIAL BANK OF DUBAI (as TPP) → First Abu Dhabi Bank from 20 Nov: 49 v2.1 calls, all successful, across account consent, accounts, balances and payments.",
    "url": "https://nebras-open-finance.com/api/api-log-index.json"
@@ -1614,26 +1736,10 @@
   {
    "layer": "Standards",
    "title": "v2.2-rc2: TradeLicenceNumber on debtor indicators",
-   "status": "new",
+   "status": "standing",
    "since": "2026-11-24",
    "text": "Website branch 668be2c → ad564bc (23 Nov): optional TradeLicenceNumber added to DebtorIndicators for SME/corporate payers across Standards bank initiation and authorization endpoints, Consent Manager v2.2.5 and Ozone Connect. Additive, not breaking.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/commit/ad564bc"
-  },
-  {
-   "layer": "Adoption",
-   "title": "Production directory",
-   "status": "nochange",
-   "since": "2026-11-24",
-   "text": "14 orgs; Active families and versions unchanged. Sandbox adoption sets (Sep–Oct) unchanged.",
-   "url": "https://data.directory.openfinance.ae/participants"
-  },
-  {
-   "layer": "Regulation",
-   "title": "Confluence OF space",
-   "status": "nochange",
-   "since": "2026-11-24",
-   "text": "No page edited since 28 Oct.",
-   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap"
   },
   {
    "layer": "Standards",
@@ -2015,6 +2121,24 @@
  "alerts": [
   {
    "status": "new",
+   "since": "2026-12-01",
+   "text": "Website spec branch v2.2-rc2 changed structurally (24–25 Nov): File Payments (5 operations) replaced by Bulk/Batch Payments (4); CoP discovery now returns a required ConfirmationSource[] array.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "api-specs gains branch v3.0-draft-1 (26–30 Nov) with a new dist/standards/v3.0-draft1 folder: Payment API adds GET /international-payments-discovery. Scoping draft, not on main.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/v3.0-draft-1/dist/standards/v3.0-draft1"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-01",
+   "text": "First-seen TPP–bank pairings: COMMERCIAL BANK OF DUBAI (as TPP) → Liv, 122 calls from 23 Nov; MASHREQ BANK PSC → Liv, 2 calls 23 Nov; LEAN TECH → uae-wiosme, 9 calls from 25 Nov (all v2.1).",
+   "url": "https://nebras-open-finance.com/api/api-log-index.json"
+  },
+  {
+   "status": "standing",
    "since": "2026-11-24",
    "text": "First-seen TPP–bank pairing: COMMERCIAL BANK OF DUBAI (as TPP) → First Abu Dhabi Bank, from 20 Nov: 49 calls, all 2xx (v2.1 account consent, accounts, balances, payments).",
    "url": "https://nebras-open-finance.com/api/api-log-index.json"
@@ -2052,7 +2176,7 @@
   {
    "status": "standing",
    "since": "2026-11-16",
-   "text": "Standards V2.2 uplift: Tier-1 banks and insurers are due Dec 2026 (about 7 days to 1 Dec). Still 0/8 Tier-1 banks and 0/16 Tier-1 insurers register any v2.2 resource; V2.2 Final not yet published (rc2).",
+   "text": "Standards V2.2 uplift: Tier-1 banks and insurers are due this month (Dec 2026). Still 0/8 Tier-1 banks and 0/16 Tier-1 insurers register v2.2 in production; V2.2 Final is not yet published.",
    "url": "https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation"
   },
   {
@@ -2253,7 +2377,7 @@
    307353,
    405147,
    842969,
-   872074
+   1263289
   ],
   "partialIdx": 12,
   "lastFullLabel": "Oct",
@@ -2261,10 +2385,10 @@
   "momPct": 108.1,
   "peakLabel": "Oct",
   "peakVal": 842969,
-  "allTime": 3131930,
+  "allTime": 3523145,
   "fullTotal": 2259856,
   "partialLabel": "Nov",
-  "partialVal": 872074,
+  "partialVal": 1263289,
   "monthsFull": [
    "2025-11",
    "2025-12",
@@ -2310,7 +2434,7 @@
    78212093.09,
    94349447.37,
    124778111.99,
-   96776944.47
+   131925904.43
   ],
   "partialIdx": 12,
   "lastFullLabel": "Oct",
@@ -2318,35 +2442,35 @@
   "momPct": 32.3,
   "peakLabel": "Oct",
   "peakVal": 124778111.99,
-  "allTime": 511639892.45,
+  "allTime": 546788852.41,
   "fullTotal": 414862947.98,
   "partialLabel": "Nov",
-  "partialVal": 96776944.47,
+  "partialVal": 131925904.43,
   "ccy": "AED"
  },
  "partial": {
   "month": "2026-11",
   "label": "Nov",
-  "calls": 872074,
-  "errors": 22649,
-  "errPct": 2.6,
-  "payCount": 24407,
-  "payAccepted": 23688,
-  "paySuccessPct": 97.1,
-  "valueAED": 96776944.47
+  "calls": 1263289,
+  "errors": 35083,
+  "errPct": 2.8,
+  "payCount": 33875,
+  "payAccepted": 32785,
+  "paySuccessPct": 96.8,
+  "valueAED": 131925904.43
  },
  "sectors": {
   "bank": {
    "fullCalls": 2259300,
    "fullErrors": 285684,
-   "allCalls": 3131356,
-   "partialCalls": 872056
+   "allCalls": 3522488,
+   "partialCalls": 1263188
   },
   "insurer": {
    "fullCalls": 556,
    "fullErrors": 293,
-   "allCalls": 574,
-   "partialCalls": 18
+   "allCalls": 657,
+   "partialCalls": 101
   }
  },
  "consent": {
@@ -2368,11 +2492,11 @@
    "label": "Oct"
   },
   "partial": {
-   "requests": 40370,
-   "consents": 25106,
-   "cancelled": 6121,
-   "convPct": 62.2,
-   "cancelPct": 15.2,
+   "requests": 55951,
+   "consents": 34762,
+   "cancelled": 8324,
+   "convPct": 62.1,
+   "cancelPct": 14.9,
    "month": "2026-11",
    "label": "Nov"
   }
@@ -2420,17 +2544,6 @@
   ]
  },
  "history": [
-  {
-   "runDate": "2026-06-15",
-   "totalFull": 378779,
-   "errPct": 44.2,
-   "paySucc": 92.5,
-   "authPct": 54.0,
-   "hhi": 7315,
-   "liveLFIs": 10,
-   "liveTPPs": 11,
-   "websiteSpecBranch": "caap-refactor"
-  },
   {
    "runDate": "2026-06-22",
    "totalFull": 378779,
@@ -2726,6 +2839,18 @@
    "liveLFIs": 16,
    "liveTPPs": 17,
    "websiteSpecBranch": "v2.2-rc2-nebras"
+  },
+  {
+   "runDate": "2026-12-01",
+   "totalFull": 2259856,
+   "errPct": 12.7,
+   "paySucc": 95.7,
+   "authPct": 53.4,
+   "top1Share": 83.0,
+   "hhi": 6965,
+   "liveLFIs": 16,
+   "liveTPPs": 17,
+   "websiteSpecBranch": "v2.2-rc2-nebras"
   }
  ],
  "payWho": {
@@ -2811,15 +2936,15 @@
   ]
  },
  "checked": {
-  "date": "2026-11-24",
+  "date": "2026-12-01",
   "result": "alert",
-  "note": "Logs through 22 Nov 2026 recomputed on request after the Nebras metrics refresh; directory, spec heads and Confluence re-checked on 24 Nov."
+  "note": "Logs through 29 Nov recomputed; directory, spec heads (main + website branch), release notes, Confluence and news re-checked on 1 Dec."
  },
  "audit": {
-  "run": "2026-11-24 rerun (on request). guard ADVANCED (asOfData 2026-11-16 → 2026-11-22). of_watch_metrics.compute on one snapshot (594,766 api rows). Full months unchanged (2,259,856); Nov partial 872,074. Per-entity blocks independently re-aggregated: identical (full months unchanged). New pairing CBD→uae-fabretail (20 Nov). Directory 14 orgs unchanged; sandbox sets unchanged. api-specs main unchanged (431c7fb); v2.2-rc2-nebras 668be2c → ad564bc (TradeLicenceNumber, additive). community-standards main → 587d43c (OFP-022 published, metrics update). Previous run: 2026-11-23 run. guard ADVANCED (asOfData 2026-11-10 → 2026-11-16). of_watch_metrics.compute on one snapshot of the sharded api-log (559,219 rows), auth-log and payments-log. Full months through Oct unchanged (2,259,856); Nov partial 648,493. Per-entity blocks (lfi/tpp/families/unattBreakdown/movers/",
+  "run": "2026-12-01 weekly run. guard ADVANCED (asOfData 2026-11-22 → 2026-11-29). of_watch_metrics.compute on one snapshot (648,965 api rows) + auth/payments logs. Full months through Oct unchanged (2,259,856); Nov partial 1,263,289. Per-entity blocks (lfi/tpp/families/unattBreakdown/movers/payWho) independently re-aggregated from the same snapshot: identical to the full-month figures. New pairings CBD→uae-livx, MASHREQ→uae-livx (23 Nov), LEAN→uae-wiosme (25 Nov). Directory 14 orgs, families/versions unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141). Website branch ad564bc → 4b0827a: 8 files changed (bulk/batch, CoP discovery). New branches api-specs v3.0-draft-1, community-standards v3.0-draft1. GitHub read via git ls-remote + blobless clones (REST API repo-scoped). Previous run: 2026-11-24 rerun (on request). guard ADVANCED (asOfData 2026-11-16 → 2026-11-22). of_watch_metrics.compute on one snapshot (594,766 api rows). Full months unchanged (2,259,856); Nov partial 872,074. Per-entity blocks independently re-aggregated: identical (full months unchanged). New pairing CBD→uae-fabretail (20 Nov). Directory 14 orgs unchanged; sandbox sets unchanged. api-specs main unchanged (431c7fb); v2.2-rc2-nebras 668be2c → ad564bc (TradeLicenceNumber, additive). community-standards main → 587d43c (OFP-022 published, metrics update). Previous run: 2026-11-23 run. guard ADVANCED (asOfDa",
   "adoption": "Registration (production directory, 14 orgs, 16 Nov) and successful public-log traffic (Sep–Oct, demand-side) are separate bases. Logs omit environment, so no traffic is not non-compliance. Sandbox window Sep–Oct; v2.1 test 100+ 2xx for banks (segments excluded).",
-  "impact": "Main a3c8b8b → 431c7fb (PR #35, ozone): 9 commits incl. b92d055/a037646 reverts, cs-2175 syncs, 589dc0a test change. v2.1-errata3 insurance edited without info.version bump; reverted-versions registers exempt v2.2.1 in Consent Manager and Bank Data Sharing. Website branch 2b966ab → 668be2c (1905b94, 668be2c). Confluence still v2.1 errata only.",
-  "breaking": "Enforced list re-run with of_watch_breaking (unchanged). Pending list curated: dropped the ozone staging row (now merged, relaxation only) and the withdrawn v2.2.x status-filter row; added OFP-021 and OFP-017 rc2 rows.",
+  "impact": "Website branch ad564bc → 4b0827a (5787e6f, ef9c62a, 4b0827a). Field diff: Consent Manager v2.2.5→v2.2.6, OC service initiation v2.2.7→v2.2.8, CAAP v2.2.6→v2.2.7, consent events v2.2.4→v2.2.5; rc2 authorization endpoints, bank initiation, CoP, webhook template edited in place. v3.0-draft-1: +2 files. PR #37 BioPay (4 files) open.",
+  "breaking": "Enforced list re-run with of_watch_breaking on main (unchanged). Pending list: added rc2 file→bulk payments and CoP ConfirmationSource rows.",
   "tiers": "Release-card tier counts were not reclassified. Directory registration was recorded separately from the stored annexure labels."
  },
  "summary": [
@@ -2827,13 +2952,13 @@
    "area": "Standards",
    "status": "changed",
    "href": "#standards",
-   "text": "v2.2-rc2 adds an optional TradeLicenceNumber for business payers (23 Nov). Main unchanged since PR #35 (errata3 insurance relaxed in place)."
+   "text": "v2.2-rc2 replaces File Payments with Bulk/Batch Payments and makes CoP discovery return every LFI tenant (24–25 Nov). A v3.0 International Payments draft branch appeared."
   },
   {
    "area": "Operations",
    "status": "changed",
    "href": "#operations",
-   "text": "1–22 Nov: 872,074 calls at 2.6% errors, already above all of October. 97.1% of 24,407 payments accepted (AED 96.8M)."
+   "text": "1–29 Nov: 1,263,289 calls at 2.8% errors, 50% above October. 96.8% of 33,875 payments accepted; AED 131.9M already above October."
   },
   {
    "area": "Adoption",
@@ -2845,13 +2970,13 @@
    "area": "Deadlines",
    "status": "standing",
    "href": "#compliance",
-   "text": "V2.2 uplift is due for Tier 1 in Dec 2026, about 7 days to 1 Dec. No bank or insurer registers v2.2, and V2.2 Final is not yet published."
+   "text": "V2.2 uplift is due for Tier 1 this month (Dec 2026). No bank or insurer registers v2.2, and V2.2 Final is not yet published."
   },
   {
    "area": "Alerts",
    "status": "new",
    "href": "#alerts",
-   "text": "1 new: first-seen pairing CBD (as TPP) → FAB. Yesterday's spec and log-key alerts are now standing."
+   "text": "3 new: rc2 bulk/batch + CoP structural change, new v3.0-draft branch, three first-seen pairings (two into Liv)."
   }
  ],
  "economicsUnavailable": {
