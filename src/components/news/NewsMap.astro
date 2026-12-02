@@ -305,8 +305,10 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
 
   .map-range button[aria-pressed='true'],
   .map-zoom button[aria-pressed='true'] {
-    background: var(--color-primary-fill);
-    color: white;
+    background: var(--color-card);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
   }
 
   .map-range button:focus-visible,
@@ -552,7 +554,10 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
   }
 
   .legend-all .legend-btn[aria-pressed='true'] {
-    border-color: var(--color-primary-fill);
+    background: var(--color-soft);
+    border-color: var(--color-primary-300);
+    color: var(--color-text);
+    font-weight: 600;
   }
 
   .legend-count {
@@ -612,10 +617,20 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
     border-color: var(--color-surface);
   }
 
-  :global([data-theme='dark']) .legend-btn[aria-pressed='true'],
+  :global([data-theme='dark']) .legend-btn[aria-pressed='true'] {
+    color: white;
+  }
+
+  :global([data-theme='dark']) .legend-all .legend-btn[aria-pressed='true'] {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-primary-400);
+    color: var(--color-text);
+  }
+
   :global([data-theme='dark']) .map-range button[aria-pressed='true'],
   :global([data-theme='dark']) .map-zoom button[aria-pressed='true'] {
-    color: white;
+    background: var(--color-soft);
+    color: var(--color-text);
   }
 
   :global([data-theme='dark']) .legend-page:hover {

@@ -459,6 +459,13 @@ const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').len
     color: white;
   }
 
+  .origin-btn[data-news-origin='all'].active {
+    background: var(--color-card);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
   .origin-btn:focus-visible {
     outline: 2px solid var(--color-brand-ink);
     outline-offset: 2px;
@@ -528,6 +535,14 @@ const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').len
     background: var(--color-primary-fill);
     border-color: var(--color-primary-fill);
     color: white;
+  }
+
+  .filter-btn[data-news-type='all'].active,
+  .filter-btn[data-news-region='all'].active {
+    background: var(--color-soft);
+    border-color: var(--color-primary-300);
+    color: var(--color-text);
+    font-weight: 600;
   }
 
   .filter-btn:focus-visible {
@@ -842,6 +857,19 @@ const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').len
     color: white;
     background: var(--color-primary-fill);
     border-color: var(--color-primary-fill);
+  }
+
+  :global([data-theme='dark']) .filter-btn[data-news-type='all'].active,
+  :global([data-theme='dark']) .filter-btn[data-news-region='all'].active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-primary-400);
+    color: var(--color-text);
+  }
+
+  :global([data-theme='dark']) .origin-btn[data-news-origin='all'].active {
+    background: var(--color-soft);
+    border-color: transparent;
+    color: var(--color-text);
   }
 
   :global([data-theme='dark']) .reset-btn:not(.reset-btn--prominent) {

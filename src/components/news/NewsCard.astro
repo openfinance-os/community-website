@@ -116,10 +116,13 @@ const formatDate = (d: Date) => {
 >
   <div class="card-header">
     <div class="badges">
-      {originBadgeLabel && <span class="origin-pill">{originBadgeLabel}</span>}
-      <Badge variant={type} size="sm">
-        {typeLabels[type]}
-      </Badge>
+      {originBadgeLabel ? (
+        <span class="origin-pill">{originBadgeLabel}</span>
+      ) : (
+        <Badge variant={type} size="sm">
+          {typeLabels[type]}
+        </Badge>
+      )}
       {showRedundantGlobal ? (
         countryLabel ? (
           <Badge variant="region-global" size="sm">
