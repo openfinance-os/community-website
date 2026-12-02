@@ -4,7 +4,7 @@ import NewsCard from '@components/news/NewsCard.astro';
 import NewsMap from '@components/news/NewsMap.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
-import { newsCountries } from '@lib/news-country';
+import { countryName, countryStoryLabel, newsCountries } from '@lib/news-country';
 import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import { newsOrigin } from '@lib/news-origin';
 
@@ -34,6 +34,16 @@ const newsRegionLabels: Record<string, string> = {
   mena: 'MENA',
   global: 'Global',
 };
+
+// Filter origins for news
+const newsOrigins = [
+  { value: 'all', label: 'All sources' },
+  { value: 'original', label: 'Original & Digests' },
+  { value: 'external', label: 'External' },
+];
+
+const totalCount = sortedNews.length;
+const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').length;
 ---
 
 <PageLayout title="Updates" description="News and updates from the UAE Open Finance community.">
@@ -42,69 +52,182 @@ const newsRegionLabels: Record<string, string> = {
       <div class="header-bg" aria-hidden="true">
         <div class="grid-overlay"></div>
       </div>
-      <div class="header-content">
-        <h1>Updates</h1>
-        <p class="header-description">
-          News and analysis from across the UAE Open Finance ecosystem.
-        </p>
-        <p class="feed-link">
-          <a href="/rss.xml">Follow news & weekly digests via RSS →</a>
-        </p>
+      <div class="header-inner">
+        <div class="header-copy">
+          <h1>Updates</h1>
+          <p class="header-description">
+            News, weekly digests, and analysis from across the UAE and global Open Finance
+            ecosystem.
+          </p>
+        </div>
+        <div class="header-actions">
+          <a href="#updates-newsletter" class="header-action-link">
+            Weekly newsletter →
+          </a>
+          <a href="/rss.xml" class="header-action-link">
+            RSS feed →
+          </a>
+        </div>
       </div>
     </header>
 
     <div class="container">
       <NewsMap items={mapItems} now={mapNow} />
 
-      <div class="filter-section">
-        <div class="filter-row">
-          <div class="news-filter" role="group" aria-label="Filter news by type">
-            {newsTypes.map((type) => (
-              <button class:list={['filter-btn', { active: type === 'all' }]} data-news-type={type}>
-                {type === 'all' ? 'All' : newsTypeLabels[type] || type}
-              </button>
-            ))}
+      <section class="filter-section" aria-label="Filter updates">
+        <div class="filter-top-row">
+          <div class="search-field">
+            <svg
+              class="search-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="news-search"
+              class="news-search-input"
+              placeholder="Search headlines, topics, or sources…"
+              aria-label="Search updates"
+              autocomplete="off"
+            />
           </div>
-          <div class="region-filter" role="group" aria-label="Filter news by region">
-            {newsRegions.map((region) => (
+
+          <div class="origin-filter" role="group" aria-label="Filter news by source">
+            {newsOrigins.map((item) => (
               <button
-                class:list={['filter-btn region-btn', { active: region === 'all' }]}
-                data-news-region={region}
+                type="button"
+                class:list={['origin-btn', { active: item.value === 'all' }]}
+                data-news-origin={item.value}
+                aria-pressed={item.value === 'all' ? 'true' : 'false'}
               >
-                {region === 'all' ? 'All Regions' : newsRegionLabels[region] || region}
+                {item.label}
+                {item.value === 'original' && <span class="pill-count">{originalCount}</span>}
               </button>
             ))}
           </div>
         </div>
-      </div>
 
-      <h2 class="list-heading">News</h2>
-      <div class="news-grid" id="news-grid">
-        {sortedNews.map((article) => (
-          <div
-            data-news-type={article.data.type}
-            data-news-region={article.data.region}
-            data-news-countries={newsCountries(article.data.country).join(' ')}
-          >
-            <NewsCard
-              title={article.data.title}
-              date={article.data.date}
-              type={article.data.type}
-              region={article.data.region}
-              author={article.data.author}
-              description={article.data.description}
-              slug={article.id}
-              source={article.data.source}
-              external={article.data.external}
-              origin={newsOrigin(article)}
-            />
+        <div class="filter-row">
+          <div class="filter-cluster">
+            <span class="filter-cluster-label" id="filter-type-label">
+              Topic
+            </span>
+            <div class="news-filter" role="group" aria-labelledby="filter-type-label">
+              {newsTypes.map((type) => (
+                <button
+                  type="button"
+                  class:list={['filter-btn', { active: type === 'all' }]}
+                  data-news-type={type}
+                  aria-pressed={type === 'all' ? 'true' : 'false'}
+                >
+                  {type === 'all' ? 'All' : newsTypeLabels[type] || type}
+                </button>
+              ))}
+            </div>
           </div>
-        ))}
+
+          <div class="filter-cluster">
+            <span class="filter-cluster-label" id="filter-region-label">
+              Region
+            </span>
+            <div class="region-filter" role="group" aria-labelledby="filter-region-label">
+              {newsRegions.map((region) => (
+                <button
+                  type="button"
+                  class:list={['filter-btn region-btn', { active: region === 'all' }]}
+                  data-news-region={region}
+                  aria-pressed={region === 'all' ? 'true' : 'false'}
+                >
+                  {region === 'all' ? 'All Regions' : newsRegionLabels[region] || region}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-bar">
+        <div class="results-bar-left">
+          <h2 class="list-heading">News</h2>
+          <p class="results-summary" id="news-results-summary" role="status" aria-live="polite">
+            {totalCount} {totalCount === 1 ? 'story' : 'stories'}
+          </p>
+        </div>
+        <div class="results-bar-actions">
+          <a id="news-country-archive" class="archive-link" href="/updates/" hidden></a>
+          <button type="button" id="news-reset-filters" class="reset-btn" hidden>
+            Reset filters
+          </button>
+        </div>
       </div>
 
-      <p id="news-filter-empty" class="filter-empty" hidden>
-        No stories match these filters.
-      </p>
+      <div class="news-grid" id="news-grid">
+        {sortedNews.map((article) => {
+          const codes = newsCountries(article.data.country);
+          const origin = newsOrigin(article);
+          const countryNamesText = codes.map((c) => countryName(c)).join(' ');
+          const searchBlob = [
+            article.data.title,
+            article.data.description || '',
+            article.data.author || '',
+            countryNamesText,
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <div
+              class="news-grid-item"
+              data-news-type={article.data.type}
+              data-news-region={article.data.region}
+              data-news-origin={origin}
+              data-news-countries={codes.join(' ')}
+              data-news-search={searchBlob}
+            >
+              <NewsCard
+                title={article.data.title}
+                date={article.data.date}
+                type={article.data.type}
+                region={article.data.region}
+                author={article.data.author}
+                description={article.data.description}
+                slug={article.id}
+                source={article.data.source}
+                external={article.data.external}
+                origin={origin}
+                countryLabel={codes[0] ? countryStoryLabel(codes[0]) : undefined}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      <div id="news-pagination" class="pagination-bar" hidden>
+        <p class="pagination-status" id="news-pagination-status"></p>
+        <div class="pagination-actions">
+          <button type="button" id="news-show-more" class="show-more-btn">
+            Show 24 more
+          </button>
+          <button type="button" id="news-show-all" class="show-all-btn">
+            Show all
+          </button>
+        </div>
+      </div>
+
+      <div id="news-filter-empty" class="filter-empty-card" hidden>
+        <p class="filter-empty">No stories match these filters.</p>
+        <button type="button" id="news-empty-reset" class="reset-btn reset-btn--prominent">
+          Reset all filters
+        </button>
+      </div>
 
       {sortedNews.length === 0 && (
         <div class="empty-state">
@@ -112,58 +235,57 @@ const newsRegionLabels: Record<string, string> = {
         </div>
       )}
 
-      <div class="external-news">
-        <h2>More Global News</h2>
-        <a
-          href="https://www.open-conversations.org"
-          class="external-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div class="external-content">
-            <span class="external-title">Open Conversations</span>
-            <span class="external-description">
-              Global news and insights about open finance worldwide
-            </span>
-          </div>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M7 17L17 7M17 7H7M17 7v10"></path>
-          </svg>
-        </a>
-      </div>
+      <div class="updates-footer-grid" id="updates-newsletter">
+        <NewsletterSignup
+          source={NEWSLETTER_SOURCES.news}
+          variant="card"
+          heading="Newsletter"
+          description={NEWSLETTER_PITCH}
+        />
 
-      <NewsletterSignup
-        source={NEWSLETTER_SOURCES.news}
-        variant="card"
-        heading="Newsletter"
-        description={NEWSLETTER_PITCH}
-      />
+        <div class="external-news">
+          <h2>More Global News</h2>
+          <a
+            href="https://www.open-conversations.org"
+            class="external-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="external-content">
+              <span class="external-title">Open Conversations</span>
+              <span class="external-description">
+                Global news and insights about open finance worldwide
+              </span>
+            </div>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M7 17L17 7M17 7H7M17 7v10"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </PageLayout>
 
 <style>
-  .feed-link {
-    margin-top: var(--space-4);
-    font-size: 0.875rem;
-  }
   .updates-page {
     min-height: 100vh;
   }
 
   .page-header {
     position: relative;
-    padding: var(--space-16) var(--space-4) var(--space-12);
+    padding: var(--space-8) var(--space-4) var(--space-6);
     background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
     color: var(--color-text);
-    text-align: center;
     overflow: hidden;
   }
 
@@ -180,45 +302,207 @@ const newsRegionLabels: Record<string, string> = {
     opacity: 0.3;
   }
 
-  .header-content {
+  .header-inner {
     position: relative;
-    max-width: 700px;
+    max-width: 1120px;
     margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
   }
 
-  .header-content h1 {
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    font-weight: 500;
-    margin-bottom: var(--space-4);
+  .header-copy {
+    min-width: 0;
+    max-width: 640px;
+  }
+
+  .header-copy h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
     letter-spacing: -0.02em;
     color: var(--color-text);
+    line-height: 1.15;
   }
 
   .header-description {
-    font-size: 1.125rem;
+    font-size: 1rem;
     color: var(--color-text-secondary);
-    max-width: 500px;
-    margin: 0 auto;
-    line-height: 1.6;
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .header-action-link {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-brand-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .header-action-link:hover {
+    color: var(--color-primary-fill-strong);
   }
 
   .container {
-    max-width: 1000px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: var(--space-8) var(--space-4) var(--space-12);
+    padding: var(--space-6) var(--space-4) var(--space-12);
   }
 
-  /* Filters */
+  /* Filter Toolbar */
   .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     margin-bottom: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .filter-top-row {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .search-field {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .news-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem 0.45rem 2.35rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .news-search-input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .news-search-input:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 1px;
+    border-color: var(--color-brand-ink);
+  }
+
+  .origin-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .origin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 34px;
+    padding: 0.3rem 0.75rem;
+    border: 0;
+    border-radius: calc(var(--radius-lg) - 2px);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .origin-btn:hover {
+    color: var(--color-text);
+  }
+
+  .origin-btn.active {
+    background: var(--color-primary-fill);
+    color: white;
+  }
+
+  .origin-btn[data-news-origin='all'].active {
+    background: var(--color-card);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .origin-btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  .pill-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
   }
 
   .filter-row {
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: var(--space-3) var(--space-6);
     align-items: center;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .filter-cluster {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .filter-cluster-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+    margin-right: var(--space-1);
   }
 
   .news-filter,
@@ -226,34 +510,16 @@ const newsRegionLabels: Record<string, string> = {
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .region-filter {
-    padding-left: var(--space-4);
-    border-left: 1px solid var(--color-border);
-  }
-
-  @media (max-width: 640px) {
-    .filter-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .region-filter {
-      padding-left: 0;
-      padding-top: var(--space-3);
-      border-left: none;
-      border-top: 1px solid var(--color-border);
-    }
+    gap: 0.375rem;
   }
 
   .filter-btn {
-    padding: var(--space-2) var(--space-4);
+    padding: 0.35rem 0.8rem;
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
-    font-size: 0.875rem;
+    font: inherit;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--color-text-secondary);
     cursor: pointer;
@@ -271,12 +537,116 @@ const newsRegionLabels: Record<string, string> = {
     color: white;
   }
 
+  .filter-btn[data-news-type='all'].active,
+  .filter-btn[data-news-region='all'].active {
+    background: var(--color-soft);
+    border-color: var(--color-primary-300);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .filter-btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  /* Results Bar */
+  .results-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .results-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .list-heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .results-summary {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+
+  .results-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .archive-link {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-brand-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reset-btn {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-card);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .reset-btn:hover {
+    border-color: var(--color-primary-300);
+    color: var(--color-brand-ink);
+  }
+
+  .reset-btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  .reset-btn--prominent {
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+    color: white;
+    padding: 0.5rem 1.1rem;
+  }
+
+  .reset-btn--prominent:hover {
+    background: var(--color-primary-fill-strong);
+    color: white;
+  }
+
   /* News Grid */
   .news-grid {
     min-width: 0;
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-6);
+    gap: var(--space-5);
+  }
+
+  .news-grid-item {
+    min-width: 0;
+    display: flex;
+  }
+
+  .news-grid-item > :global(*) {
+    width: 100%;
   }
 
   @media (min-width: 640px) {
@@ -291,33 +661,124 @@ const newsRegionLabels: Record<string, string> = {
     }
   }
 
-  /* Empty State */
-  .empty-state {
+  /* Pagination */
+  .pagination-bar {
+    margin-top: var(--space-8);
+    padding: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .pagination-bar[hidden] {
+    display: none;
+  }
+
+  .pagination-status {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+
+  .pagination-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .show-more-btn {
+    min-height: 40px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-fill);
+    color: white;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .show-more-btn:hover {
+    background: var(--color-primary-fill-strong);
+  }
+
+  .show-all-btn {
+    min-height: 40px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .show-all-btn:hover {
+    border-color: var(--color-primary-300);
+    color: var(--color-brand-ink);
+  }
+
+  .show-more-btn:focus-visible,
+  .show-all-btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  /* Empty States */
+  .empty-state,
+  .filter-empty-card {
+    margin-top: var(--space-4);
     padding: var(--space-10) var(--space-6);
     text-align: center;
-    background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-primary-50) 100%);
+    background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     color: var(--color-text-secondary);
   }
 
-  .list-heading {
-    font-size: 1.25rem;
-    font-weight: 500;
-    color: var(--color-text);
-    margin-bottom: var(--space-6);
+  .filter-empty-card[hidden] {
+    display: none;
   }
 
   .filter-empty {
-    margin-bottom: var(--space-6);
-    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-4);
+    font-size: 1rem;
+    color: var(--color-text);
   }
 
-  /* External News */
-  .external-news {
-    margin-top: var(--space-12);
+  /* Footer conversion row */
+  .updates-footer-grid {
+    margin-top: var(--space-10);
     padding-top: var(--space-8);
     border-top: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .updates-footer-grid :global(.newsletter-signup--card) {
+    margin-top: 0;
+    max-width: none;
+  }
+
+  @media (min-width: 900px) {
+    .updates-footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
   }
 
   .external-news h2 {
@@ -327,7 +788,7 @@ const newsRegionLabels: Record<string, string> = {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--color-text-secondary);
-    margin-bottom: var(--space-4);
+    margin: 0 0 var(--space-3);
   }
 
   .external-link {
@@ -336,10 +797,10 @@ const newsRegionLabels: Record<string, string> = {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-5);
     background: var(--color-card);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     text-decoration: none;
     transition:
       border-color var(--transition-fast),
@@ -381,75 +842,48 @@ const newsRegionLabels: Record<string, string> = {
     background: var(--color-surface);
   }
 
-  :global([data-theme='dark']) .filter-btn {
+  :global([data-theme='dark']) .filter-section,
+  :global([data-theme='dark']) .pagination-bar,
+  :global([data-theme='dark']) .filter-empty-card,
+  :global([data-theme='dark']) .external-link {
+    background: var(--color-soft);
     border-color: var(--color-border);
-    color: var(--color-text-secondary);
   }
 
-  :global([data-theme='dark']) .filter-btn:hover {
-    border-color: var(--color-primary-400);
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .filter-btn.active {
+  :global([data-theme='dark']) .filter-btn.active,
+  :global([data-theme='dark']) .origin-btn.active,
+  :global([data-theme='dark']) .show-more-btn,
+  :global([data-theme='dark']) .reset-btn--prominent {
     color: white;
     background: var(--color-primary-fill);
     border-color: var(--color-primary-fill);
   }
 
-  :global([data-theme='dark']) .region-filter {
-    border-left-color: var(--color-border);
-  }
-
-  @media (max-width: 640px) {
-    :global([data-theme='dark']) .region-filter {
-      border-top-color: var(--color-border);
-    }
-  }
-
-  :global([data-theme='dark']) .empty-state {
-    background: linear-gradient(135deg, var(--color-soft) 0%, rgba(15, 118, 110, 0.1) 100%);
-    border-color: var(--color-border);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .list-heading {
+  :global([data-theme='dark']) .filter-btn[data-news-type='all'].active,
+  :global([data-theme='dark']) .filter-btn[data-news-region='all'].active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-primary-400);
     color: var(--color-text);
   }
 
-  :global([data-theme='dark']) .external-news {
-    border-top-color: var(--color-border);
-  }
-
-  :global([data-theme='dark']) .external-news h2 {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .external-link {
+  :global([data-theme='dark']) .origin-btn[data-news-origin='all'].active {
     background: var(--color-soft);
-    border-color: var(--color-border);
+    border-color: transparent;
+    color: var(--color-text);
+  }
+
+  :global([data-theme='dark']) .reset-btn:not(.reset-btn--prominent) {
+    background: var(--color-surface);
   }
 
   :global([data-theme='dark']) .external-link:hover {
     border-color: var(--color-primary-400);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
-
-  :global([data-theme='dark']) .external-title {
-    color: var(--color-text);
-  }
-
-  :global([data-theme='dark']) .external-description {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .external-link svg {
-    color: var(--color-brand-ink);
-  }
 </style>
 
 <script>
-  import { countryFilterSearch } from '@lib/news-country';
+  import { countryName, countryPagePath, isNewsCountryCode } from '@lib/news-country';
   import {
     applyCountryFilterClick,
     readMapTimeRange,
@@ -459,59 +893,222 @@ const newsRegionLabels: Record<string, string> = {
   } from '@lib/news-map-analytics';
 
   document.addEventListener('DOMContentLoaded', () => {
-    // News filtering (combined type + region + country)
-    const newsCards = document.querySelectorAll('#news-grid > [data-news-type]');
+    const PAGE_SIZE = 24;
+    const VALID_TYPES = new Set(['all', 'official', 'milestone', 'community', 'global', 'opinion']);
+    const VALID_REGIONS = new Set(['all', 'uae', 'mena', 'global']);
+    const VALID_ORIGINS = new Set(['all', 'original', 'external']);
+
+    const newsCards = [...document.querySelectorAll<HTMLElement>('#news-grid > [data-news-type]')];
+    const totalStories = newsCards.length;
     const filterEmpty = document.getElementById('news-filter-empty');
+    const summaryEl = document.getElementById('news-results-summary');
+    const resetBtn = document.getElementById('news-reset-filters');
+    const emptyResetBtn = document.getElementById('news-empty-reset');
+    const archiveLink = document.getElementById('news-country-archive') as HTMLAnchorElement | null;
+    const searchInput = document.getElementById('news-search') as HTMLInputElement | null;
+    const paginationBar = document.getElementById('news-pagination');
+    const paginationStatus = document.getElementById('news-pagination-status');
+    const showMoreBtn = document.getElementById('news-show-more');
+    const showAllBtn = document.getElementById('news-show-all');
+
     let activeType = 'all';
     let activeRegion = 'all';
+    let activeOrigin = 'all';
     let activeCountry = 'all';
+    let activeQuery = '';
+    let visibleLimit = PAGE_SIZE;
     let filterSource: NewsCountryInteractionSource | undefined;
 
-    function filterNewsCards() {
-      let visible = 0;
-      newsCards.forEach((card) => {
-        const cardType = card.getAttribute('data-news-type');
-        const cardRegion = card.getAttribute('data-news-region');
-        const cardCountries = (card.getAttribute('data-news-countries') || '')
-          .split(/\s+/)
-          .filter(Boolean);
-        const typeMatch = activeType === 'all' || cardType === activeType;
-        const regionMatch = activeRegion === 'all' || cardRegion === activeRegion;
-        const countryMatch = activeCountry === 'all' || cardCountries.includes(activeCountry);
-        const show = typeMatch && regionMatch && countryMatch;
-        (card as HTMLElement).style.display = show ? '' : 'none';
-        if (show) visible += 1;
-      });
-      if (filterEmpty) filterEmpty.hidden = visible !== 0;
+    function getMapWindowCount(code: string): number | null {
+      const el = document.querySelector(
+        `.country-legend [data-country-code="${code}"] .legend-count`
+      );
+      if (!el?.textContent) return null;
+      const n = Number(el.textContent.trim());
+      return Number.isFinite(n) ? n : null;
     }
 
-    function writeCountryParam(code: string) {
-      const nextSearch = countryFilterSearch(window.location.search, code);
-      const next = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+    function hasActiveFilters(): boolean {
+      return (
+        activeType !== 'all' ||
+        activeRegion !== 'all' ||
+        activeOrigin !== 'all' ||
+        activeCountry !== 'all' ||
+        activeQuery.trim() !== ''
+      );
+    }
+
+    function syncUrl() {
+      const existing = new URLSearchParams(window.location.search);
+      const nextParams = new URLSearchParams();
+      // Preserve any unrelated query params first
+      for (const [key, value] of existing.entries()) {
+        if (!['q', 'type', 'region', 'origin', 'country'].includes(key)) {
+          nextParams.set(key, value);
+        }
+      }
+      const trimmedQuery = activeQuery.trim();
+      if (trimmedQuery) nextParams.set('q', trimmedQuery);
+      if (activeType !== 'all') nextParams.set('type', activeType);
+      if (activeRegion !== 'all') nextParams.set('region', activeRegion);
+      if (activeOrigin !== 'all') nextParams.set('origin', activeOrigin);
+      // Keep `country` last so shareable URLs match /[?&]country=XX$/
+      if (activeCountry !== 'all' && isNewsCountryCode(activeCountry)) {
+        nextParams.set('country', activeCountry);
+      }
+
+      const query = nextParams.toString();
+      const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
       const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (next !== current) history.replaceState(null, '', next);
     }
 
-    function setCountry(code: string, updateUrl: boolean) {
-      activeCountry = code;
+    function syncFilterButtons() {
+      document.querySelectorAll('.news-filter [data-news-type]').forEach((btn) => {
+        const selected = btn.getAttribute('data-news-type') === activeType;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.region-filter [data-news-region]').forEach((btn) => {
+        const selected = btn.getAttribute('data-news-region') === activeRegion;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.origin-filter [data-news-origin]').forEach((btn) => {
+        const selected = btn.getAttribute('data-news-origin') === activeOrigin;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
       document.querySelectorAll('[data-country-filter]').forEach((button) => {
-        const selected = button.getAttribute('data-country-filter') === code;
+        const selected = button.getAttribute('data-country-filter') === activeCountry;
         button.classList.toggle('active', selected);
         button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
+    }
+
+    function updateSummaryAndPagination(matchedCount: number, shownCount: number) {
+      if (summaryEl) {
+        if (activeCountry !== 'all' && isNewsCountryCode(activeCountry)) {
+          const name = countryName(activeCountry);
+          const range = readMapTimeRange();
+          const rangeCount = getMapWindowCount(activeCountry);
+          const rangeNote =
+            range !== 'all' && rangeCount !== null && rangeCount !== matchedCount
+              ? ` · ${rangeCount} in last ${range} days`
+              : '';
+          summaryEl.textContent = `${matchedCount} ${matchedCount === 1 ? 'story' : 'stories'} for ${name} (all time${rangeNote})`;
+        } else if (hasActiveFilters()) {
+          summaryEl.textContent = `Showing ${matchedCount} of ${totalStories} stories`;
+        } else if (shownCount < totalStories) {
+          summaryEl.textContent = `Showing ${shownCount} of ${totalStories} stories`;
+        } else {
+          summaryEl.textContent = `${totalStories} stories`;
+        }
+      }
+
+      if (archiveLink) {
+        if (activeCountry !== 'all' && isNewsCountryCode(activeCountry)) {
+          archiveLink.href = countryPagePath(activeCountry);
+          archiveLink.textContent = `Open ${countryName(activeCountry)} archive →`;
+          archiveLink.hidden = false;
+        } else {
+          archiveLink.hidden = true;
+        }
+      }
+
+      if (resetBtn) {
+        resetBtn.hidden = !hasActiveFilters();
+      }
+
+      if (paginationBar) {
+        const remaining = matchedCount - shownCount;
+        if (remaining > 0) {
+          paginationBar.hidden = false;
+          if (paginationStatus) {
+            paginationStatus.textContent = `Showing ${shownCount} of ${matchedCount} matching stories`;
+          }
+          if (showMoreBtn) {
+            const nextStep = Math.min(PAGE_SIZE, remaining);
+            showMoreBtn.textContent = `Show ${nextStep} more (${remaining} remaining)`;
+          }
+        } else {
+          paginationBar.hidden = true;
+        }
+      }
+    }
+
+    function filterNewsCards() {
+      const normalizedQuery = activeQuery.trim().toLowerCase();
+      let matched = 0;
+      let shown = 0;
+
+      for (const card of newsCards) {
+        const cardType = card.getAttribute('data-news-type');
+        const cardRegion = card.getAttribute('data-news-region');
+        const cardOrigin = card.getAttribute('data-news-origin') || '';
+        const cardCountries = (card.getAttribute('data-news-countries') || '')
+          .split(/\s+/)
+          .filter(Boolean);
+        const cardSearch = card.getAttribute('data-news-search') || '';
+
+        const typeMatch = activeType === 'all' || cardType === activeType;
+        const regionMatch = activeRegion === 'all' || cardRegion === activeRegion;
+        const originMatch =
+          activeOrigin === 'all' ||
+          (activeOrigin === 'original' ? cardOrigin !== 'external' : cardOrigin === 'external');
+        const countryMatch = activeCountry === 'all' || cardCountries.includes(activeCountry);
+        const queryMatch = !normalizedQuery || cardSearch.includes(normalizedQuery);
+
+        const matches = typeMatch && regionMatch && originMatch && countryMatch && queryMatch;
+        if (matches) {
+          matched += 1;
+          const withinLimit = matched <= visibleLimit;
+          card.style.display = withinLimit ? '' : 'none';
+          if (withinLimit) shown += 1;
+        } else {
+          card.style.display = 'none';
+        }
+      }
+
+      if (filterEmpty) filterEmpty.hidden = matched !== 0;
+      updateSummaryAndPagination(matched, shown);
+    }
+
+    function setCountry(code: string, updateUrl: boolean) {
+      activeCountry = code;
+      visibleLimit = PAGE_SIZE;
+      syncFilterButtons();
+      document.dispatchEvent(new CustomEvent('news-country-changed', { detail: { code } }));
       filterNewsCards();
-      if (updateUrl) writeCountryParam(code);
+      if (updateUrl) syncUrl();
+    }
+
+    function resetAllFilters() {
+      activeType = 'all';
+      activeRegion = 'all';
+      activeOrigin = 'all';
+      activeCountry = 'all';
+      activeQuery = '';
+      filterSource = undefined;
+      visibleLimit = PAGE_SIZE;
+      if (searchInput) searchInput.value = '';
+      syncFilterButtons();
+      document.dispatchEvent(new CustomEvent('news-country-changed', { detail: { code: 'all' } }));
+      filterNewsCards();
+      syncUrl();
     }
 
     // Type filter buttons
     document.querySelectorAll('.news-filter [data-news-type]').forEach((filter) => {
       filter.addEventListener('click', () => {
         activeType = filter.getAttribute('data-news-type') || 'all';
-        document.querySelectorAll('.news-filter .filter-btn').forEach((btn) => {
-          btn.classList.remove('active');
-        });
-        filter.classList.add('active');
+        visibleLimit = PAGE_SIZE;
+        syncFilterButtons();
         filterNewsCards();
+        syncUrl();
       });
     });
 
@@ -519,14 +1116,33 @@ const newsRegionLabels: Record<string, string> = {
     document.querySelectorAll('.region-filter [data-news-region]').forEach((filter) => {
       filter.addEventListener('click', () => {
         activeRegion = filter.getAttribute('data-news-region') || 'all';
-        document.querySelectorAll('.region-filter .filter-btn').forEach((btn) => {
-          btn.classList.remove('active');
-        });
-        filter.classList.add('active');
+        visibleLimit = PAGE_SIZE;
+        syncFilterButtons();
         filterNewsCards();
+        syncUrl();
       });
     });
 
+    // Origin filter buttons
+    document.querySelectorAll('.origin-filter [data-news-origin]').forEach((filter) => {
+      filter.addEventListener('click', () => {
+        activeOrigin = filter.getAttribute('data-news-origin') || 'all';
+        visibleLimit = PAGE_SIZE;
+        syncFilterButtons();
+        filterNewsCards();
+        syncUrl();
+      });
+    });
+
+    // Search input
+    searchInput?.addEventListener('input', () => {
+      activeQuery = searchInput.value;
+      visibleLimit = PAGE_SIZE;
+      filterNewsCards();
+      syncUrl();
+    });
+
+    // Country map dots & legend buttons
     document.querySelectorAll('[data-country-filter]').forEach((button) => {
       button.addEventListener('click', () => {
         const code = button.getAttribute('data-country-filter') || 'all';
@@ -542,6 +1158,29 @@ const newsRegionLabels: Record<string, string> = {
       });
     });
 
+    // Refresh summary text when map range changes (30d / 90d / all)
+    document.addEventListener('news-map-range-updated', () => {
+      if (activeCountry !== 'all') {
+        filterNewsCards();
+      }
+    });
+
+    // Reset buttons
+    resetBtn?.addEventListener('click', resetAllFilters);
+    emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    // Pagination buttons
+    showMoreBtn?.addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
+      filterNewsCards();
+    });
+
+    showAllBtn?.addEventListener('click', () => {
+      visibleLimit = totalStories;
+      filterNewsCards();
+    });
+
+    // Track clicks on filtered stories
     document.querySelectorAll('#news-grid .news-card').forEach((card) => {
       card.addEventListener('click', () => {
         if (!filterSource || activeCountry === 'all') return;
@@ -554,10 +1193,27 @@ const newsRegionLabels: Record<string, string> = {
       });
     });
 
+    // Hydrate initial filter state from URL
+    const initialParams = new URLSearchParams(window.location.search);
+    const urlType = initialParams.get('type');
+    if (urlType && VALID_TYPES.has(urlType)) activeType = urlType;
+    const urlRegion = initialParams.get('region');
+    if (urlRegion && VALID_REGIONS.has(urlRegion)) activeRegion = urlRegion;
+    const urlOrigin = initialParams.get('origin');
+    if (urlOrigin && VALID_ORIGINS.has(urlOrigin)) activeOrigin = urlOrigin;
+    const urlQuery = initialParams.get('q');
+    if (urlQuery && searchInput) {
+      activeQuery = urlQuery;
+      searchInput.value = urlQuery;
+    }
+
     const fromUrl = recordUpdatesCountryLanding(window.location.search, readMapTimeRange());
     if (fromUrl) {
-      setCountry(fromUrl, true);
       filterSource = 'url';
+      setCountry(fromUrl, true);
+    } else {
+      syncFilterButtons();
+      filterNewsCards();
     }
   });
 </script>
