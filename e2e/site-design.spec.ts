@@ -5,6 +5,7 @@ const routes = [
   '/observatory/',
   '/observatory/sandbox/',
   '/commons/',
+  '/community/',
   '/updates/',
   '/news/',
   '/observatory/methodology/',
