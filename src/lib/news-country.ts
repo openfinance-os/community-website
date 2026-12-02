@@ -306,6 +306,7 @@ const COUNTRY_CENTROIDS: Partial<Record<NewsCountryCode, { lon: number; lat: num
   OM: { lon: 55.9754, lat: 21.4735 },
   SA: { lon: 45.0792, lat: 23.8859 },
   SE: { lon: 15.0, lat: 62.0 },
+  TH: { lon: 100.9925, lat: 15.87 },
   US: { lon: -98.5795, lat: 39.8283 },
   UZ: { lon: 64.5853, lat: 41.3775 },
   XK: { lon: 21.0, lat: 42.6 },
