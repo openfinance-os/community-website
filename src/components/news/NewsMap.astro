@@ -22,11 +22,30 @@ interface Props {
 
 const { items, now } = Astro.props;
 const defaultRange: MapRange = 90;
-const allDots = countryMapDots(items, now, 'all');
+const COLLAPSED_LEGEND_LIMIT = 8;
+
+const allDotsRaw = countryMapDots(items, now, 'all');
 const windowCounts = new Map(
   countCountriesInWindow(items, now, defaultRange).map((entry) => [entry.code, entry.count])
 );
+const allTimeCounts = new Map(allDotsRaw.map((dot) => [dot.code, dot.count]));
 const windowMax = [...windowCounts.values()].reduce((max, count) => Math.max(max, count), 0);
+
+// Sort by active window count descending, then all-time count descending, then code.
+// This keeps the initial 90-day legend strictly ordered by count.
+const sortedDots = [...allDotsRaw].sort((a, b) => {
+  const winDiff = (windowCounts.get(b.code) ?? 0) - (windowCounts.get(a.code) ?? 0);
+  if (winDiff !== 0) return winDiff;
+  const allDiff = (allTimeCounts.get(b.code) ?? 0) - (allTimeCounts.get(a.code) ?? 0);
+  if (allDiff !== 0) return allDiff;
+  return a.code.localeCompare(b.code);
+});
+
+const visibleDefaultCount = sortedDots.filter(
+  (dot) => (windowCounts.get(dot.code) ?? 0) > 0
+).length;
+const hiddenTailCount = Math.max(0, visibleDefaultCount - COLLAPSED_LEGEND_LIMIT);
+
 const trend = describeCountryTrend(items, now, defaultRange);
 const mapItems = items.flatMap((item) => {
   const countries = newsCountries(item.country);
@@ -48,163 +67,300 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
 }
 ---
 
-{allDots.length > 0 && (
+{allDotsRaw.length > 0 && (
   <section class="news-map" aria-labelledby="news-map-heading">
-    <h2 id="news-map-heading">Where news is coming from</h2>
-    <p class="map-note" id="news-map-note">
-      Last 90 days. Choose a country to filter the list below.
-    </p>
-    <div class="map-range" role="group" aria-label="Map time range">
-      <button type="button" data-map-range="30" aria-pressed="false">
-        30 days
-      </button>
-      <button type="button" class="active" data-map-range="90" aria-pressed="true">
-        90 days
-      </button>
-      <button type="button" data-map-range="all" aria-pressed="false">
-        All time
-      </button>
-    </div>
-    <div class="map-canvas">
-      <svg
-        viewBox={`0 0 ${WORLD_MAP_WIDTH} ${WORLD_MAP_HEIGHT}`}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d={WORLD_LAND_PATH} />
-      </svg>
-      {/* Pointer shortcuts only. Each dot repeats a country button in the legend
-          below, which is the keyboard and screen-reader control and the
-          equivalent 24px target under WCAG 2.5.8 (Gulf and European dots sit too
-          close together to enlarge). */}
-      <div class="map-dots" aria-hidden="true">
-        {allDots.map((dot) => {
-          const view = shown(dot.code);
-          return (
-            <button
-              type="button"
-              class="map-dot"
-              tabindex="-1"
-              data-country-filter={dot.code}
-              aria-pressed="false"
-              aria-label={view.label}
-              title={view.label}
-              hidden={view.count === 0}
-              style={`left:${(dot.x / WORLD_MAP_WIDTH) * 100}%;top:${(dot.y / WORLD_MAP_HEIGHT) * 100}%;--r:${((view.radius * 2) / WORLD_MAP_WIDTH) * 100}`}
-            >
-              <span class="dot-count" aria-hidden="true">
-                {view.count}
-              </span>
-            </button>
-          );
-        })}
+    <div class="map-header">
+      <div class="map-heading-group">
+        <h2 id="news-map-heading">Where news is coming from</h2>
+        <p class="map-note" id="news-map-note">
+          Last 90 days. Choose a country to filter the list below.
+        </p>
+      </div>
+      <div class="map-controls">
+        <div class="map-range" role="group" aria-label="Map time range">
+          <button type="button" data-map-range="30" aria-pressed="false">
+            30 days
+          </button>
+          <button type="button" class="active" data-map-range="90" aria-pressed="true">
+            90 days
+          </button>
+          <button type="button" data-map-range="all" aria-pressed="false">
+            All time
+          </button>
+        </div>
+        <div class="map-zoom" role="group" aria-label="Map view">
+          <button type="button" class="active" data-map-zoom="global" aria-pressed="true">
+            Global
+          </button>
+          <button type="button" data-map-zoom="gulf" aria-pressed="false">
+            Gulf &amp; MENA
+          </button>
+        </div>
       </div>
     </div>
-    <p class="map-trend" id="news-map-trend">
-      {trend}
-    </p>
-    <ul class="country-legend">
-      <li>
-        <button
-          type="button"
-          class="legend-btn active"
-          data-country-filter="all"
-          aria-pressed="true"
+
+    <div class="map-layout">
+      <div class="map-canvas" data-zoom="global">
+        <div class="map-viewport">
+          <svg
+            viewBox={`0 0 ${WORLD_MAP_WIDTH} ${WORLD_MAP_HEIGHT}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={WORLD_LAND_PATH} />
+          </svg>
+          {/* Pointer shortcuts only. Each dot repeats a country button in the legend
+              beside it, which is the keyboard and screen-reader control and the
+              equivalent 24px target under WCAG 2.5.8 (Gulf and European dots sit too
+              close together to enlarge in Global view). */}
+          <div class="map-dots" aria-hidden="true">
+            {sortedDots.map((dot, idx) => {
+              const view = shown(dot.code);
+              // Give higher-count dots higher z-index so UAE (top count) isn't buried
+              // underneath smaller Gulf neighbours, while keeping neighbours clickable
+              // via hover elevation and Gulf & MENA zoom.
+              const zIndex = Math.max(1, sortedDots.length - idx);
+              return (
+                <button
+                  type="button"
+                  class="map-dot"
+                  tabindex="-1"
+                  data-country-filter={dot.code}
+                  data-country-name={dot.name}
+                  aria-pressed="false"
+                  aria-label={view.label}
+                  title={view.label}
+                  hidden={view.count === 0}
+                  style={`left:${(dot.x / WORLD_MAP_WIDTH) * 100}%;top:${(dot.y / WORLD_MAP_HEIGHT) * 100}%;--r:${((view.radius * 2) / WORLD_MAP_WIDTH) * 100};z-index:${zIndex}`}
+                >
+                  <span class="dot-count" aria-hidden="true">
+                    {view.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div class="map-tooltip" id="news-map-tooltip" role="tooltip" hidden></div>
+      </div>
+
+      <div class="map-sidebar">
+        <p class="map-trend" id="news-map-trend">
+          {trend}
+        </p>
+
+        <ul
+          class="country-legend"
+          data-legend-limit={String(COLLAPSED_LEGEND_LIMIT)}
+          data-legend-expanded="false"
         >
-          All countries
-        </button>
-      </li>
-      {allDots.map((dot) => {
-        const view = shown(dot.code);
-        return (
-          <li class="legend-country" data-country-code={dot.code} hidden={view.count === 0}>
+          <li class="legend-all">
             <button
               type="button"
-              class="legend-btn"
-              data-country-filter={dot.code}
-              aria-pressed="false"
-              aria-label={view.label}
+              class="legend-btn active"
+              data-country-filter="all"
+              aria-pressed="true"
             >
-              {dot.name}
-              <span class="legend-count" aria-hidden="true">
-                {view.count}
-              </span>
+              All countries
             </button>
-            <a class="legend-page" href={countryPagePath(dot.code)}>
-              All stories
-            </a>
           </li>
-        );
-      })}
-    </ul>
-    <script id="news-map-data" type="application/json" set:html={mapData} />
+          {sortedDots.map((dot) => {
+            const view = shown(dot.code);
+            const totalCount = allTimeCounts.get(dot.code) ?? 0;
+            return (
+              <li
+                class="legend-country"
+                data-country-code={dot.code}
+                data-all-count={String(totalCount)}
+                hidden={view.count === 0}
+              >
+                <span class="legend-pill">
+                  <button
+                    type="button"
+                    class="legend-btn"
+                    data-country-filter={dot.code}
+                    aria-pressed="false"
+                    aria-label={view.label}
+                  >
+                    <span class="legend-name">{dot.name}</span>
+                    <span class="legend-count" aria-hidden="true">
+                      {view.count}
+                    </span>
+                  </button>
+                  <a
+                    class="legend-page"
+                    href={countryPagePath(dot.code)}
+                    aria-label={`All ${dot.name} stories`}
+                    title={`Open ${dot.name} archive`}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 17L17 7M17 7H7M17 7v10" />
+                    </svg>
+                  </a>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        {hiddenTailCount > 0 && (
+          <button
+            type="button"
+            class="legend-more-btn"
+            id="news-legend-toggle"
+            aria-expanded="false"
+          >
+            Show all {visibleDefaultCount} countries
+          </button>
+        )}
+      </div>
+    </div>
+
+    <script is:inline id="news-map-data" type="application/json" set:html={mapData} />
   </section>
 )}
 
 <style>
   .news-map {
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--space-6);
+    padding: var(--space-5);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .map-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .map-heading-group {
+    min-width: 0;
   }
 
   .news-map h2 {
-    font-size: 1.25rem;
-    font-weight: 500;
+    font-size: 1.125rem;
+    font-weight: 600;
     color: var(--color-text);
-    margin-bottom: var(--space-2);
+    margin: 0 0 var(--space-1);
+    line-height: 1.3;
   }
 
-  .map-note,
-  .map-trend {
-    margin-bottom: var(--space-4);
+  .map-note {
+    margin: 0;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
-  .map-trend {
-    margin-top: var(--space-3);
-    margin-bottom: var(--space-3);
-    color: var(--color-text);
-  }
-
-  .map-range {
+  .map-controls {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-4);
   }
 
-  .map-range button {
-    padding: var(--space-2) var(--space-4);
+  .map-range,
+  .map-zoom {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+  }
+
+  .map-range button,
+  .map-zoom button {
+    padding: 0.35rem 0.75rem;
+    border: 0;
     border-radius: var(--radius-full);
     background: transparent;
     color: var(--color-text-secondary);
     font-family: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
-  .map-range button[aria-pressed='true'] {
+  .map-range button:hover,
+  .map-zoom button:hover {
+    color: var(--color-text);
+  }
+
+  .map-range button[aria-pressed='true'],
+  .map-zoom button[aria-pressed='true'] {
     background: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
     color: white;
   }
 
-  .map-range button:focus-visible {
+  .map-range button:focus-visible,
+  .map-zoom button:focus-visible {
     outline: 2px solid var(--color-brand-ink);
     outline-offset: 2px;
   }
 
+  .map-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .map-layout {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
   .map-canvas {
     position: relative;
-    width: min(100%, 920px);
+    width: 100%;
     aspect-ratio: 960 / 460;
-    margin-inline: auto;
-    background: var(--color-card);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
     container-type: inline-size;
+    --map-zoom: 1;
+  }
+
+  .map-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 63% 37%;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .map-canvas[data-zoom='gulf'] {
+    --map-zoom: 3.1;
+  }
+
+  .map-canvas[data-zoom='gulf'] .map-viewport {
+    transform: scale(3.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-viewport {
+      transition: none;
+    }
   }
 
   .map-canvas svg {
@@ -223,7 +379,8 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
   }
 
   .map-dot[hidden],
-  .legend-country[hidden] {
+  .legend-country[hidden],
+  .legend-country.is-tail-hidden {
     display: none;
   }
 
@@ -237,7 +394,7 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
     min-width: 0;
     min-height: 0;
     padding: 0;
-    border: 2px solid var(--color-card);
+    border: 1.5px solid var(--color-surface);
     border-radius: var(--radius-full);
     background: var(--color-primary-fill);
     color: white;
@@ -246,7 +403,10 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
     line-height: 1;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(calc(1 / var(--map-zoom)));
+    transition:
+      background-color var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .map-dot span {
@@ -269,71 +429,179 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
 
   .map-dot:hover {
     background: var(--color-primary-fill-strong);
+    z-index: 60 !important;
+    transform: translate(-50%, -50%) scale(calc(1.16 / var(--map-zoom)));
   }
 
   .map-dot[aria-pressed='true'] {
     background: var(--color-accent-600);
     color: #132c2b;
-    border-color: var(--color-card);
+    border-color: var(--color-surface);
+    z-index: 50 !important;
   }
 
   .map-dot:focus-visible,
-  .legend-btn:focus-visible {
+  .legend-btn:focus-visible,
+  .legend-page:focus-visible,
+  .legend-more-btn:focus-visible {
     outline: 2px solid var(--color-brand-ink);
     outline-offset: 2px;
+  }
+
+  .map-tooltip {
+    position: absolute;
+    z-index: 80;
+    pointer-events: none;
+    padding: 0.35rem 0.65rem;
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+
+  .map-sidebar {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .map-trend {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
   }
 
   .country-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.375rem;
     align-items: center;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .legend-country {
+  .legend-pill {
     display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: stretch;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    overflow: hidden;
+    transition: border-color var(--transition-fast);
   }
 
-  .legend-page {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--color-brand-ink);
+  .legend-pill:hover {
+    border-color: var(--color-primary-300);
+  }
+
+  .legend-pill:has(.legend-btn[aria-pressed='true']) {
+    border-color: var(--color-primary-fill);
+  }
+
+  .legend-all .legend-btn {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    padding: 0.35rem 0.75rem;
+  }
+
+  .legend-all .legend-btn:hover {
+    border-color: var(--color-primary-300);
   }
 
   .legend-btn {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    gap: 0.375rem;
+    min-height: 30px;
+    padding: 0.3rem 0.65rem;
+    border: 0;
     background: transparent;
     color: var(--color-text-secondary);
     font-family: inherit;
     font-size: 0.8125rem;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.3;
     cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .legend-btn:hover {
-    border-color: var(--color-primary-300);
     color: var(--color-brand-ink);
   }
 
   .legend-btn[aria-pressed='true'] {
     background: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
     color: white;
   }
 
+  .legend-all .legend-btn[aria-pressed='true'] {
+    border-color: var(--color-primary-fill);
+  }
+
   .legend-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+
+  .legend-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 30px;
+    padding: 0 0.45rem;
+    border-left: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .legend-page:hover {
+    background: var(--color-primary-50);
+    color: var(--color-brand-ink);
+  }
+
+  .legend-more-btn {
+    align-self: flex-start;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-brand-ink);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .legend-more-btn:hover {
+    color: var(--color-primary-fill-strong);
+  }
+
+  :global([data-theme='dark']) .news-map {
+    background: var(--color-soft);
   }
 
   :global([data-theme='dark']) .map-canvas path {
@@ -341,15 +609,18 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
   }
 
   :global([data-theme='dark']) .map-dot {
-    border-color: var(--color-card);
+    border-color: var(--color-surface);
   }
 
-  :global([data-theme='dark']) .legend-btn[aria-pressed='true'] {
+  :global([data-theme='dark']) .legend-btn[aria-pressed='true'],
+  :global([data-theme='dark']) .map-range button[aria-pressed='true'],
+  :global([data-theme='dark']) .map-zoom button[aria-pressed='true'] {
     color: white;
   }
 
-  :global([data-theme='dark']) .map-range button[aria-pressed='true'] {
-    color: white;
+  :global([data-theme='dark']) .legend-page:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text);
   }
 </style>
 
@@ -373,6 +644,10 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
   const dataElement = document.getElementById('news-map-data');
   const trendElement = document.getElementById('news-map-trend');
   const noteElement = document.getElementById('news-map-note');
+  const legendList = document.querySelector<HTMLUListElement>('.country-legend');
+  const legendToggle = document.getElementById('news-legend-toggle') as HTMLButtonElement | null;
+  const mapCanvas = document.querySelector<HTMLElement>('.map-canvas');
+  const mapTooltip = document.getElementById('news-map-tooltip');
 
   if (dataElement?.textContent && trendElement) {
     const payload = JSON.parse(dataElement.textContent) as {
@@ -384,12 +659,48 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
       date: new Date(item.time),
     }));
     const builtAt = new Date(payload.builtAt);
+    const legendLimit = Number(legendList?.dataset.legendLimit || '8');
+    let legendExpanded = false;
+
+    const syncLegendTail = () => {
+      if (!legendList) return;
+      const items = [...legendList.querySelectorAll<HTMLElement>('.legend-country')];
+      const activeCode = readActiveCountryCode();
+      let visibleRank = 0;
+      let totalInWindow = 0;
+
+      for (const item of items) {
+        if (item.hidden) {
+          item.classList.remove('is-tail-hidden');
+          continue;
+        }
+        totalInWindow += 1;
+        visibleRank += 1;
+        const isSelected = activeCode && item.dataset.countryCode === activeCode;
+        const collapse = !legendExpanded && visibleRank > legendLimit && !isSelected;
+        item.classList.toggle('is-tail-hidden', collapse);
+      }
+
+      legendList.dataset.legendExpanded = String(legendExpanded);
+      if (legendToggle) {
+        const hasTail = totalInWindow > legendLimit;
+        legendToggle.hidden = !hasTail;
+        legendToggle.setAttribute('aria-expanded', String(legendExpanded));
+        legendToggle.textContent = legendExpanded
+          ? 'Show fewer countries'
+          : `Show all ${totalInWindow} countries`;
+      }
+    };
 
     const applyRange = (range: MapRange) => {
       const counts = countCountriesInWindow(dated, builtAt, range);
       const max = counts.reduce((highest, entry) => Math.max(highest, entry.count), 0);
       const byCode = new Map<string, number>();
-      for (const entry of counts) byCode.set(entry.code, entry.count);
+      const rankByCode = new Map<string, number>();
+      counts.forEach((entry, index) => {
+        byCode.set(entry.code, entry.count);
+        rankByCode.set(entry.code, counts.length - index);
+      });
 
       document.querySelectorAll<HTMLElement>('.map-dot[data-country-filter]').forEach((dot) => {
         const code = dot.dataset.countryFilter || '';
@@ -398,6 +709,7 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
         if (!isNewsCountryCode(code)) return;
         const radius = dotRadius(count, max || 1);
         dot.style.setProperty('--r', String(((radius * 2) / WORLD_MAP_WIDTH) * 100));
+        dot.style.zIndex = String(rankByCode.get(code) ?? 1);
         const label = countryCountLabel(code, count, range);
         dot.setAttribute('aria-label', label);
         dot.setAttribute('title', label);
@@ -405,24 +717,59 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
         if (countNode) countNode.textContent = String(count);
       });
 
-      document.querySelectorAll<HTMLElement>('.legend-country').forEach((item) => {
-        const code = item.dataset.countryCode || '';
-        const count = byCode.get(code) ?? 0;
-        item.hidden = count === 0;
-        if (!isNewsCountryCode(code)) return;
-        const button = item.querySelector('button');
-        button?.setAttribute('aria-label', countryCountLabel(code, count, range));
-        const countNode = item.querySelector('.legend-count');
-        if (countNode) countNode.textContent = String(count);
-      });
+      if (legendList) {
+        const items = [...legendList.querySelectorAll<HTMLElement>('.legend-country')];
+        for (const item of items) {
+          const code = item.dataset.countryCode || '';
+          const count = byCode.get(code) ?? 0;
+          item.hidden = count === 0;
+          if (!isNewsCountryCode(code)) continue;
+          const button = item.querySelector('button');
+          button?.setAttribute('aria-label', countryCountLabel(code, count, range));
+          const countNode = item.querySelector('.legend-count');
+          if (countNode) countNode.textContent = String(count);
+        }
+
+        // Re-sort legend items by active window count descending, then all-time count descending
+        items.sort((a, b) => {
+          const codeA = a.dataset.countryCode || '';
+          const codeB = b.dataset.countryCode || '';
+          const diff = (byCode.get(codeB) ?? 0) - (byCode.get(codeA) ?? 0);
+          if (diff !== 0) return diff;
+          const allDiff = Number(b.dataset.allCount || 0) - Number(a.dataset.allCount || 0);
+          if (allDiff !== 0) return allDiff;
+          return codeA.localeCompare(codeB);
+        });
+        for (const item of items) legendList.appendChild(item);
+      }
+
+      syncLegendTail();
 
       trendElement.textContent = describeCountryTrend(dated, builtAt, range);
       if (noteElement) {
         const when = range === 'all' ? 'All tagged stories.' : `Last ${range} days.`;
         noteElement.textContent = `${when} Choose a country to filter the list below.`;
       }
+
+      document.dispatchEvent(
+        new CustomEvent('news-map-range-updated', {
+          detail: { range, counts: Object.fromEntries(byCode) },
+        })
+      );
     };
 
+    // Initial tail collapse after hydration (no-JS keeps all countries accessible)
+    syncLegendTail();
+
+    // Sync tail visibility whenever a country selection changes
+    document.addEventListener('news-country-changed', () => syncLegendTail());
+
+    legendToggle?.addEventListener('click', () => {
+      legendExpanded = !legendExpanded;
+      syncLegendTail();
+    });
+
+    // Map time range switch
     document.querySelectorAll<HTMLButtonElement>('[data-map-range]').forEach((button) => {
       button.addEventListener('click', () => {
         const value = button.dataset.mapRange;
@@ -442,5 +789,46 @@ function shown(code: NewsCountryCode): { count: number; radius: number; label: s
         });
       });
     });
+
+    // Map zoom switch (Global vs Gulf & MENA)
+    document.querySelectorAll<HTMLButtonElement>('[data-map-zoom]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const zoom = button.dataset.mapZoom === 'gulf' ? 'gulf' : 'global';
+        if (mapCanvas) mapCanvas.dataset.zoom = zoom;
+        document.querySelectorAll<HTMLButtonElement>('[data-map-zoom]').forEach((other) => {
+          const selected = other === button;
+          other.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          other.classList.toggle('active', selected);
+        });
+      });
+    });
+
+    // Floating hover tooltip on map dots
+    if (mapCanvas && mapTooltip) {
+      const showTooltip = (dot: HTMLElement) => {
+        const label = dot.getAttribute('aria-label') || '';
+        if (!label) return;
+        const canvasRect = mapCanvas.getBoundingClientRect();
+        const dotRect = dot.getBoundingClientRect();
+        const rawX = dotRect.left + dotRect.width / 2 - canvasRect.left;
+        const rawY = dotRect.top - canvasRect.top;
+        const clampedX = Math.max(90, Math.min(canvasRect.width - 90, rawX));
+        const clampedY = Math.max(36, rawY);
+        mapTooltip.textContent = label;
+        mapTooltip.style.left = `${clampedX}px`;
+        mapTooltip.style.top = `${clampedY}px`;
+        mapTooltip.hidden = false;
+      };
+
+      const hideTooltip = () => {
+        mapTooltip.hidden = true;
+      };
+
+      document.querySelectorAll<HTMLElement>('.map-dot').forEach((dot) => {
+        dot.addEventListener('mouseenter', () => showTooltip(dot));
+        dot.addEventListener('mouseleave', hideTooltip);
+      });
+      mapCanvas.addEventListener('mouseleave', hideTooltip);
+    }
   }
 </script>
