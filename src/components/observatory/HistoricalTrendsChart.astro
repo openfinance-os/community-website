@@ -1,26 +1,18 @@
 ---
-// Define inline type to avoid import issues
-interface DataPoint {
-  date: string;
-  totalParticipants: number;
-  liveInProduction: number;
-  byRole: Record<string, number>;
-  byCity: Record<string, number>;
-  apiFamilyCoverage: Record<string, number>;
-  tppCount: number;
-  shariahCompliantCount: number;
-}
+import type { HistoricalDataPoint } from '@lib/types';
 
 interface Props {
-  dataPoints: DataPoint[];
+  dataPoints: HistoricalDataPoint[];
   milestones?: Array<{
     date: string;
     event: string;
     participantName?: string;
   }>;
+  chartId?: string;
 }
 
-const { dataPoints, milestones = [] } = Astro.props;
+const { dataPoints, milestones = [], chartId = 'trends' } = Astro.props;
+const gradientId = `area-gradient-${chartId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
 // Get last 30 data points for display
 const displayData = dataPoints.slice(-30);
@@ -37,7 +29,7 @@ const chartWidth = width - padding.left - padding.right;
 const chartHeight = height - padding.top - padding.bottom;
 
 // Generate path data
-function getPathData(points: DataPoint[]): string {
+function getPathData(points: HistoricalDataPoint[]): string {
   if (points.length === 0) return '';
 
   const xStep = chartWidth / Math.max(points.length - 1, 1);
@@ -55,7 +47,7 @@ function getPathData(points: DataPoint[]): string {
 }
 
 // Generate area path
-function getAreaPath(points: DataPoint[]): string {
+function getAreaPath(points: HistoricalDataPoint[]): string {
   if (points.length === 0) return '';
 
   const xStep = chartWidth / Math.max(points.length - 1, 1);
@@ -110,7 +102,6 @@ const growth =
 // Generate descriptive aria-label for accessibility
 const latestCount =
   displayData.length > 0 ? displayData[displayData.length - 1].totalParticipants : 0;
-const earliestCount = displayData.length > 0 ? displayData[0].totalParticipants : 0;
 const dateRange =
   displayData.length > 0
     ? `from ${displayData[0].date} to ${displayData[displayData.length - 1].date}`
@@ -202,13 +193,21 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
   </div>
 
   {displayData.length > 1 ? (
-    <div class="chart-container">
+    <div class="chart-container" data-trends-chart>
+      <div class="chart-tooltip" role="tooltip" hidden></div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         class="trend-chart"
         role="img"
         aria-label={trendAriaLabel}
       >
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color: var(--color-primary-500); stop-opacity: 0.4" />
+            <stop offset="100%" style="stop-color: var(--color-primary-500); stop-opacity: 0" />
+          </linearGradient>
+        </defs>
+
         {/* Grid lines */}
         {yLabels.map((_, i) => (
           <line
@@ -221,7 +220,7 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
         ))}
 
         {/* Area fill */}
-        <path d={getAreaPath(displayData)} class="area-fill" />
+        <path d={getAreaPath(displayData)} class="area-fill" fill={`url(#${gradientId})`} />
 
         {/* Line */}
         <path d={getPathData(displayData)} class="trend-line" />
@@ -239,10 +238,12 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
             <circle
               cx={x}
               cy={y}
-              r="3"
+              r="3.5"
+              tabindex="0"
               class="data-point"
               data-date={point.date}
               data-value={point.totalParticipants}
+              aria-label={`${point.date}: ${point.totalParticipants} registrations`}
             />
           );
         })}
@@ -382,7 +383,27 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
   }
 
   .chart-container {
+    position: relative;
     margin-bottom: var(--space-4);
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+
+  .chart-tooltip[hidden] {
+    display: none;
   }
 
   .trend-chart {
@@ -396,7 +417,6 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
   }
 
   .area-fill {
-    fill: url(#areaGradient);
     opacity: 0.3;
   }
 
@@ -416,8 +436,10 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
     transition: r var(--transition-fast);
   }
 
-  .data-point:hover {
-    r: 5;
+  .data-point:hover,
+  .data-point:focus-visible {
+    r: 5.5;
+    outline: none;
   }
 
   .axis-label {
@@ -604,11 +626,39 @@ const trendAriaLabel = `Ecosystem growth chart showing ${latestCount} total part
   }
 </style>
 
-<svg width="0" height="0" style="position: absolute;">
-  <defs>
-    <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" style="stop-color: var(--color-primary-500); stop-opacity: 0.4"></stop>
-      <stop offset="100%" style="stop-color: var(--color-primary-500); stop-opacity: 0"></stop>
-    </linearGradient>
-  </defs>
-</svg>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trends-chart]').forEach((container) => {
+    const tooltip = container.querySelector<HTMLElement>('.chart-tooltip');
+    if (!tooltip) return;
+
+    const showTooltip = (point: Element) => {
+      const date = point.getAttribute('data-date') || '';
+      const value = point.getAttribute('data-value') || '';
+      tooltip.textContent = `${date}: ${value} registrations`;
+      tooltip.hidden = false;
+
+      const containerRect = container.getBoundingClientRect();
+      const pointRect = point.getBoundingClientRect();
+      const centerX = pointRect.left - containerRect.left + pointRect.width / 2;
+      const topY = pointRect.top - containerRect.top;
+
+      const clampedX = Math.max(
+        tooltip.offsetWidth / 2 + 4,
+        Math.min(containerRect.width - tooltip.offsetWidth / 2 - 4, centerX)
+      );
+      tooltip.style.left = `${clampedX}px`;
+      tooltip.style.top = `${Math.max(tooltip.offsetHeight + 12, topY)}px`;
+    };
+
+    const hideTooltip = () => {
+      tooltip.hidden = true;
+    };
+
+    container.querySelectorAll('.data-point').forEach((point) => {
+      point.addEventListener('mouseenter', () => showTooltip(point));
+      point.addEventListener('focus', () => showTooltip(point));
+      point.addEventListener('mouseleave', hideTooltip);
+      point.addEventListener('blur', hideTooltip);
+    });
+  });
+</script>

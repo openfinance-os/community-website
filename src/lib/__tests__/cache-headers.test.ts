@@ -115,6 +115,13 @@ describe('Cloudflare Pages cache headers', () => {
     expect(resolved['strict-transport-security']).toBe('max-age=31536000');
     expect(resolved['x-xss-protection']).toBeUndefined();
     expect(resolved['content-security-policy']).toContain("font-src 'self';");
+    expect(resolved['content-security-policy']).toContain("object-src 'none';");
+    expect(resolved['content-security-policy']).toContain("base-uri 'self';");
+    expect(resolved['content-security-policy']).toContain(
+      "form-action 'self' https://buttondown.com;"
+    );
+    expect(resolved['content-security-policy']).toContain('upgrade-insecure-requests');
+    expect(resolved['content-security-policy']).not.toContain("connect-src 'self' https:;");
     expect(headers).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
   });
 });

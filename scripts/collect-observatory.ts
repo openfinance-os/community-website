@@ -1,13 +1,8 @@
-import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeApiFamily } from '../src/lib/taxonomy.js';
-import {
-  fetchParticipants,
-  fetchRoles,
-  fetchFromBothEnvironments,
-  getDirectoryUrl,
-} from './utils/directory-client.js';
+import { fetchParticipants, fetchRoles, getDirectoryUrl } from './utils/directory-client.js';
 import type {
   RawParticipant,
   RawRole,

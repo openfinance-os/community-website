@@ -31,7 +31,7 @@ const center = size / 2;
 // Calculate stroke-dasharray and stroke-dashoffset for each segment
 let cumulativeOffset = 0;
 const segments = data.map((item) => {
-  const percentage = item.value / total;
+  const percentage = total > 0 ? item.value / total : 0;
   const dashArray = percentage * circumference;
   const offset = cumulativeOffset;
   cumulativeOffset += dashArray;
@@ -44,9 +44,10 @@ const segments = data.map((item) => {
 });
 
 // Generate descriptive aria-label for accessibility
-const chartDescription = segments
-  .map((s) => `${s.label}: ${s.value} (${Math.round(s.percentage * 100)}%)`)
-  .join(', ');
+const chartDescription =
+  total > 0
+    ? segments.map((s) => `${s.label}: ${s.value} (${Math.round(s.percentage * 100)}%)`).join(', ')
+    : 'No data available';
 const ariaLabel = centerLabel
   ? `${centerLabel} distribution chart. ${chartDescription}`
   : `Distribution chart showing: ${chartDescription}`;
@@ -138,6 +139,13 @@ const ariaLabel = centerLabel
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-segment {
+      opacity: 1;
+      animation: none;
     }
   }
 

@@ -758,33 +758,9 @@ const displayCity =
 </style>
 
 <script>
-  // Guard against duplicate initialization
-  (function initParticipantCardTracking() {
-    const key = 'participant-card-tracking';
-    if ((window as any).__analyticsInitialized?.[key]) return;
-    (window as any).__analyticsInitialized = (window as any).__analyticsInitialized || {};
-    (window as any).__analyticsInitialized[key] = true;
+  import { initOnce, safeGetHostname, trackEvent } from '../../scripts/analytics';
 
-    // PostHog tracking helper
-    function trackParticipantEvent(event: string, properties?: Record<string, unknown>): void {
-      if ((window as any).posthog) {
-        (window as any).posthog.capture(event, {
-          ...properties,
-          page_url: window.location.pathname,
-        });
-      }
-    }
-
-    // Safe URL hostname extraction
-    function safeGetHostname(url: string): string | null {
-      try {
-        return new URL(url).hostname;
-      } catch {
-        return null;
-      }
-    }
-
-    // Track participant card clicks
+  if (initOnce('participant-card-tracking')) {
     document.querySelectorAll('.participant-card-link').forEach((card) => {
       card.addEventListener('click', (e) => {
         // Don't track if clicking on the website link (that has its own tracking)
@@ -795,7 +771,7 @@ const displayCity =
         const environment = card.getAttribute('data-environment') || 'production';
         const participantType = card.getAttribute('data-type') || '';
 
-        trackParticipantEvent('participant_viewed', {
+        trackEvent('participant_viewed', {
           name,
           slug,
           environment,
@@ -804,7 +780,6 @@ const displayCity =
       });
     });
 
-    // Track website link clicks
     document.querySelectorAll('.website-link').forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -815,15 +790,15 @@ const displayCity =
 
         if (href) {
           const domain = safeGetHostname(href);
-          trackParticipantEvent('participant_website_clicked', {
+          trackEvent('participant_website_clicked', {
             participant_name: participantName,
             website_url: href,
             domain: domain || 'unknown',
           });
 
-          window.open(href, '_blank');
+          window.open(href, '_blank', 'noopener,noreferrer');
         }
       });
     });
-  })();
+  }
 </script>

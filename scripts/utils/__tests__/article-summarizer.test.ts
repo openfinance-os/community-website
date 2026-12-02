@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { NewsApiArticle } from '../../types/news-curation.js';
 
 // We need to test the functions without importing the module directly
