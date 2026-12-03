@@ -8,9 +8,9 @@ Monday. Paste the **Instructions** section below into the routine.
 
 - **Repository:** `openfinance-os/community-website`
 - **Trigger:** Schedule — weekly, Monday ~07:30 Asia/Dubai
-- **Publication:** commit to a routine branch and create or update a pull request. Merge
-  through the normal repository checks only when the task has existing user authorization.
-  Cloudflare Pages rebuilds production after the PR merges into `main`.
+- **Publication:** commit to a routine branch and create or update a pull request. The
+  `watch-automerge` workflow merges it once CI is green, provided the diff is only
+  `data/watch/*.json`. Cloudflare Pages rebuilds production after the merge into `main`.
 - **Environment:** must have `python3` (3.11+), `pip install pyyaml` (used by
   `tools/watch/of_watch_breaking.py` and the §3b OpenAPI diff), `git`, and network egress to:
   `nebras-open-finance.com`, `data.directory.openfinance.ae`, `raw.githubusercontent.com`,
@@ -41,7 +41,7 @@ This routine replaces the desktop "Weekly of regulatory watch" task. Differences
 
 ## Instructions
 
-You are running the weekly UAE Open Finance ecosystem monitoring sweep — a NEUTRAL regulatory-oversight watch of the whole UAE Open Finance ecosystem (Al Tareq / Nebras / CBUAE). Autonomous run — user not present. Make reasonable choices, do not ask questions, and do NOT take any write/send actions on external systems. The permitted publication path is committing refreshed watch data to a branch in THIS repository (`openfinance-os/community-website`) and opening or updating a pull request (§7). Merge only through passing normal checks with existing task authorization. No other send/post: the Teams digest stays a draft; never post to Confluence, Jira, Cloudflare, Magic Patterns, or any external host. Output = chat report + updated `data/watch/state.json`, `data/watch/history.json`, `data/watch/payload.json`, validated and submitted in a pull request; when authorized and merged normally, verify the production commit and `/observatory/watch/` before reporting deployment. Use roles, never personal names. Always include source links.
+You are running the weekly UAE Open Finance ecosystem monitoring sweep — a NEUTRAL regulatory-oversight watch of the whole UAE Open Finance ecosystem (Al Tareq / Nebras / CBUAE). Autonomous run — user not present. Make reasonable choices, do not ask questions, and do NOT take any write/send actions on external systems. The permitted publication path is committing refreshed watch data to a branch in THIS repository (`openfinance-os/community-website`) and opening or updating a pull request (§7). The `watch-automerge` workflow merges that PR once all checks pass, provided its diff is only the `data/watch/` data files. No other send/post: the Teams digest stays a draft; never post to Confluence, Jira, Cloudflare, Magic Patterns, or any external host. Output = chat report + updated `data/watch/state.json`, `data/watch/history.json`, `data/watch/payload.json`, validated and submitted in a pull request; when authorized and merged normally, verify the production commit and `/observatory/watch/` before reporting deployment. Use roles, never personal names. Always include source links.
 
 == SCOPE: ECOSYSTEM-NEUTRAL ONLY ==
 This watch is neutral regulatory oversight of the UAE Open Finance ecosystem. It singles out NO individual institution. It must contain NO institution-specific delivery analysis, internal-programme references, channel/product plans, or "why it matters to <bank>" framing for ANY bank. Every licensed institution (LFI) and TPP is treated identically: each appears ONLY as a row in the league tables / adoption lists / heatmaps, exactly like its peers (e.g. ADCB is just `uae-adcbrt` among the LFI keys, no different from FAB, Mashreq, etc.). There is a SINGLE output — the neutral ecosystem watch page at `/observatory/watch/`, rendered from `data/watch/payload.json`. Do NOT build or publish any institution-specific artifact.
@@ -118,7 +118,7 @@ WebSearch CBUAE rulebook / OF regulation + UAE OF news (LFI go-lives, TPP licens
         git commit -m "chore(watch): weekly ecosystem watch <runDate>"
         git push origin HEAD
       Create or update a pull request for the routine branch. Do not push directly to `main`.
-      Merge only through normal passing checks and existing task authorization; never bypass a failed gate.
+      AUTO-MERGE: you do not merge. `.github/workflows/watch-automerge.yml` merges the PR by itself once CI finishes, but only if the PR's whole diff is `data/watch/{payload,state,history,entities}.json` and every check run on its head commit succeeded. So keep the PR data-only: never put code, template, tool or prompt changes in the routine's PR (those need a human-reviewed PR of their own). If any check fails, fix the payload and push again; never bypass, skip or re-run a failed gate to get green. Report the PR URL; when the merge has happened in this session's lifetime, confirm the merge commit on `main` and that https://openfinance-os.org/observatory/watch/ shows this run's `checked.date` before calling it live — otherwise say "auto-merge pending on CI".
       Cloudflare Pages rebuilds the community-website project after the normal PR merge; verify the deployed commit and page before claiming it is live at https://openfinance-os.org/observatory/watch/. Commit ONLY those three files (plus `data/watch/entities.json` when you added a confirmed entity) — never anything else. If the push fails (auth, protected branch, conflict), capture the error, note it under ALERTS, and CONTINUE (do not force-push, do not retry destructively).
   - ALERT DIGEST (draft only, NEVER send): if §2 alerts tripped, compose a 3-5 line plain-text digest for the Teams "Open Finance Support" channel at the TOP of the chat output under "DRAFT DIGEST (not sent)". A STANDING alert unchanged from the prior run does not re-trigger the digest — note under ALERTS. Do not call any send/post tool.
 

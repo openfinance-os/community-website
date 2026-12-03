@@ -1,0 +1,89 @@
+name: Watch auto-merge
+
+# Merges the weekly Ecosystem Watch routine's pull request once CI has passed,
+# so publishing /observatory/watch/ does not depend on the routine's own session.
+#
+# It only ever merges a PR whose ENTIRE diff is the watch data files:
+#   data/watch/payload.json, state.json, history.json, entities.json
+# Any other file in the diff (code, templates, tools, workflows) = no merge;
+# such PRs keep needing a human. It also requires every check run on the PR's
+# head commit to have succeeded (CI, E2E, Cloudflare Pages preview, ...), the
+# PR to be open, non-draft, from this repository and targeting main, and the
+# head to be unchanged since CI ran (merge is pinned to that SHA).
+#
+# Trigger: the CI workflow finishing for a pull_request. workflow_run workflows
+# always run from the default branch's copy of this file, so a PR cannot change
+# these rules for itself.
+#
+# Note: a merge made with GITHUB_TOKEN does not start other workflows on main
+# (GitHub's loop guard). Cloudflare Pages deploys from its own GitHub App, so
+# the site still rebuilds.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: watch-automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the watch PR if it is data-only and fully green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          owner="${REPO%%/*}"
+
+          pr=$(gh api "repos/$REPO/pulls?state=open&base=main&head=$owner:$HEAD_BRANCH" --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then echo "No open PR from $HEAD_BRANCH into main — nothing to do."; exit 0; fi
+          echo "PR #$pr ($HEAD_BRANCH @ $HEAD_SHA)"
+
+          info=$(gh api "repos/$REPO/pulls/$pr")
+          if [ "$(jq -r .draft <<<"$info")" = "true" ]; then echo "Draft PR — skip."; exit 0; fi
+          if [ "$(jq -r .head.sha <<<"$info")" != "$HEAD_SHA" ]; then echo "PR head moved since CI ran — skip; the next CI run decides."; exit 0; fi
+
+          # 1. Data-only diff: every changed file must be one of the watch data files.
+          files=$(gh api "repos/$REPO/pulls/$pr/files?per_page=100" --paginate --jq '.[].filename')
+          echo "Changed files:"; echo "$files" | sed 's/^/  /'
+          other=$(echo "$files" | grep -Ev '^data/watch/(payload|state|history|entities)\.json$' || true)
+          if [ -n "$other" ]; then
+            echo "Not a data-only watch PR (other files changed) — leaving it for a human:"; echo "$other" | sed 's/^/  /'
+            exit 0
+          fi
+          if [ -z "$files" ]; then echo "Empty diff — skip."; exit 0; fi
+
+          # 2. Every check run on the head commit finished successfully (or was skipped/neutral).
+          runs=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" --paginate \
+                   --jq '.check_runs[] | select(.name != "automerge") | [.name, .status, (.conclusion // "")] | @tsv')
+          echo "Check runs:"; echo "$runs" | sed 's/^/  /'
+          bad=$(echo "$runs" | awk -F'\t' '$2 != "completed" || ($3 != "success" && $3 != "skipped" && $3 != "neutral")' || true)
+          if [ -n "$bad" ]; then echo "Not every check is green yet — skip:"; echo "$bad" | sed 's/^/  /'; exit 0; fi
+          state=$(gh api "repos/$REPO/commits/$HEAD_SHA/status" --jq '.state')
+          total=$(gh api "repos/$REPO/commits/$HEAD_SHA/status" --jq '.total_count')
+          if [ "$total" != "0" ] && [ "$state" != "success" ]; then echo "Commit status is $state — skip."; exit 0; fi
+
+          # 3. Merge, pinned to the SHA that passed.
+          title=$(jq -r .title <<<"$info")
+          gh api -X PUT "repos/$REPO/pulls/$pr/merge" \
+            -f merge_method=squash -f sha="$HEAD_SHA" \
+            -f commit_title="$title (#$pr)" \
+            -f commit_message="Auto-merged by watch-automerge: data/watch-only diff, all checks green at $HEAD_SHA."
+          echo "Merged PR #$pr."
