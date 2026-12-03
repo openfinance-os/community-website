@@ -40,6 +40,7 @@ export const NEWSLETTER_SOURCES = {
   page: 'newsletter-page',
   home: 'home',
   archive: 'newsletter_archive',
+  community: 'community',
 } as const;
 
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[keyof typeof NEWSLETTER_SOURCES];

@@ -1,64 +1,69 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '@layouts/PageLayout.astro';
-import Badge from '@components/common/Badge.astro';
 import AiToolBadge from '@components/commons/AiToolBadge.astro';
 import InstallCommand from '@components/commons/InstallCommand.astro';
 import PlatformBadges from '@components/commons/PlatformBadges.astro';
 
 const allContributions = await getCollection('commons', ({ data }) => !data.draft);
-const contributions = allContributions.sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
 
-const featuredContributions = contributions.filter((c) => c.data.featured);
+// Sort featured-first, then newest-first so high-value resources sit above the fold
+// without duplicating cards in a separate Featured box while the catalog is compact.
+const contributions = [...allContributions].sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
 
-// Non-featured contributions for the main grid
-const nonFeaturedContributions = contributions.filter((c) => !c.data.featured);
-
-// Contribution statistics
 const stats = {
   total: contributions.length,
   byType: {
-    insight: contributions.filter((c) => c.data.type === 'insight').length,
-    reference: contributions.filter((c) => c.data.type === 'reference').length,
-    artifact: contributions.filter((c) => c.data.type === 'artifact').length,
     utility: contributions.filter((c) => c.data.type === 'utility').length,
+    insight: contributions.filter((c) => c.data.type === 'insight').length,
+    artifact: contributions.filter((c) => c.data.type === 'artifact').length,
+    reference: contributions.filter((c) => c.data.type === 'reference').length,
   },
   productionReady: contributions.filter((c) => c.data.maturity === 'production-ready').length,
   aiTools: contributions.filter((c) => c.data.aiTool).length,
-  recentlyUpdated: contributions.filter((c) => {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    return c.data.date >= thirtyDaysAgo;
-  }).length,
 };
 
-// Type configurations
+const activeTypeCategories = Object.values(stats.byType).filter((v) => v > 0).length;
+
 const typeConfig = {
-  insight: { label: 'Insight', color: 'primary', icon: 'lightbulb' },
-  reference: { label: 'Reference', color: 'secondary', icon: 'link' },
-  artifact: { label: 'Artifact', color: 'accent', icon: 'file' },
-  utility: { label: 'Utility', color: 'success', icon: 'code' },
-};
+  utility: { label: 'Utility', plural: 'Utilities' },
+  insight: { label: 'Insight', plural: 'Insights' },
+  artifact: { label: 'Artifact', plural: 'Artifacts' },
+  reference: { label: 'Reference', plural: 'References' },
+} as const;
+
+const typeOrder: Array<keyof typeof typeConfig> = ['utility', 'insight', 'artifact', 'reference'];
 
 const useCaseLabels: Record<string, string> = {
-  payments: 'Payments',
   data: 'Data',
-  underwriting: 'Underwriting',
   sme: 'SME',
-  retail: 'Retail',
   compliance: 'Compliance',
-  identity: 'Identity',
   onboarding: 'Onboarding',
+  underwriting: 'Underwriting',
+  retail: 'Retail',
+  payments: 'Payments',
+  identity: 'Identity',
 };
+
+// Compute counts per use case and surface only active use cases in the toolbar
+const useCaseCounts = new Map<string, number>();
+for (const c of contributions) {
+  for (const uc of c.data.useCases) {
+    useCaseCounts.set(uc, (useCaseCounts.get(uc) ?? 0) + 1);
+  }
+}
+const activeUseCases = Object.keys(useCaseLabels)
+  .filter((uc) => (useCaseCounts.get(uc) ?? 0) > 0)
+  .sort((a, b) => (useCaseCounts.get(b) ?? 0) - (useCaseCounts.get(a) ?? 0));
 
 const audienceLabels: Record<string, string> = {
   bank: 'Banks',
   tpp: 'TPPs',
   developer: 'Developers',
   regulator: 'Regulators',
-  all: 'All',
 };
 
 const maturityLabels: Record<string, string> = {
@@ -74,6 +79,10 @@ function formatDate(date: Date): string {
     year: 'numeric',
   });
 }
+
+function demoLabel(type: string): string {
+  return type === 'utility' ? 'Open tool' : 'Live demo';
+}
 ---
 
 <PageLayout
@@ -81,23 +90,35 @@ function formatDate(date: Date): string {
   description="Shared infrastructure for Open Finance knowledge and execution. Discover insights, references, artifacts, and utilities from the community."
 >
   <div class="commons-page">
-    <div class="container">
-      <!-- Hero Section -->
-      <header class="page-intro page-header">
-        <h1>Commons</h1>
-        <p class="subtitle">
-          Shared infrastructure for Open Finance knowledge and execution. Discover community-built
-          insights, curated references, reusable artifacts, and forkable utilities.
-        </p>
+    <header class="page-intro page-header">
+      <div class="header-bg" aria-hidden="true">
+        <div class="grid-overlay"></div>
+      </div>
+      <div class="header-inner">
+        <div class="header-copy">
+          <h1>Commons</h1>
+          <p class="subtitle">
+            Shared open infrastructure for UAE Open Finance — practical tools, reusable templates,
+            curated references, and practitioner insights.
+          </p>
+          <div class="header-meta" aria-label="Catalog overview">
+            <span>
+              {stats.total} published {stats.total === 1 ? 'resource' : 'resources'}
+            </span>
+            {stats.productionReady > 0 && <span>{stats.productionReady} production-ready</span>}
+            {activeTypeCategories > 0 && <span>{activeTypeCategories} types</span>}
+          </div>
+        </div>
         <div class="header-actions">
           <a href="/commons/contribute" class="btn btn-primary">
             <svg
-              width="18"
-              height="18"
+              width="16"
+              height="16"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
             >
               <path d="M12 5v14M5 12h14"></path>
             </svg>
@@ -109,397 +130,267 @@ function formatDate(date: Date): string {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
             </svg>
-            View on GitHub
+            GitHub
           </a>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <!-- Statistics Bar -->
-      <section class="stats-bar">
-        <div class="stat-item">
-          <span class="stat-value">{stats.total}</span>
-          <span class="stat-label">Contributions</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-value">{stats.productionReady}</span>
-          <span class="stat-label">Production Ready</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-value">{stats.recentlyUpdated}</span>
-          <span class="stat-label">Updated This Month</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-value">{stats.aiTools}</span>
-          <span class="stat-label">AI Tools</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-value">{Object.values(stats.byType).filter((v) => v > 0).length}</span>
-          <span class="stat-label">Categories</span>
-        </div>
-      </section>
+    <div class="container">
+      <!-- Compact Filter Toolbar -->
+      <section class="filters-section" aria-label="Filter Commons contributions">
+        <div class="filter-top-row">
+          <div class="search-field">
+            <svg
+              class="search-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="commons-search"
+              class="commons-search-input"
+              placeholder="Search tools, templates, insights…"
+              aria-label="Search Commons contributions"
+              autocomplete="off"
+            />
+          </div>
 
-      <!-- Featured Section -->
-      {featuredContributions.length > 0 && (
-        <section class="featured-section">
-          <div class="featured-header">
-            <h2 class="featured-title">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+          <div
+            class="filter-chips type-segmented"
+            data-filter="type"
+            role="group"
+            aria-label="Filter by type"
+          >
+            <button
+              type="button"
+              class="filter-chip seg-chip active"
+              data-value="all"
+              aria-pressed="true"
+            >
+              All{' '}
+              <span class="chip-count" aria-hidden="true">
+                {stats.total}
+              </span>
+            </button>
+            {typeOrder.map((type) => (
+              <button
+                type="button"
+                class="filter-chip seg-chip"
+                data-value={type}
+                aria-pressed="false"
               >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-              Featured Contributions
-            </h2>
-            <p class="featured-description">Hand-picked resources that exemplify community value</p>
+                {typeConfig[type].plural}
+                <span class="chip-count" aria-hidden="true">
+                  {stats.byType[type]}
+                </span>
+              </button>
+            ))}
           </div>
-          <div class="featured-grid">
-            {featuredContributions.map((contribution) => {
-              const config = typeConfig[contribution.data.type];
-              return (
-                <a href={`/commons/${contribution.id}`} class="featured-card">
-                  <div class={`featured-type-badge ${contribution.data.type}`}>
-                    {contribution.data.type === 'insight' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-                      </svg>
-                    )}
-                    {contribution.data.type === 'reference' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                      </svg>
-                    )}
-                    {contribution.data.type === 'artifact' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14,2 14,8 20,8" />
-                      </svg>
-                    )}
-                    {contribution.data.type === 'utility' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <polyline points="16,18 22,12 16,6" />
-                        <polyline points="8,6 2,12 8,18" />
-                      </svg>
-                    )}
-                    {config.label}
-                  </div>
-                  <h3 class="featured-card-title">{contribution.data.title}</h3>
-                  <p class="featured-card-summary">{contribution.data.summary}</p>
-                  <div class="featured-card-meta">
-                    <span class="contributor">{contribution.data.contributor}</span>
-                    <span class="arrow-icon">→</span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
+        </div>
 
-      <!-- Type Legend -->
-      <section class="type-legend">
-        <div class="legend-item" data-type="insight">
-          <div class="legend-icon insight">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+        <div class="filter-bottom-row">
+          <div class="filter-cluster">
+            <span class="filter-label" id="commons-filter-audience">
+              Audience
+            </span>
+            <div
+              class="filter-chips"
+              data-filter="audience"
+              role="group"
+              aria-labelledby="commons-filter-audience"
             >
-              <path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"></path>
-            </svg>
+              <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
+                All
+              </button>
+              {Object.entries(audienceLabels).map(([value, label]) => (
+                <button type="button" class="filter-chip" data-value={value} aria-pressed="false">
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div>
-            <strong>Insight</strong>
-            <span>Original thinking & analysis</span>
-          </div>
-        </div>
-        <div class="legend-item" data-type="reference">
-          <div class="legend-icon reference">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+
+          <div class="filter-cluster">
+            <span class="filter-label" id="commons-filter-use-case">
+              Use Case
+            </span>
+            <div
+              class="filter-chips"
+              data-filter="useCase"
+              role="group"
+              aria-labelledby="commons-filter-use-case"
             >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
+              <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
+                All
+              </button>
+              {activeUseCases.map((uc) => (
+                <button type="button" class="filter-chip" data-value={uc} aria-pressed="false">
+                  {useCaseLabels[uc]}
+                  <span class="chip-count" aria-hidden="true">
+                    {useCaseCounts.get(uc)}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-          <div>
-            <strong>Reference</strong>
-            <span>Curated external articles</span>
-          </div>
-        </div>
-        <div class="legend-item" data-type="artifact">
-          <div class="legend-icon artifact">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+
+          <div class="filter-cluster">
+            <span class="filter-label" id="commons-filter-platform">
+              Platform
+            </span>
+            <div
+              class="filter-chips"
+              data-filter="aiTool"
+              role="group"
+              aria-labelledby="commons-filter-platform"
             >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14,2 14,8 20,8"></polyline>
-            </svg>
-          </div>
-          <div>
-            <strong>Artifact</strong>
-            <span>Templates & schemas</span>
-          </div>
-        </div>
-        <div class="legend-item" data-type="utility">
-          <div class="legend-icon utility">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <polyline points="16,18 22,12 16,6"></polyline>
-              <polyline points="8,6 2,12 8,18"></polyline>
-            </svg>
-          </div>
-          <div>
-            <strong>Utility</strong>
-            <span>Forkable code & tools</span>
+              <button type="button" class="filter-chip active" data-value="all" aria-pressed="true">
+                All
+              </button>
+              <button
+                type="button"
+                class="filter-chip"
+                data-value="ai-tools"
+                aria-pressed="false"
+                aria-label="AI Developer Tools"
+              >
+                AI Developer Tools
+                <span class="chip-count" aria-hidden="true">
+                  {stats.aiTools}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Filters -->
-      <section class="filters-section">
-        <div class="filter-group">
-          <label class="filter-label">Type</label>
-          <div class="filter-chips" data-filter="type">
-            <button class="filter-chip active" data-value="all">
-              All
-            </button>
-            <button class="filter-chip" data-value="insight">
-              Insight
-            </button>
-            <button class="filter-chip" data-value="reference">
-              Reference
-            </button>
-            <button class="filter-chip" data-value="artifact">
-              Artifact
-            </button>
-            <button class="filter-chip" data-value="utility">
-              Utility
-            </button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">Audience</label>
-          <div class="filter-chips" data-filter="audience">
-            <button class="filter-chip active" data-value="all">
-              All
-            </button>
-            <button class="filter-chip" data-value="bank">
-              Banks
-            </button>
-            <button class="filter-chip" data-value="tpp">
-              TPPs
-            </button>
-            <button class="filter-chip" data-value="developer">
-              Developers
-            </button>
-            <button class="filter-chip" data-value="regulator">
-              Regulators
-            </button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">Use Case</label>
-          <div class="filter-chips" data-filter="useCase">
-            <button class="filter-chip active" data-value="all">
-              All
-            </button>
-            <button class="filter-chip" data-value="payments">
-              Payments
-            </button>
-            <button class="filter-chip" data-value="data">
-              Data
-            </button>
-            <button class="filter-chip" data-value="underwriting">
-              Underwriting
-            </button>
-            <button class="filter-chip" data-value="compliance">
-              Compliance
-            </button>
-            <button class="filter-chip" data-value="identity">
-              Identity
-            </button>
-            <button class="filter-chip" data-value="onboarding">
-              Onboarding
-            </button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">Platform</label>
-          <div class="filter-chips" data-filter="aiTool">
-            <button class="filter-chip active" data-value="all">
-              All
-            </button>
-            <button class="filter-chip ai-filter" data-value="ai-tools">
-              AI Developer Tools
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Results Count -->
-      <div class="results-info">
-        <span class="results-count">{contributions.length} contributions</span>
+      <!-- Results Status Bar -->
+      <div class="results-bar">
+        <p class="results-count" role="status" aria-live="polite">
+          {contributions.length} published{' '}
+          {contributions.length === 1 ? 'contribution' : 'contributions'} · Featured first
+        </p>
+        <button type="button" id="commons-reset-inline" class="reset-inline-btn" hidden>
+          Reset filters
+        </button>
       </div>
 
       <!-- Contributions Grid -->
-      <section class="contributions-grid">
+      <section class="contributions-grid" aria-label="Published contributions">
         {contributions.length > 0 ? (
           contributions.map((contribution) => {
             const config = typeConfig[contribution.data.type];
             const isExternal =
               contribution.data.type === 'reference' || !contribution.data.authoredByContributor;
+            const searchBlob = [
+              contribution.data.title,
+              contribution.data.summary,
+              contribution.data.contributor,
+              contribution.data.type,
+              ...contribution.data.useCases.map((uc) => useCaseLabels[uc] || uc),
+              ...contribution.data.audience.map((aud) => audienceLabels[aud] || aud),
+            ]
+              .join(' ')
+              .toLowerCase();
 
             return (
               <article
-                class="contribution-card"
+                class:list={[
+                  'contribution-card',
+                  { 'contribution-card--featured': contribution.data.featured },
+                ]}
                 data-type={contribution.data.type}
                 data-audience={contribution.data.audience.join(',')}
                 data-use-cases={contribution.data.useCases.join(',')}
                 data-maturity={contribution.data.maturity}
                 data-ai-tool={contribution.data.aiTool ? 'true' : 'false'}
+                data-search={searchBlob}
               >
                 <div class="card-header">
-                  <div class={`type-indicator ${contribution.data.type}`}>
-                    {contribution.data.type === 'insight' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-                      </svg>
+                  <div class="card-badges">
+                    <div class={`type-indicator ${contribution.data.type}`}>
+                      {contribution.data.type === 'insight' && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
+                        </svg>
+                      )}
+                      {contribution.data.type === 'reference' && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                      )}
+                      {contribution.data.type === 'artifact' && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14,2 14,8 20,8" />
+                        </svg>
+                      )}
+                      {contribution.data.type === 'utility' && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <polyline points="16,18 22,12 16,6" />
+                          <polyline points="8,6 2,12 8,18" />
+                        </svg>
+                      )}
+                      <span>{config.label}</span>
+                    </div>
+                    {contribution.data.featured && <span class="featured-badge">Featured</span>}
+                    {isExternal && <span class="external-badge">External</span>}
+                    {contribution.data.aiTool && (
+                      <AiToolBadge category={contribution.data.aiTool.category} compact />
                     )}
-                    {contribution.data.type === 'reference' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                      </svg>
-                    )}
-                    {contribution.data.type === 'artifact' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14,2 14,8 20,8" />
-                      </svg>
-                    )}
-                    {contribution.data.type === 'utility' && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <polyline points="16,18 22,12 16,6" />
-                        <polyline points="8,6 2,12 8,18" />
-                      </svg>
-                    )}
-                    <span>{config.label}</span>
                   </div>
-                  {isExternal && (
-                    <span class="external-badge" title="External resource">
-                      External
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M7 17L17 7M17 7H7M17 7v10" />
-                      </svg>
-                    </span>
-                  )}
-                  {contribution.data.featured && (
-                    <span class="featured-badge" title="Featured">
-                      Featured
-                    </span>
-                  )}
-                  {contribution.data.aiTool && (
-                    <AiToolBadge category={contribution.data.aiTool.category} compact />
-                  )}
+                  <time class="card-date" datetime={contribution.data.date.toISOString()}>
+                    {formatDate(contribution.data.date)}
+                  </time>
                 </div>
 
                 <a href={`/commons/${contribution.id}`} class="card-content">
-                  <h3 class="card-title">{contribution.data.title}</h3>
+                  <h2 class="card-title">{contribution.data.title}</h2>
                   <p class="card-summary">{contribution.data.summary}</p>
                 </a>
 
@@ -518,11 +409,11 @@ function formatDate(date: Date): string {
 
                 <div class="card-meta">
                   <div class="meta-tags">
-                    {contribution.data.useCases.slice(0, 2).map((uc) => (
+                    {contribution.data.useCases.slice(0, 3).map((uc) => (
                       <span class="meta-tag">{useCaseLabels[uc] || uc}</span>
                     ))}
-                    {contribution.data.useCases.length > 2 && (
-                      <span class="meta-tag more">+{contribution.data.useCases.length - 2}</span>
+                    {contribution.data.useCases.length > 3 && (
+                      <span class="meta-tag more">+{contribution.data.useCases.length - 3}</span>
                     )}
                   </div>
                   <span class="maturity-badge" data-maturity={contribution.data.maturity}>
@@ -531,97 +422,51 @@ function formatDate(date: Date): string {
                 </div>
 
                 <div class="card-footer">
-                  <span class="contributor">
-                    {contribution.data.contributorUrl ? (
-                      <a
-                        href={contribution.data.contributorUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {contribution.data.contributor}
-                      </a>
-                    ) : (
-                      contribution.data.contributor
-                    )}
-                  </span>
-                  <span class="date">{formatDate(contribution.data.date)}</span>
-                </div>
-
-                {contribution.data.links && (
-                  <div class="card-links">
-                    {contribution.data.links.github && (
-                      <a
-                        href={contribution.data.links.github}
-                        class="link-btn"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="View on GitHub"
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                        </svg>
-                      </a>
-                    )}
-                    {contribution.data.links.demo && (
+                  <a href={`/commons/${contribution.id}`} class="card-overview-link">
+                    Overview →
+                  </a>
+                  <div class="card-external-actions">
+                    {contribution.data.links?.demo && (
                       <a
                         href={contribution.data.links.demo}
-                        class="link-btn"
+                        class="link-pill"
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="View Demo"
+                        aria-label={`${demoLabel(contribution.data.type)} for ${contribution.data.title}`}
                       >
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <polygon points="5,3 19,12 5,21" />
-                        </svg>
+                        {demoLabel(contribution.data.type)} ↗
                       </a>
                     )}
-                    {contribution.data.links.article && (
+                    {contribution.data.links?.github && (
                       <a
-                        href={contribution.data.links.article}
-                        class="link-btn"
+                        href={contribution.data.links.github}
+                        class="link-pill"
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Read Article"
+                        aria-label={`View ${contribution.data.title} on GitHub`}
                       >
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path d="M7 17L17 7M17 7H7M17 7v10" />
-                        </svg>
+                        GitHub ↗
+                      </a>
+                    )}
+                    {contribution.data.links?.article && (
+                      <a
+                        href={contribution.data.links.article}
+                        class="link-pill"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Read source for ${contribution.data.title}`}
+                      >
+                        Read source ↗
                       </a>
                     )}
                   </div>
-                )}
+                </div>
               </article>
             );
           })
         ) : (
           <div class="empty-state">
-            <div class="empty-icon">
-              <svg
-                width="48"
-                height="48"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <h3>No contributions yet</h3>
+            <h2>No contributions yet</h2>
             <p>Be the first to contribute to the Commons.</p>
             <a href="/commons/contribute" class="btn btn-primary">
               Submit a Contribution
@@ -632,19 +477,43 @@ function formatDate(date: Date): string {
 
       <!-- No Results Message (hidden by default) -->
       <div class="no-results" style="display: none;">
-        <p>No contributions match your filters. Try adjusting your selection.</p>
-        <button class="btn btn-secondary reset-filters">Reset Filters</button>
+        <p>No contributions match your current filters.</p>
+        <button type="button" class="btn btn-primary reset-filters">
+          Reset Filters
+        </button>
       </div>
+
+      <!-- Contribute Callout -->
+      <section class="contribute-strip" aria-labelledby="commons-contribute-heading">
+        <div class="contribute-strip-copy">
+          <h2 id="commons-contribute-heading">Have a tool, template, or practitioner write-up?</h2>
+          <p>
+            Commons publishes open-licensed utilities, synthetic demos, reference guides, and
+            analysis for the UAE Open Finance community.
+          </p>
+        </div>
+        <div class="contribute-strip-actions">
+          <a href="/commons/contribute" class="btn btn-primary">
+            How to contribute →
+          </a>
+          <a href="/community" class="btn btn-secondary">
+            Meet the community
+          </a>
+        </div>
+      </section>
     </div>
   </div>
 </PageLayout>
 
 <script>
-  const filterGroups = document.querySelectorAll('.filter-chips');
-  const contributionCards = document.querySelectorAll('.contribution-card');
+  const filterGroups = [...document.querySelectorAll<HTMLElement>('.filter-chips')];
+  const contributionCards = [...document.querySelectorAll<HTMLElement>('.contribution-card')];
+  const totalCount = contributionCards.length;
   const resultsCount = document.querySelector('.results-count');
-  const noResults = document.querySelector('.no-results');
+  const noResults = document.querySelector<HTMLElement>('.no-results');
   const resetBtn = document.querySelector('.reset-filters');
+  const inlineResetBtn = document.getElementById('commons-reset-inline');
+  const searchInput = document.getElementById('commons-search') as HTMLInputElement | null;
 
   const activeFilters: Record<string, string> = {
     type: 'all',
@@ -652,328 +521,241 @@ function formatDate(date: Date): string {
     useCase: 'all',
     aiTool: 'all',
   };
+  let activeQuery = '';
+
+  function hasActiveFilters(): boolean {
+    return (
+      activeFilters.type !== 'all' ||
+      activeFilters.audience !== 'all' ||
+      activeFilters.useCase !== 'all' ||
+      activeFilters.aiTool !== 'all' ||
+      activeQuery.trim() !== ''
+    );
+  }
+
+  function syncUrl() {
+    const params = new URLSearchParams();
+    const q = activeQuery.trim();
+    if (q) params.set('q', q);
+    if (activeFilters.type !== 'all') params.set('type', activeFilters.type);
+    if (activeFilters.audience !== 'all') params.set('audience', activeFilters.audience);
+    if (activeFilters.useCase !== 'all') params.set('useCase', activeFilters.useCase);
+    if (activeFilters.aiTool !== 'all') params.set('aiTool', activeFilters.aiTool);
+    const query = params.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) history.replaceState(null, '', next);
+  }
+
+  function syncButtons() {
+    filterGroups.forEach((group) => {
+      const filterKey = group.dataset.filter || '';
+      const currentVal = activeFilters[filterKey] || 'all';
+      group.querySelectorAll<HTMLElement>('.filter-chip').forEach((chip) => {
+        const selected = (chip.dataset.value || 'all') === currentVal;
+        chip.classList.toggle('active', selected);
+        chip.setAttribute('aria-pressed', String(selected));
+      });
+    });
+  }
 
   function applyFilters() {
+    const q = activeQuery.trim().toLowerCase();
     let visibleCount = 0;
 
-    contributionCards.forEach((card) => {
-      const cardEl = card as HTMLElement;
+    for (const cardEl of contributionCards) {
       const cardType = cardEl.dataset.type || '';
-      const cardAudience = cardEl.dataset.audience || '';
-      const cardUseCases = cardEl.dataset.useCases || '';
+      const cardAudience = (cardEl.dataset.audience || '').split(',').filter(Boolean);
+      const cardUseCases = (cardEl.dataset.useCases || '').split(',').filter(Boolean);
       const cardAiTool = cardEl.dataset.aiTool || 'false';
+      const cardSearch = cardEl.dataset.search || '';
 
       const typeMatch = activeFilters.type === 'all' || cardType === activeFilters.type;
-
       const audienceMatch =
         activeFilters.audience === 'all' ||
         cardAudience.includes(activeFilters.audience) ||
         cardAudience.includes('all');
-
       const useCaseMatch =
         activeFilters.useCase === 'all' || cardUseCases.includes(activeFilters.useCase);
-
       const aiToolMatch =
         activeFilters.aiTool === 'all' ||
         (activeFilters.aiTool === 'ai-tools' && cardAiTool === 'true');
+      const queryMatch = !q || cardSearch.includes(q);
 
-      if (typeMatch && audienceMatch && useCaseMatch && aiToolMatch) {
+      if (typeMatch && audienceMatch && useCaseMatch && aiToolMatch && queryMatch) {
         cardEl.style.display = '';
-        visibleCount++;
+        visibleCount += 1;
       } else {
         cardEl.style.display = 'none';
       }
-    });
+    }
 
+    const filtered = hasActiveFilters();
     if (resultsCount) {
-      resultsCount.textContent = `${visibleCount} contribution${visibleCount !== 1 ? 's' : ''}`;
+      resultsCount.textContent = filtered
+        ? `Showing ${visibleCount} of ${totalCount} contributions`
+        : `${totalCount} published ${totalCount === 1 ? 'contribution' : 'contributions'} · Featured first`;
+    }
+
+    if (inlineResetBtn) {
+      inlineResetBtn.hidden = !filtered;
     }
 
     if (noResults) {
-      (noResults as HTMLElement).style.display = visibleCount === 0 ? 'block' : 'none';
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
     }
   }
 
-  filterGroups.forEach((group) => {
-    const filterType = (group as HTMLElement).dataset.filter || '';
-    const chips = group.querySelectorAll('.filter-chip');
-
-    chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeFilters[filterType] = (chip as HTMLElement).dataset.value || 'all';
-        applyFilters();
-      });
-    });
-  });
-
-  resetBtn?.addEventListener('click', () => {
+  function resetAll() {
     Object.keys(activeFilters).forEach((key) => {
       activeFilters[key] = 'all';
     });
+    activeQuery = '';
+    if (searchInput) searchInput.value = '';
+    syncButtons();
+    applyFilters();
+    syncUrl();
+  }
 
-    filterGroups.forEach((group) => {
-      const chips = group.querySelectorAll('.filter-chip');
-      chips.forEach((chip) => {
-        chip.classList.remove('active');
-        if ((chip as HTMLElement).dataset.value === 'all') {
-          chip.classList.add('active');
-        }
+  filterGroups.forEach((group) => {
+    const filterType = group.dataset.filter || '';
+    group.querySelectorAll<HTMLElement>('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeFilters[filterType] = chip.dataset.value || 'all';
+        syncButtons();
+        applyFilters();
+        syncUrl();
       });
     });
-
-    applyFilters();
   });
+
+  searchInput?.addEventListener('input', () => {
+    activeQuery = searchInput.value;
+    applyFilters();
+    syncUrl();
+  });
+
+  resetBtn?.addEventListener('click', resetAll);
+  inlineResetBtn?.addEventListener('click', resetAll);
+
+  // Hydrate initial state from URL query params
+  const urlParams = new URLSearchParams(window.location.search);
+  for (const key of Object.keys(activeFilters)) {
+    const val = urlParams.get(key);
+    if (!val) continue;
+    const valid = filterGroups
+      .find((g) => g.dataset.filter === key)
+      ?.querySelector(`.filter-chip[data-value="${CSS.escape(val)}"]`);
+    if (valid) activeFilters[key] = val;
+  }
+  const urlQuery = urlParams.get('q');
+  if (urlQuery && searchInput) {
+    activeQuery = urlQuery;
+    searchInput.value = urlQuery;
+  }
+  syncButtons();
+  applyFilters();
 </script>
 
 <style>
   .commons-page {
-    padding: var(--space-12) var(--space-4);
     min-height: 80vh;
   }
 
-  .container {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  /* Header */
+  /* Compact Editorial Header */
   .page-header {
-    text-align: center;
-    margin-bottom: var(--space-10);
+    position: relative;
+    padding: var(--space-8) var(--space-4) var(--space-6);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    overflow: hidden;
   }
 
-  .page-header h1 {
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    margin-bottom: var(--space-4);
+  .header-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: var(--grid-pattern);
+    opacity: 0.3;
+  }
+
+  .header-inner {
+    position: relative;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .header-copy {
+    min-width: 0;
+    max-width: 680px;
+  }
+
+  .header-copy h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    letter-spacing: -0.02em;
     color: var(--color-text);
+    line-height: 1.15;
   }
 
   .subtitle {
-    font-size: 1.125rem;
-    color: var(--color-text-secondary);
-    max-width: 640px;
-    margin: 0 auto var(--space-6);
-    line-height: 1.7;
-  }
-
-  .header-actions {
-    min-width: 0;
-    display: flex;
-    gap: var(--space-3);
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: var(--space-6);
-  }
-
-  /* Statistics Bar */
-  .stats-bar {
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-5) var(--space-6);
-    background: var(--color-primary-50);
-    border-radius: var(--radius-xl);
-    margin-bottom: var(--space-8);
-    flex-wrap: wrap;
-  }
-
-  .stat-item {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .stat-value {
-    font-family: var(--font-mono);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--color-brand-ink);
-  }
-
-  .stat-label {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-secondary);
-  }
-
-  .stat-divider {
-    width: 1px;
-    height: 32px;
-    background: var(--color-primary-200);
-  }
-
-  /* Featured Section */
-  .featured-section {
-    margin-bottom: var(--space-8);
-    padding: var(--space-6);
-    background: linear-gradient(135deg, var(--color-surface) 0%, white 100%);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-
-  .featured-header {
-    margin-bottom: var(--space-5);
-  }
-
-  .featured-title {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--color-text);
-    margin-bottom: var(--space-1);
-  }
-
-  .featured-title svg {
-    color: var(--color-accent-500);
-  }
-
-  .featured-description {
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
-  }
-
-  .featured-grid {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--space-4);
-  }
-
-  .featured-card {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-5);
-    background: var(--color-card);
-    border: 2px solid var(--color-primary-100);
-    border-radius: var(--radius-lg);
-    text-decoration: none;
-    transition: all var(--transition-fast);
-  }
-
-  .featured-card:hover {
-    border-color: var(--color-primary-400);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px);
-    text-decoration: none;
-  }
-
-  .featured-type-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-    font-size: 0.625rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-radius: var(--radius-sm);
-    width: fit-content;
-    margin-bottom: var(--space-3);
-  }
-
-  .featured-type-badge.insight {
-    background: var(--color-primary-100);
-    color: var(--color-brand-ink);
-  }
-
-  .featured-type-badge.reference {
-    background: var(--color-soft);
-    color: var(--color-text);
-  }
-
-  .featured-type-badge.artifact {
-    background: rgba(232, 168, 92, 0.2);
-    color: var(--color-warning-text);
-  }
-
-  .featured-type-badge.utility {
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--color-success-text);
-  }
-
-  .featured-card-title {
     font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-text);
-    margin-bottom: var(--space-2);
-    line-height: 1.4;
-  }
-
-  .featured-card:hover .featured-card-title {
-    color: var(--color-brand-ink);
-  }
-
-  .featured-card-summary {
-    flex: 1;
-    font-size: 0.875rem;
     color: var(--color-text-secondary);
-    line-height: 1.6;
-    margin-bottom: var(--space-4);
+    margin: 0 0 var(--space-3);
+    line-height: 1.55;
   }
 
-  .featured-card-meta {
-    min-width: 0;
+  .header-meta {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border);
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
-  .featured-card-meta .contributor {
+  .header-meta span {
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--color-text-secondary);
   }
 
-  .featured-card-meta .arrow-icon {
-    font-size: 1rem;
-    color: var(--color-brand-ink);
-    transition: transform var(--transition-fast);
-  }
-
-  .featured-card:hover .arrow-icon {
-    transform: translateX(4px);
-  }
-
-  @media (max-width: 768px) {
-    .stats-bar {
-      gap: var(--space-4);
-    }
-
-    .stat-divider {
-      display: none;
-    }
-
-    .stat-item {
-      min-width: 80px;
-    }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-6);
-    font-weight: 500;
-    font-size: 0.875rem;
+    min-height: 40px;
+    padding: 0.5rem 1.1rem;
     border-radius: var(--radius-lg);
+    font-size: 0.875rem;
+    font-weight: 600;
     text-decoration: none;
-    transition: all var(--transition-fast);
-    border: none;
     cursor: pointer;
-    line-height: 1.5;
+    border: 1px solid transparent;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .btn-primary {
@@ -983,103 +765,117 @@ function formatDate(date: Date): string {
 
   .btn-primary:hover {
     background: var(--color-primary-fill-strong);
+    color: white;
     text-decoration: none;
   }
 
   .btn-secondary {
     background: var(--color-card);
     color: var(--color-text);
-    border: 1px solid var(--color-border);
+    border-color: var(--color-border);
   }
 
   .btn-secondary:hover {
-    background: var(--color-surface);
-    border-color: var(--color-border);
+    border-color: var(--color-primary-300);
+    color: var(--color-brand-ink);
     text-decoration: none;
   }
 
-  /* Type Legend */
-  .type-legend {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--color-border);
+  .btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
   }
 
-  .legend-item {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-12);
   }
 
-  .legend-icon {
-    width: 36px;
-    height: 36px;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-lg);
-    flex-shrink: 0;
-  }
-
-  .legend-icon.insight {
-    background: var(--color-primary-100);
-    color: var(--color-brand-ink);
-  }
-
-  .legend-icon.reference {
-    background: var(--color-soft);
-    color: var(--color-text);
-  }
-
-  .legend-icon.artifact {
-    background: rgba(232, 168, 92, 0.2);
-    color: var(--color-warning-text);
-  }
-
-  .legend-icon.utility {
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--color-success-text);
-  }
-
-  .legend-item strong {
-    display: block;
-    font-size: 0.875rem;
-    color: var(--color-text);
-  }
-
-  .legend-item span {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-  }
-
-  /* Filters */
+  /* Filter Toolbar */
   .filters-section {
-    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    margin-bottom: var(--space-6);
-    padding: var(--space-6);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
+    margin-bottom: var(--space-5);
   }
 
-  .filter-group {
+  .filter-top-row {
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  .search-field {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .commons-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem 0.45rem 2.35rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-text);
+  }
+
+  .commons-search-input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .commons-search-input:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 1px;
+    border-color: var(--color-brand-ink);
+  }
+
+  .type-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .filter-bottom-row {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .filter-cluster {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .filter-label {
@@ -1088,154 +884,245 @@ function formatDate(date: Date): string {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--color-text-secondary);
-    min-width: 70px;
   }
 
   .filter-chips {
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.375rem;
   }
 
   .filter-chip {
-    padding: var(--space-2) var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.75rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font: inherit;
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--color-text-secondary);
-    background: var(--color-soft);
-    border: 1px solid transparent;
-    border-radius: var(--radius-full);
     cursor: pointer;
     transition: all var(--transition-fast);
-    line-height: 1.4;
   }
 
   .filter-chip:hover {
-    background: var(--color-soft);
-    color: var(--color-text);
+    border-color: var(--color-primary-300);
+    color: var(--color-brand-ink);
   }
 
   .filter-chip.active {
     background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
     color: white;
   }
 
-  /* Results */
-  .results-info {
-    min-width: 0;
+  /* Calm neutral active state for unfiltered "All" chips */
+  .filter-chip[data-value='all'].active {
+    background: var(--color-soft);
+    border-color: var(--color-primary-300);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .seg-chip {
+    min-height: 34px;
+    padding: 0.3rem 0.7rem;
+    border: 0;
+    border-radius: calc(var(--radius-lg) - 2px);
+  }
+
+  .seg-chip[data-value='all'].active {
+    background: var(--color-card);
+    border-color: transparent;
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .filter-chip:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
+  .chip-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.78;
+  }
+
+  /* Results Bar */
+  .results-bar {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin-bottom: var(--space-4);
   }
 
   .results-count {
+    margin: 0;
     font-size: 0.875rem;
     color: var(--color-text-secondary);
   }
 
+  .reset-inline-btn {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-card);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .reset-inline-btn:hover {
+    border-color: var(--color-primary-300);
+    color: var(--color-brand-ink);
+  }
+
+  .reset-inline-btn:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+
   /* Contributions Grid */
   .contributions-grid {
-    min-width: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: 1fr;
     gap: var(--space-5);
+  }
+
+  @media (min-width: 700px) {
+    .contributions-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .contributions-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .contribution-card {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    padding: var(--space-5) var(--space-6);
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
-    overflow: hidden;
     transition:
       border-color var(--transition-fast),
       box-shadow var(--transition-fast),
       transform var(--transition-fast);
   }
 
+  .contribution-card--featured {
+    border-inline-start: 3px solid var(--color-primary-fill);
+    background: linear-gradient(180deg, var(--color-primary-50) 0%, var(--color-card) 38%);
+  }
+
   .contribution-card:hover {
     border-color: var(--color-primary-300);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-md);
     transform: translateY(-2px);
   }
 
   .card-header {
-    min-width: 0;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-4) 0;
+    margin-bottom: var(--space-3);
+  }
+
+  .card-badges {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
   }
 
   .type-indicator {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
+    gap: 0.3rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-full);
     font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    border-radius: var(--radius-md);
-    line-height: 1;
   }
 
   .type-indicator.insight {
     background: var(--color-primary-100);
-    color: var(--color-brand-ink);
+    color: var(--color-primary-800);
   }
 
   .type-indicator.reference {
-    background: var(--color-soft);
-    color: var(--color-text);
+    background: #e0e7ff;
+    color: #3730a3;
   }
 
   .type-indicator.artifact {
-    background: rgba(232, 168, 92, 0.2);
-    color: var(--color-warning-text);
+    background: var(--color-accent-100);
+    color: var(--color-accent-800);
   }
 
   .type-indicator.utility {
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--color-success-text);
-  }
-
-  .external-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    font-size: 0.625rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-text-secondary);
-    background: var(--color-soft);
-    border-radius: var(--radius-md);
-    line-height: 1;
+    background: #d1fae5;
+    color: #065f46;
   }
 
   .featured-badge {
-    margin-left: auto;
-    padding: var(--space-2) var(--space-3);
-    font-size: 0.625rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-50);
+    border: 1px solid var(--color-accent-200);
+    color: var(--color-warning-text);
+    font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: var(--color-warning-text);
-    background: rgba(232, 168, 92, 0.2);
-    border-radius: var(--radius-md);
-    line-height: 1;
+  }
+
+  .external-badge {
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .card-date {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
   }
 
   .card-content {
+    display: flex;
+    flex-direction: column;
     flex: 1;
-    padding: var(--space-4);
     text-decoration: none;
+    color: inherit;
+    margin-bottom: var(--space-4);
   }
 
   .card-content:hover {
@@ -1243,397 +1130,248 @@ function formatDate(date: Date): string {
   }
 
   .card-title {
+    margin: 0 0 var(--space-2);
     font-size: 1.0625rem;
     font-weight: 600;
+    line-height: 1.38;
     color: var(--color-text);
-    margin-bottom: var(--space-2);
-    line-height: 1.4;
+    transition: color var(--transition-fast);
   }
 
-  .contribution-card:hover .card-title {
+  .card-content:hover .card-title {
     color: var(--color-brand-ink);
   }
 
   .card-summary {
+    margin: 0;
     font-size: 0.875rem;
+    line-height: 1.55;
     color: var(--color-text-secondary);
-    line-height: 1.6;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  .card-platforms {
-    padding: var(--space-1) var(--space-4) 0;
-  }
-
+  .card-platforms,
   .card-install {
-    padding: var(--space-2) var(--space-4) 0;
-  }
-
-  .ai-filter {
-    background: rgba(99, 102, 241, 0.08);
-    color: var(--color-brand-ink);
-    border-color: rgba(99, 102, 241, 0.2);
-  }
-
-  .ai-filter:hover,
-  .ai-filter.active {
-    background: rgba(99, 102, 241, 0.15);
-    color: var(--color-brand-ink);
-    border-color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .ai-filter {
-    background: rgba(129, 140, 248, 0.1);
-    color: var(--color-brand-ink);
-    border-color: rgba(129, 140, 248, 0.2);
-  }
-
-  :global([data-theme='dark']) .ai-filter:hover,
-  :global([data-theme='dark']) .ai-filter.active {
-    background: rgba(129, 140, 248, 0.2);
-    color: var(--color-brand-ink);
-    border-color: var(--color-brand-ink);
+    margin-bottom: var(--space-3);
   }
 
   .card-meta {
-    min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding: 0 var(--space-4);
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
   }
 
   .meta-tags {
-    min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
+    gap: 0.3rem;
   }
 
   .meta-tag {
-    padding: var(--space-1) var(--space-3);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    background: var(--color-soft);
+    padding: 0.15rem 0.5rem;
     border-radius: var(--radius-sm);
-    line-height: 1.4;
-  }
-
-  .meta-tag.more {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-size: 0.72rem;
     color: var(--color-text-secondary);
   }
 
   .maturity-badge {
-    padding: var(--space-1) var(--space-3);
-    font-size: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-radius: var(--radius-sm);
-    flex-shrink: 0;
-    line-height: 1.4;
-  }
-
-  .maturity-badge[data-maturity='concept'] {
-    background: var(--color-soft);
+    letter-spacing: 0.04em;
     color: var(--color-text-secondary);
-  }
-
-  .maturity-badge[data-maturity='demo'] {
-    background: rgba(232, 168, 92, 0.15);
-    color: var(--color-warning-text);
   }
 
   .maturity-badge[data-maturity='production-ready'] {
-    background: rgba(16, 185, 129, 0.15);
     color: var(--color-success-text);
   }
 
-  .card-footer {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-4);
-    border-top: 1px solid var(--color-border);
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
+  .maturity-badge[data-maturity='demo'] {
+    color: var(--color-warning-text);
   }
 
-  .contributor a {
+  .card-footer {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .card-overview-link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .card-overview-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .card-external-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .link-pill:hover {
+    border-color: var(--color-primary-300);
     color: var(--color-brand-ink);
     text-decoration: none;
   }
 
-  .contributor a:hover {
-    text-decoration: underline;
+  .link-pill:focus-visible,
+  .card-overview-link:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
   }
 
-  .card-links {
-    min-width: 0;
-    display: flex;
-    gap: var(--space-2);
-    padding: 0 var(--space-4) var(--space-4);
-  }
-
-  .link-btn {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: var(--color-soft);
-    color: var(--color-text-secondary);
-    border-radius: var(--radius-md);
-    transition: all var(--transition-fast);
-  }
-
-  .link-btn:hover {
-    background: var(--color-primary-100);
-    color: var(--color-brand-ink);
-  }
-
-  /* Empty State */
+  /* Empty States */
+  .no-results,
   .empty-state {
-    grid-column: 1 / -1;
+    margin-top: var(--space-6);
+    padding: var(--space-10) var(--space-6);
     text-align: center;
-    padding: var(--space-16) var(--space-8);
-  }
-
-  .empty-icon {
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-4);
-  }
-
-  .empty-state h3 {
-    font-size: 1.25rem;
-    color: var(--color-text);
-    margin-bottom: var(--space-2);
-  }
-
-  .empty-state p {
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-6);
-  }
-
-  /* No Results */
-  .no-results {
-    text-align: center;
-    padding: var(--space-12);
-    background: var(--color-surface);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
   }
 
-  .no-results p {
+  .no-results p,
+  .empty-state p {
+    margin: 0 0 var(--space-4);
     color: var(--color-text-secondary);
-    margin-bottom: var(--space-4);
   }
 
-  /* Responsive */
-  @media (max-width: 768px) {
-    .type-legend {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .filter-group {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .contributions-grid {
-      grid-template-columns: 1fr;
-    }
+  /* Bottom Contribute Callout */
+  .contribute-strip {
+    margin-top: var(--space-10);
+    padding: var(--space-6);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
   }
 
-  /* Dark mode */
-  :global([data-theme='dark']) .page-header h1 {
+  .contribute-strip-copy {
+    min-width: 0;
+    max-width: 600px;
+  }
+
+  .contribute-strip-copy h2 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.125rem;
+    font-weight: 600;
     color: var(--color-text);
   }
 
-  :global([data-theme='dark']) .subtitle {
+  .contribute-strip-copy p {
+    margin: 0;
+    font-size: 0.875rem;
     color: var(--color-text-secondary);
+    line-height: 1.55;
   }
 
-  :global([data-theme='dark']) .stats-bar {
-    background: var(--color-card);
+  .contribute-strip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
 
-  :global([data-theme='dark']) .stat-value {
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .stat-label {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .stat-divider {
-    background: var(--color-soft);
-  }
-
-  :global([data-theme='dark']) .featured-section {
-    background: linear-gradient(135deg, var(--color-card) 0%, var(--color-primary-fill) 100%);
-    border-color: var(--color-border);
-  }
-
-  :global([data-theme='dark']) .featured-title {
-    color: var(--color-text);
-  }
-
-  :global([data-theme='dark']) .featured-description {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .featured-card {
-    background: var(--color-card);
-    border-color: var(--color-border);
-  }
-
-  :global([data-theme='dark']) .featured-card:hover {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  }
-
-  :global([data-theme='dark']) .featured-card-title {
-    color: var(--color-text);
-  }
-
-  :global([data-theme='dark']) .featured-card:hover .featured-card-title {
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .featured-card-summary {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .featured-card-meta {
-    border-top-color: var(--color-border);
-  }
-
-  :global([data-theme='dark']) .featured-card-meta .contributor {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .btn-secondary {
-    background: var(--color-card);
-    border-color: var(--color-border);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .btn-secondary:hover {
+  /* Dark Mode */
+  :global([data-theme='dark']) .filters-section,
+  :global([data-theme='dark']) .contribution-card,
+  :global([data-theme='dark']) .no-results,
+  :global([data-theme='dark']) .empty-state,
+  :global([data-theme='dark']) .contribute-strip {
     background: var(--color-soft);
     border-color: var(--color-border);
   }
 
-  :global([data-theme='dark']) .type-legend {
+  :global([data-theme='dark']) .contribution-card--featured {
+    border-inline-start-color: var(--color-primary-400);
+    background: linear-gradient(180deg, rgba(13, 79, 79, 0.28) 0%, var(--color-soft) 42%);
+  }
+
+  :global([data-theme='dark']) .header-meta span,
+  :global([data-theme='dark']) .btn-secondary,
+  :global([data-theme='dark']) .reset-inline-btn {
     background: var(--color-card);
     border-color: var(--color-border);
   }
 
-  :global([data-theme='dark']) .legend-item strong {
+  :global([data-theme='dark']) .filter-chip[data-value='all'].active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-primary-400);
     color: var(--color-text);
   }
 
-  :global([data-theme='dark']) .legend-item span {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .filters-section {
-    background: var(--color-card);
-    border-color: var(--color-border);
-  }
-
-  :global([data-theme='dark']) .filter-label {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .filter-chip {
+  :global([data-theme='dark']) .seg-chip[data-value='all'].active {
     background: var(--color-soft);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .filter-chip:hover {
-    background: var(--color-soft);
+    border-color: transparent;
     color: var(--color-text);
   }
 
-  :global([data-theme='dark']) .filter-chip.active {
-    background: var(--color-primary-fill);
-    color: white;
+  :global([data-theme='dark']) .type-indicator.insight {
+    background: rgba(45, 138, 138, 0.25);
+    color: #b7e4e4;
   }
 
-  :global([data-theme='dark']) .results-count {
-    color: var(--color-text-secondary);
+  :global([data-theme='dark']) .type-indicator.reference {
+    background: rgba(99, 102, 241, 0.24);
+    color: #c7d2fe;
   }
 
-  :global([data-theme='dark']) .contribution-card {
-    background: var(--color-card);
-    border-color: var(--color-border);
+  :global([data-theme='dark']) .type-indicator.artifact {
+    background: rgba(232, 168, 92, 0.2);
+    color: #f5c989;
   }
 
-  :global([data-theme='dark']) .contribution-card:hover {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  :global([data-theme='dark']) .type-indicator.utility {
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
   }
 
-  :global([data-theme='dark']) .card-title {
-    color: var(--color-text);
-  }
-
-  :global([data-theme='dark']) .contribution-card:hover .card-title {
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .card-summary {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .meta-tag {
-    background: var(--color-soft);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .card-footer {
-    border-top-color: var(--color-border);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .contributor a {
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .link-btn {
-    background: var(--color-soft);
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .link-btn:hover {
-    background: var(--color-soft);
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .empty-icon {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .empty-state h3 {
-    color: var(--color-text);
-  }
-
-  :global([data-theme='dark']) .empty-state p {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .no-results {
-    background: var(--color-card);
-  }
-
-  :global([data-theme='dark']) .no-results p {
-    color: var(--color-text-secondary);
+  :global([data-theme='dark']) .featured-badge {
+    background: rgba(232, 168, 92, 0.18);
+    border-color: rgba(232, 168, 92, 0.35);
+    color: #f5c989;
   }
 </style>

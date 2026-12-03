@@ -71,7 +71,7 @@ jobs:
           echo "### Outdated Packages" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          npm outdated || true >> $GITHUB_STEP_SUMMARY
+          (npm outdated || true) >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
         continue-on-error: true
 
@@ -124,7 +124,6 @@ jobs:
           base: ${{ github.event.repository.default_branch }}
           head: HEAD
           extra_args: --only-verified
-        continue-on-error: true
 
   # ============================================
   # License Compliance
@@ -146,11 +145,11 @@ jobs:
           echo "### License Report" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
-          npx license-checker --summary --out licenses.txt || true
+          npx --yes license-checker@25.0.1 --summary --out licenses.txt || true
           cat licenses.txt >> $GITHUB_STEP_SUMMARY
 
           # Check for problematic licenses
-          npx license-checker --failOn "GPL-3.0;AGPL-3.0" || {
+          npx --yes license-checker@25.0.1 --failOn "GPL-3.0;AGPL-3.0" || {
             echo "::warning::Found packages with potentially incompatible licenses"
           }
         continue-on-error: true

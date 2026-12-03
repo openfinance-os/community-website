@@ -23,10 +23,12 @@ const navItems: {
 
 const currentPath = Astro.url.pathname;
 // The most specific matching item is active, so one link is highlighted when
-// several prefixes match.
-const activeHref = navItems
-  .filter((item) => !item.external && currentPath.startsWith(item.href))
-  .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+// several prefixes match. News articles under /news/* belong to Updates.
+const activeHref = currentPath.startsWith('/news')
+  ? '/updates'
+  : navItems
+      .filter((item) => !item.external && currentPath.startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 ---
 
 <header class="header">
@@ -41,20 +43,24 @@ const activeHref = navItems
 
     <nav class="nav-desktop" aria-label="Main navigation">
       <ul class="nav-list">
-        {navItems.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class:list={['nav-link', { active: item.href === activeHref }]}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              data-slack-join={item.slack}
-            >
-              {item.label}
-              {item.external && <span class="sr-only"> (opens in a new tab)</span>}
-            </a>
-          </li>
-        ))}
+        {navItems.map((item) => {
+          const active = item.href === activeHref;
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['nav-link', { active }]}
+                aria-current={active ? 'page' : undefined}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                data-slack-join={item.slack}
+              >
+                {item.label}
+                {item.external && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
 
@@ -120,20 +126,24 @@ const activeHref = navItems
 
   <nav id="mobile-navigation" class="nav-mobile" aria-label="Mobile navigation">
     <ul class="nav-list-mobile">
-      {navItems.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            class:list={['nav-link-mobile', { active: item.href === activeHref }]}
-            target={item.external ? '_blank' : undefined}
-            rel={item.external ? 'noopener noreferrer' : undefined}
-            data-slack-join={item.slack}
-          >
-            {item.label}
-            {item.external && <span class="sr-only"> (opens in a new tab)</span>}
-          </a>
-        </li>
-      ))}
+      {navItems.map((item) => {
+        const active = item.href === activeHref;
+        return (
+          <li>
+            <a
+              href={item.href}
+              class:list={['nav-link-mobile', { active }]}
+              aria-current={active ? 'page' : undefined}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              data-slack-join={item.slack}
+            >
+              {item.label}
+              {item.external && <span class="sr-only"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        );
+      })}
       <li>
         <a
           href="https://github.com/openfinance-os"
@@ -190,19 +200,29 @@ const activeHref = navItems
 </header>
 
 <script>
-  // PostHog tracking helper
-  function trackHeaderEvent(event: string, properties?: Record<string, unknown>): void {
-    if (typeof window !== 'undefined' && (window as any).posthog) {
-      (window as any).posthog.capture(event, {
-        ...properties,
-        page_url: window.location.pathname,
-      });
-    }
+  import { trackEvent } from '../../scripts/analytics';
+
+  const mobileMenuBtn = document.querySelector('.mobile-menu-btn') as HTMLButtonElement | null;
+  const navMobile = document.querySelector('.nav-mobile') as HTMLElement | null;
+  const header = document.querySelector('.header') as HTMLElement | null;
+
+  function closeMobileMenu(restoreFocus = false) {
+    if (mobileMenuBtn?.getAttribute('aria-expanded') !== 'true') return;
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    navMobile?.classList.remove('open');
+    header?.classList.remove('menu-open');
+    if (restoreFocus) mobileMenuBtn.focus();
   }
 
-  const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-  const navMobile = document.querySelector('.nav-mobile');
-  const header = document.querySelector('.header');
+  function getMobileMenuFocusables(): HTMLElement[] {
+    if (!mobileMenuBtn || !navMobile) return [];
+    const navFocusables = Array.from(
+      navMobile.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    return [mobileMenuBtn, ...navFocusables];
+  }
 
   mobileMenuBtn?.addEventListener('click', () => {
     const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
@@ -213,47 +233,84 @@ const activeHref = navItems
 
   // Close mobile menu on link click
   document.querySelectorAll('.nav-link-mobile').forEach((link) => {
-    link.addEventListener('click', () => {
-      mobileMenuBtn?.setAttribute('aria-expanded', 'false');
-      navMobile?.classList.remove('open');
-      header?.classList.remove('menu-open');
-    });
+    link.addEventListener('click', () => closeMobileMenu(false));
   });
 
+  // Close mobile menu on outside click
+  document.addEventListener('click', (event) => {
+    if (
+      mobileMenuBtn?.getAttribute('aria-expanded') === 'true' &&
+      header &&
+      !header.contains(event.target as Node)
+    ) {
+      closeMobileMenu(false);
+    }
+  });
+
+  // Escape to close; Tab/Shift+Tab focus trap inside open mobile menu
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && mobileMenuBtn?.getAttribute('aria-expanded') === 'true') {
-      mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      navMobile?.classList.remove('open');
-      header?.classList.remove('menu-open');
-      (mobileMenuBtn as HTMLButtonElement).focus();
+    if (mobileMenuBtn?.getAttribute('aria-expanded') !== 'true') return;
+
+    if (event.key === 'Escape') {
+      closeMobileMenu(true);
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const focusables = getMobileMenuFocusables();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 
   // Sticky header with shadow on scroll
-  let lastScrollY = 0;
-  window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    if (scrollY > 10) {
-      header?.classList.add('scrolled');
-    } else {
-      header?.classList.remove('scrolled');
-    }
-    lastScrollY = scrollY;
-  });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY > 10) {
+        header?.classList.add('scrolled');
+      } else {
+        header?.classList.remove('scrolled');
+      }
+    },
+    { passive: true }
+  );
 
   // Theme toggle functionality
   const themeToggle = document.querySelector('.theme-toggle');
   const themeToggleMobile = document.querySelector('.theme-toggle-mobile');
 
+  function getStoredTheme(): string | null {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  }
+
   function getTheme(): string {
-    const stored = localStorage.getItem('theme');
-    if (stored) return stored;
+    const stored = getStoredTheme();
+    if (stored === 'dark' || stored === 'light') return stored;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function setTheme(theme: string) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
     updateThemeLabels(theme);
   }
 
@@ -271,7 +328,7 @@ const activeHref = navItems
     const current = getTheme();
     const next = current === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    trackHeaderEvent('theme_toggled', { new_theme: next, previous_theme: current });
+    trackEvent('theme_toggled', { new_theme: next, previous_theme: current });
   }
 
   themeToggle?.addEventListener('click', toggleTheme);
@@ -283,7 +340,7 @@ const activeHref = navItems
       const href = link.getAttribute('href') || '';
       const label = link.textContent?.trim() || '';
       const isMobile = link.classList.contains('nav-link-mobile');
-      trackHeaderEvent('navigation_clicked', {
+      trackEvent('navigation_clicked', {
         destination: href,
         label,
         source: isMobile ? 'mobile' : 'header',
@@ -293,7 +350,7 @@ const activeHref = navItems
 
   // Track logo click
   document.querySelector('.logo')?.addEventListener('click', () => {
-    trackHeaderEvent('navigation_clicked', {
+    trackEvent('navigation_clicked', {
       destination: '/',
       label: 'Logo',
       source: 'header',
@@ -304,7 +361,7 @@ const activeHref = navItems
   document.querySelectorAll('.github-link, .nav-link-mobile.github').forEach((link) => {
     link.addEventListener('click', () => {
       const isMobile = link.classList.contains('nav-link-mobile');
-      trackHeaderEvent('github_clicked', {
+      trackEvent('github_clicked', {
         source: isMobile ? 'mobile' : 'header',
       });
     });
@@ -312,7 +369,7 @@ const activeHref = navItems
 
   // Listen for system theme changes
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (!localStorage.getItem('theme')) {
+    if (!getStoredTheme()) {
       const theme = e.matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', theme);
       updateThemeLabels(theme);
@@ -598,8 +655,8 @@ const activeHref = navItems
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     color: var(--color-text-secondary);
     border-radius: var(--radius-md);
     transition:

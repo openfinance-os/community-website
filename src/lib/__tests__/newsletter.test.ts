@@ -54,6 +54,7 @@ describe('newsletter signup contract', () => {
       page: 'newsletter-page',
       home: 'home',
       archive: 'newsletter_archive',
+      community: 'community',
     });
   });
 

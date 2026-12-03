@@ -66,10 +66,16 @@ jobs:
 
           check_url "https://openfinance-os.org" "Homepage" || failed=1
           check_url "https://openfinance-os.org/observatory/" "Observatory" || failed=1
-          check_url "https://openfinance-os.org/news/" "News" || failed=1
+          check_url "https://openfinance-os.org/observatory/watch/" "Ecosystem Watch" || failed=1
+          check_url "https://openfinance-os.org/observatory/coverage/" "Observatory Coverage" || failed=1
+          check_url "https://openfinance-os.org/updates/" "Updates" || failed=1
+          check_url "https://openfinance-os.org/commons/" "Commons" || failed=1
+          check_url "https://openfinance-os.org/global/" "Global" || failed=1
+          check_url "https://openfinance-os.org/data-sandbox/" "Data Sandbox" || failed=1
           check_url "https://openfinance-os.org/learn/" "Learn" || failed=1
           check_url "https://openfinance-os.org/community/" "Community" || failed=1
           check_url "https://openfinance-os.org/about/" "About" || failed=1
+          check_url "https://openfinance-os.org/search-index.json" "Search Index" || failed=1
 
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Checked at:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
@@ -106,6 +112,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
 
           headers=$(curl -s -I "https://openfinance-os.org" 2>/dev/null)
+          missing_headers=0
 
           check_header() {
             local header=$1
@@ -113,16 +120,49 @@ jobs:
               echo "| $header | Present |" >> $GITHUB_STEP_SUMMARY
             else
               echo "| $header | Missing |" >> $GITHUB_STEP_SUMMARY
+              echo "::error::Missing required security header: $header"
+              missing_headers=1
             fi
           }
 
           echo "| Header | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|--------|--------|" >> $GITHUB_STEP_SUMMARY
 
+          check_header "Strict-Transport-Security"
           check_header "X-Frame-Options"
           check_header "X-Content-Type-Options"
           check_header "Content-Security-Policy"
           check_header "Referrer-Policy"
+          check_header "Permissions-Policy"
+
+          if [ $missing_headers -eq 1 ]; then
+            exit 1
+          fi
+
+      - name: Check Observatory data freshness
+        run: |
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Observatory Data Freshness" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          observed_at=$(curl -sf --max-time 30 "https://openfinance-os.org/observatory/data/registry-latest.json" | jq -r '.observedAt // empty')
+          if [ -z "$observed_at" ]; then
+            echo "::error::Could not read observedAt from /observatory/data/registry-latest.json"
+            exit 1
+          fi
+
+          observed_epoch=$(date -d "$observed_at" +%s)
+          now_epoch=$(date +%s)
+          age_hours=$(( (now_epoch - observed_epoch) / 3600 ))
+
+          echo "| Property | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Observed At | $observed_at |" >> $GITHUB_STEP_SUMMARY
+          echo "| Age | ${age_hours}h |" >> $GITHUB_STEP_SUMMARY
+
+          if [ "$age_hours" -gt 72 ]; then
+            echo "::warning::Observatory snapshot is ${age_hours} hours old (last observed $observed_at)"
+          fi
 
       - name: Simulate failure (test mode only)
         if: ${{ inputs.test_mode == true }}
@@ -207,65 +247,54 @@ jobs:
             COLOR="#dc3545"
           fi
 
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{
-              \"attachments\": [{
-                \"color\": \"$COLOR\",
-                \"blocks\": [
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          PAYLOAD=$(jq -n \
+            --arg color "$COLOR" \
+            --arg title "$TITLE" \
+            --arg message "$MESSAGE" \
+            --arg repo "${{ github.repository }}" \
+            --arg actor "${{ github.actor }}" \
+            --arg runUrl "$RUN_URL" \
+            '{
+              attachments: [{
+                color: $color,
+                blocks: [
                   {
-                    \"type\": \"header\",
-                    \"text\": {
-                      \"type\": \"plain_text\",
-                      \"text\": \"$TITLE\",
-                      \"emoji\": true
-                    }
+                    type: "header",
+                    text: { type: "plain_text", text: $title, emoji: true }
                   },
                   {
-                    \"type\": \"section\",
-                    \"text\": {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"$MESSAGE\"
-                    }
+                    type: "section",
+                    text: { type: "mrkdwn", text: $message }
                   },
                   {
-                    \"type\": \"section\",
-                    \"fields\": [
-                      {
-                        \"type\": \"mrkdwn\",
-                        \"text\": \"*Repository:*\n${{ github.repository }}\"
-                      },
-                      {
-                        \"type\": \"mrkdwn\",
-                        \"text\": \"*Triggered by:*\n${{ github.actor }}\"
-                      }
+                    type: "section",
+                    fields: [
+                      { type: "mrkdwn", text: ("*Repository:*\n" + $repo) },
+                      { type: "mrkdwn", text: ("*Triggered by:*\n" + $actor) }
                     ]
                   },
                   {
-                    \"type\": \"actions\",
-                    \"elements\": [
+                    type: "actions",
+                    elements: [
                       {
-                        \"type\": \"button\",
-                        \"text\": {
-                          \"type\": \"plain_text\",
-                          \"text\": \"View Workflow Run\",
-                          \"emoji\": true
-                        },
-                        \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+                        type: "button",
+                        text: { type: "plain_text", text: "View Workflow Run", emoji: true },
+                        url: $runUrl
                       },
                       {
-                        \"type\": \"button\",
-                        \"text\": {
-                          \"type\": \"plain_text\",
-                          \"text\": \"View Site\",
-                          \"emoji\": true
-                        },
-                        \"url\": \"https://openfinance-os.org\"
+                        type: "button",
+                        text: { type: "plain_text", text: "View Site", emoji: true },
+                        url: "https://openfinance-os.org"
                       }
                     ]
                   }
                 ]
               }]
-            }" \
+            }')
+
+          curl -sf -X POST -H 'Content-type: application/json' \
+            --data "$PAYLOAD" \
             "$SLACK_WEBHOOK_URL"
 
           echo "Slack notification sent successfully"
