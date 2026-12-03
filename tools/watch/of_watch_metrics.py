@@ -310,6 +310,12 @@ def compute(api, auth, pay, kinds=None):
         if is_full(r) and r["tppname"]:
             tpp_calls[r["tppname"]] += r["totalapicalls"]
     attributed = sum(tpp_calls.values())
+    # unattributed (tppname null) — full months: size and how much of it failed
+    un_calls = sum(r["totalapicalls"] for r in api if is_full(r) and not r["tppname"])
+    un_err = sum(r["totalapicalls"] for r in api if is_full(r) and not r["tppname"]
+                 and r["tppresponsecodegroup"] in ("4xx", "5xx"))
+    unatt = {"calls": int(un_calls), "errors": int(un_err),
+             "errPct": round(100 * un_err / un_calls, 1) if un_calls else 0.0}
     top1 = max(tpp_calls, key=tpp_calls.get)
     top1_share = round(100 * tpp_calls[top1] / attributed, 1)
     hhi = round(sum((100 * v / attributed) ** 2 for v in tpp_calls.values()))
@@ -330,6 +336,7 @@ def compute(api, auth, pay, kinds=None):
         "authPct": auth_pct,
         "eco": {"top1": top1, "top1share": top1_share, "hhi": hhi,
                 "attributed": round(attributed, 1)},
+        "unatt": unatt,
     }
 
 
@@ -383,6 +390,8 @@ def verify(payload, computed):
 
     for k in ("top1", "top1share", "hhi", "attributed"):
         _cmp(c, f"eco.{k}", payload["eco"][k], computed["eco"][k])
+    for k in ("calls", "errors", "errPct"):
+        _cmp(c, f"unatt.{k}", (payload.get("unatt") or {}).get(k), computed["unatt"][k])
 
     pp, cp = payload["payments"], computed["payments"]
     _cmp(c, "payments.successPct", pp["successPct"], cp["successPct"])

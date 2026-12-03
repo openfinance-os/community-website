@@ -85,6 +85,22 @@ def main():
     eq("eco.top1", c["eco"]["top1"], "T1")
     eq("eco.attributed", c["eco"]["attributed"], 150.0)
     eq("eco.top1share", c["eco"]["top1share"], round(100 * 110 / 150, 1))
+    eq("unatt (none in fixture)", c["unatt"], {"calls": 0, "errors": 0, "errPct": 0.0})
+
+    # unattributed (tppname null): counted separately, never in the shares
+    extra = [
+        {"date": "2026-01-07", "lfinamekey": "uae-dibrt", "tppname": None,
+         "url": "open-finance/payment/v1.2/payments", "tppresponsecodegroup": "4xx", "totalapicalls": 9},
+        {"date": "2026-02-07", "lfinamekey": "uae-dibrt", "tppname": None,
+         "url": "open-finance/payment/v1.2/payments", "tppresponsecodegroup": "2xx", "totalapicalls": 1},
+        {"date": "2026-03-02", "lfinamekey": "uae-dibrt", "tppname": None,  # partial month: excluded
+         "url": "open-finance/payment/v1.2/payments", "tppresponsecodegroup": "4xx", "totalapicalls": 50},
+    ]
+    cu = m.compute(API + extra, AUTH, PAY)
+    eq("unatt.calls (full months)", cu["unatt"]["calls"], 10)
+    eq("unatt.errors", cu["unatt"]["errors"], 9)
+    eq("unatt.errPct", cu["unatt"]["errPct"], 90.0)
+    eq("eco.attributed unaffected by unattributed", cu["eco"]["attributed"], 150.0)
 
     # partial month to date (Mar): 7 calls, all 5xx; one accepted payment of 1.00
     eq("partial.month", c["partial"]["month"], "2026-03")
