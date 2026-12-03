@@ -1,6 +1,6 @@
 {
- "runDate": "2026-12-01",
- "note": "2026-12-01 weekly run. API logs through 2026-11-29. Full months through Oct unchanged; 1-29 Nov partial. See payload.audit.",
+ "runDate": "2026-12-03",
+ "note": "2026-12-03 rerun: What's Live added (state.whatsLive baseline). API logs still through 2026-11-29; metrics unchanged from 1 Dec.",
  "metrics_basis": "full-months-only (excludes the current partial month)",
  "artifacts": {
   "refreshedEachRun": true,
@@ -1494,7 +1494,9 @@
    "FAB": "22/12/2025",
    "HSBC": "28/09/2026",
    "WIO Bank": "13/04/2026",
-   "Mashreq": "11/02/2026"
+   "Mashreq": "11/02/2026",
+   "ADCB": "30/11/2026",
+   "Emirates NBD (ENBD X)": "01/12/2026"
   },
   "dualVersionActive": {
    "FAB": {
@@ -1549,7 +1551,7 @@
   "apiHub": "v8"
  },
  "lastChecked": {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "result": "alert"
  },
  "entitiesFile": "data/watch/entities.json",
@@ -1674,5 +1676,1013 @@
    "dist/standards/v2.2-rc2/uae-product-openapi.yaml": "391d6172a9ec0df08dfd0ed35d9db4ae10a1ea38",
    "dist/standards/v2.2-rc2/uae-webhook-template-openapi.yaml": "ccb844c8d18199740f63a35050147742ca58d2c8"
   }
+ },
+ "whatsLive": {
+  "source": "https://nebras-open-finance.com/program/whats-live",
+  "rules": "https://github.com/Nebras-Open-Finance/community-standards/blob/main/src/pages/program/whats-live.vue",
+  "asOf": "2026-12-03",
+  "counts": {
+   "banksLive": 8,
+   "banksTesting": 6,
+   "insurersLive": 0,
+   "insurersTesting": 3,
+   "tppsLive": 7,
+   "tppsTesting": 7,
+   "paymentTppsLive": 5,
+   "paymentTppsTesting": 4,
+   "scheduled": 0
+  },
+  "tppWindow": {
+   "from": "2026-10-31",
+   "to": "2026-11-29",
+   "days": 30
+  },
+  "paymentWindow": {
+   "from": "2026-10-31",
+   "to": "2026-11-29",
+   "days": 30
+  },
+  "lfis": [
+   {
+    "org": "CBD",
+    "server": "CBD",
+    "serverId": "63687d3f-a336-476c-ac98-7c4c7de5696b",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2025-12-22",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "FAB",
+    "server": "FAB Retail",
+    "serverId": "a9223ea1-8027-41ae-a9a4-9d026c575127",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2025-12-22",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "Mashreq",
+    "server": "Mashreq",
+    "serverId": "eb54ae6a-b47a-477c-ab6c-0d1766c3200b",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Single",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-02-11",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "WIO Bank",
+    "server": "WIO",
+    "serverId": "cee4ffa5-ba55-4925-ac10-7aaff8dd69bf",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-04-13",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "ADIB",
+    "server": "ADIB",
+    "serverId": "87ede4c2-b388-42b2-8cea-1404892fee06",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "1.2"
+     ],
+     "confirmation": [
+      "1.2"
+     ],
+     "payment": [
+      "1.2"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-04-14",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "HSBC",
+    "server": "HSBC",
+    "serverId": "927bc61c-c0ba-469b-aa68-74f201e4c5a2",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "atm": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-09-28",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "ADCB",
+    "server": "ADCB",
+    "serverId": "3343845f-a3de-4cfe-9034-6841a35a8898",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "atm": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-11-30",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "Emirates NBD",
+    "server": "ENBD X",
+    "serverId": "a2b2a880-e0fc-4f86-86bc-60bb833064b6",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "atm": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": "2026-12-01",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "org": "ADNIC",
+    "server": "ABU DHABI NATIONAL INSURANCE COMPANY",
+    "serverId": "9ad6bff9-5064-45e5-904f-3ba1eeb43b04",
+    "sector": "insurer",
+    "insurer": true,
+    "families": {
+     "insurance": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "ALAIN AHLIA INSURANCE COMPANY",
+    "server": "ALAIN AHLIA INSURANCE COMPANY",
+    "serverId": "1f37f14a-7d27-4386-b950-1ad0ac054c10",
+    "sector": "insurer",
+    "insurer": true,
+    "families": {
+     "insurance": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "DIB",
+    "server": "DIB",
+    "serverId": "e708d551-a8e8-4468-a2ea-177061f73bb4",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "1.2",
+      "2.1"
+     ],
+     "confirmation": [
+      "1.2",
+      "2.1"
+     ],
+     "payment": [
+      "1.2",
+      "2.1"
+     ],
+     "product": [
+      "1.2",
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "FAB",
+    "server": "FAB SME",
+    "serverId": "1a3f530f-f276-4964-b83d-f6cc5e0faac1",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.0"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [
+     "SME"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "HSBC",
+    "server": "HSBC",
+    "serverId": "e4d0b0d6-e3e4-4b5f-afd3-74a71f99ac9f",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.0"
+     ],
+     "payment": [
+      "2.0"
+     ]
+    },
+    "paymentTypes": [
+     "Single Instant"
+    ],
+    "accountTypes": [
+     "Corporate"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "LIVA",
+    "server": "LIVA Insurance",
+    "serverId": "2a6f9db6-7202-40f3-87f8-9079e13de987",
+    "sector": "insurer",
+    "insurer": true,
+    "families": {
+     "insurance": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "Emirates NBD",
+    "server": "Liv by Emirates NBD",
+    "serverId": "14f9f927-e369-422e-b794-5caf505aeae1",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [
+     "Delegated SCA · Open, Single, Multiple",
+     "Fixed Defined Schedule",
+     "Fixed On-Demand",
+     "Fixed Periodic",
+     "Single Instant",
+     "Variable Defined Schedule",
+     "Variable On-Demand · Open, Single, Multiple",
+     "Variable Periodic"
+    ],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "National Bank of Fujairah PJSC",
+    "server": "National Bank of Fujairah",
+    "serverId": "f2682d3e-4a40-4891-8947-001665855734",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [
+     "Retail"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "org": "WIO Bank",
+    "server": "WIO",
+    "serverId": "1ce4d6c3-4ae1-416f-adf2-4b4960202257",
+    "sector": "bank",
+    "insurer": false,
+    "families": {
+     "account-information": [
+      "2.1"
+     ],
+     "confirmation": [
+      "2.1"
+     ],
+     "payment": [
+      "2.1"
+     ],
+     "product": [
+      "2.1"
+     ]
+    },
+    "paymentTypes": [],
+    "accountTypes": [
+     "SME"
+    ],
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   }
+  ],
+  "tpps": [
+   {
+    "name": "LEAN TECH",
+    "requests": 848145,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-cbdrt",
+     "uae-dibrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-nbfrt",
+     "uae-wioretail",
+     "uae-wiosme"
+    ],
+    "families": {
+     "account-information": {
+      "v1.2": 137656,
+      "v2.1": 157758
+     },
+     "confirmation": {
+      "v1.2": 219,
+      "v2.1": 72973
+     },
+     "payment": {
+      "v1.2": 253181,
+      "v2.1": 226358
+     }
+    },
+    "goLiveDate": "2026-01-01",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "WIO BANK",
+    "requests": 308152,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 308152
+     }
+    },
+    "goLiveDate": "2026-08-01",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "requests": 70500,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-hsbcws",
+     "uae-mashrt",
+     "uae-wioretail",
+     "uae-wiosme"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 5
+     },
+     "confirmation": {
+      "v2.1": 17
+     },
+     "payment": {
+      "v1.2": 50706,
+      "v2.1": 19772
+     }
+    },
+    "goLiveDate": "2026-03-02",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "COMMERCIAL BANK OF DUBAI",
+    "requests": 41092,
+    "lfis": [
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-livx",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 41026
+     },
+     "payment": {
+      "v2.1": 66
+     }
+    },
+    "goLiveDate": "2026-08-11",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "requests": 19996,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v1.2": 1395,
+      "v2.1": 18601
+     }
+    },
+    "goLiveDate": "2026-04-14",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "EMIRATES NBD BANK PJSC",
+    "requests": 12966,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-livx",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 11285
+     },
+     "confirmation": {
+      "v2.1": 160
+     },
+     "payment": {
+      "v2.1": 1521
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "requests": 611,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-cbdrt",
+     "uae-dibrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v1.2": 35,
+      "v2.0": 2,
+      "v2.1": 305
+     },
+     "payment": {
+      "v1.2": 31,
+      "v2.0": 2,
+      "v2.1": 236
+     }
+    },
+    "goLiveDate": "2026-01-01",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "MERCURY PAYMENTS SERVICES LLC",
+    "requests": 506,
+    "lfis": [
+     "uae-mashrt"
+    ],
+    "families": {
+     "account-information": {
+      "v1.2": 487
+     },
+     "payment": {
+      "v2.1": 19
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "HSBC BANK MIDDLE EAST LIMITED",
+    "requests": 225,
+    "lfis": [
+     "uae-hsbcrt",
+     "uae-hsbcws"
+    ],
+    "families": {
+     "account-information": {
+      "v2.0": 49,
+      "v2.1": 52
+     },
+     "payment": {
+      "v2.1": 124
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "MASHREQ BANK PSC",
+    "requests": 137,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-livx",
+     "uae-wioretail"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 118
+     },
+     "payment": {
+      "v2.1": 19
+     }
+    },
+    "goLiveDate": "2026-08-21",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "ALAIN AHLIA INSURANCE COMPANY",
+    "requests": 97,
+    "lfis": [
+     "uae-aaic"
+    ],
+    "families": {
+     "insurance": {
+      "v2.1": 97
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "STANDARD CHARTERED BANK",
+    "requests": 38,
+    "lfis": [
+     "uae-scretail"
+    ],
+    "families": {
+     "account-information": {
+      "v2.1": 31
+     },
+     "payment": {
+      "v2.1": 7
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "ABU DHABI COMMERCIAL BANK PBJC",
+    "requests": 14,
+    "lfis": [
+     "uae-adcbrt"
+    ],
+    "families": {
+     "atm": {
+      "v2.1": 11
+     },
+     "product": {
+      "v2.1": 3
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "NYMCARD",
+    "requests": 1,
+    "lfis": [
+     "uae-enbdx"
+    ],
+    "families": {
+     "payment": {
+      "v2.1": 1
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   }
+  ],
+  "paymentTpps": [
+   {
+    "name": "LEAN TECH",
+    "payments": 34845,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "consentTypes": {
+     "VariableOnDemand": 17497,
+     "SingleInstantPayment": 17348
+    },
+    "goLiveDate": "2026-01-01",
+    "live": true
+   },
+   {
+    "name": "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "payments": 126,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-cbdrt",
+     "uae-dibrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "consentTypes": {
+     "VariableOnDemand": 112,
+     "SingleInstantPayment": 14
+    },
+    "goLiveDate": "2026-01-01",
+    "live": true
+   },
+   {
+    "name": "COMMERCIAL BANK OF DUBAI",
+    "payments": 60,
+    "lfis": [
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 56,
+     "FixedDefinedSchedule": 2,
+     "FixedPeriodicSchedule": 2
+    },
+    "goLiveDate": "2026-08-11",
+    "live": true
+   },
+   {
+    "name": "EMIRATES NBD BANK PJSC",
+    "payments": 51,
+    "lfis": [
+     "uae-enbdx",
+     "uae-livx",
+     "uae-wioretail"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 29,
+     "VariableOnDemand": 22
+    },
+    "goLiveDate": null,
+    "live": false
+   },
+   {
+    "name": "HSBC BANK MIDDLE EAST LIMITED",
+    "payments": 38,
+    "lfis": [
+     "uae-hsbcrt"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 10,
+     "DelegatedPayment": 10,
+     "VariableDefinedSchedule": 9,
+     "FixedDefinedSchedule": 9
+    },
+    "goLiveDate": null,
+    "live": false
+   },
+   {
+    "name": "MASHREQ BANK PSC",
+    "payments": 19,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-livx",
+     "uae-wioretail"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 18,
+     "VariableOnDemand": 1
+    },
+    "goLiveDate": "2026-08-21",
+    "live": true
+   },
+   {
+    "name": "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "payments": 7,
+    "lfis": [
+     "uae-adcbrt",
+     "uae-adibrt",
+     "uae-fabretail",
+     "uae-hsbcws"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 7
+    },
+    "goLiveDate": "2026-03-02",
+    "live": true
+   },
+   {
+    "name": "MERCURY PAYMENTS SERVICES LLC",
+    "payments": 4,
+    "lfis": [
+     "uae-mashrt"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 4
+    },
+    "goLiveDate": null,
+    "live": false
+   },
+   {
+    "name": "NYMCARD",
+    "payments": 1,
+    "lfis": [
+     "uae-enbdx"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 1
+    },
+    "goLiveDate": null,
+    "live": false
+   }
+  ]
  }
 }

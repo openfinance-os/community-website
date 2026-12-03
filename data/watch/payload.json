@@ -1,5 +1,5 @@
 {
- "runDate": "2026-12-01",
+ "runDate": "2026-12-03",
  "asOfData": "2026-11-29",
  "basis": "full-months-only (excl. partial 2026-11)",
  "scope": "Ecosystem overview — UAE Open Finance (Al Tareq / Nebras): all LFIs, all TPPs, standards & specs, CBUAE calendar.",
@@ -1622,9 +1622,25 @@
  },
  "changeLog": [
   {
+   "layer": "Adoption",
+   "title": "What's Live: 8 banks, 7 TPPs live",
+   "status": "new",
+   "since": "2026-12-03",
+   "text": "Recomputed from the page's own feeds and rules: 8 banks live (CBD, FAB Retail, Mashreq, WIO, ADIB, HSBC, ADCB, ENBD X), 6 bank servers in production testing; 0 of 3 insurers live; 7 TPPs live, 7 testing (31 Oct–29 Nov).",
+   "url": "https://nebras-open-finance.com/program/whats-live"
+  },
+  {
+   "layer": "Adoption",
+   "title": "Commercial go-live: ADCB and Emirates NBD",
+   "status": "new",
+   "since": "2026-12-03",
+   "text": "ADCB's approval (start 30 Nov) moved from Self-Certified on 1 Dec to Certified; ENBD X gained one dated 1 Dec. Tier-1 banks with an approval: 5 → 7 of 8 (DIB has none). API families unchanged.",
+   "url": "https://data.directory.openfinance.ae/participants"
+  },
+  {
    "layer": "Operations",
    "title": "November logs to 29 Nov",
-   "status": "changed",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "1–29 Nov: 1,263,289 calls (2.8% 4xx/5xx), 50% above all of October. 33,875 payments, 96.8% accepted, AED 131.93M — above October (AED 124.78M). 29 Nov looks partial. Full months through Oct unchanged.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1632,7 +1648,7 @@
   {
    "layer": "Operations",
    "title": "First-seen pairings",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "CBD (as TPP) → Liv from 23 Nov: 122 v2.1 accounts, balances and payments calls (117 2xx). MASHREQ BANK PSC → Liv, 2 calls 23 Nov. LEAN TECH → uae-wiosme, 9 2xx (CoP and payment consent) 25–27 Nov.",
    "url": "https://nebras-open-finance.com/api/api-log-index.json"
@@ -1640,7 +1656,7 @@
   {
    "layer": "Standards",
    "title": "v2.2-rc2: Bulk/Batch Payments replace File Payments",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "Website branch ad564bc → 4b0827a (24–25 Nov). POST/GET /file-payments and POST /payment-consents/{id}/file removed; POST /bulk-payments, GET /bulk-payments, /{BulkPaymentId}, /{BulkPaymentId}/payments/{PaymentId} added. Max 500 instructions; optional for LFIs in v2.2.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
@@ -1648,7 +1664,7 @@
   {
    "layer": "Standards",
    "title": "v2.2-rc2: CoP discovery multi-tenant",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "POST /discovery response requires Data.ConfirmationSource[] (one per API Hub tenant of the LFI); creditor AccountType gains enum Retail/SME/Corporate as a filter. Breaking for TPPs that read a single source.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-confirmation-of-payee-openapi.yaml"
@@ -1656,7 +1672,7 @@
   {
    "layer": "Standards",
    "title": "v2.2-rc2 changelog: 25 rc2 entries",
-   "status": "changed",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "Website changelog adds §24 (Bulk and Batch Payments) and §25 (CoP discovery returns every tenant): 29 changes in total (25 rc2 + 4 rc1). No rc3 or Final; errata still v2.1-errata3.",
    "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/"
@@ -1664,7 +1680,7 @@
   {
    "layer": "Standards",
    "title": "v3.0-draft: International Payments scoping",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "Branches api-specs v3.0-draft-1 (cc2db1f, 30 Nov) and community-standards v3.0-draft1 (773ebd1) appear. Payment API v3.0-draft1 adds GET /international-payments-discovery; website draft pages for domestic and international payments.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/commit/cc2db1fc388d4bf5a65fe2a2a943e0f1c2a58533"
@@ -1672,7 +1688,7 @@
   {
    "layer": "GitHub",
    "title": "Proposal outcomes OFP-017/018/020/021 merged",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "community-standards PRs #20–#23 merged 25 Nov: decision records approve OFP-017 (credit statuses), OFP-018 (product application, optional), OFP-020 (bulk/batch in v2.2) and OFP-021 (field formats). OFP-022 feedback closes 2 Dec.",
    "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/587d43c992ed1d860fdd0bb5045f4e3649d59018...a63d34470268a348fddc9fd70b7a4e872dd385af"
@@ -1680,7 +1696,7 @@
   {
    "layer": "GitHub",
    "title": "Open PR: BioPay alpha specs",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "api-specs PR #37 (open) adds Standards and Ozone Connect biometric-payments OpenAPI files (alpha1, v2.1-compatible variant). Not merged; no obligation.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/pull/37"
@@ -2121,18 +2137,24 @@
  "alerts": [
   {
    "status": "new",
+   "since": "2026-12-03",
+   "text": "Commercial go-live: ADCB (30 Nov) and Emirates NBD's ENBD X server (1 Dec) now hold Certified approvals. What's Live shows 8 banks live: 7 of 8 Tier-1 plus WIO; DIB not yet.",
+   "url": "https://nebras-open-finance.com/program/whats-live"
+  },
+  {
+   "status": "standing",
    "since": "2026-12-01",
    "text": "Website spec branch v2.2-rc2 changed structurally (24–25 Nov): File Payments (5 operations) replaced by Bulk/Batch Payments (4); CoP discovery now returns a required ConfirmationSource[] array.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "api-specs gains branch v3.0-draft-1 (26–30 Nov) with a new dist/standards/v3.0-draft1 folder: Payment API adds GET /international-payments-discovery. Scoping draft, not on main.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/v3.0-draft-1/dist/standards/v3.0-draft1"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-01",
    "text": "First-seen TPP–bank pairings: COMMERCIAL BANK OF DUBAI (as TPP) → Liv, 122 calls from 23 Nov; MASHREQ BANK PSC → Liv, 2 calls 23 Nov; LEAN TECH → uae-wiosme, 9 calls from 25 Nov (all v2.1).",
    "url": "https://nebras-open-finance.com/api/api-log-index.json"
@@ -2936,12 +2958,12 @@
   ]
  },
  "checked": {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "result": "alert",
-  "note": "Logs through 29 Nov recomputed; directory, spec heads (main + website branch), release notes, Confluence and news re-checked on 1 Dec."
+  "note": "3 Dec rerun: What's Live recomputed (new go-lives); logs still through 29 Nov, so metrics and history unchanged from 1 Dec."
  },
  "audit": {
-  "run": "2026-12-01 weekly run. guard ADVANCED (asOfData 2026-11-22 → 2026-11-29). of_watch_metrics.compute on one snapshot (648,965 api rows) + auth/payments logs. Full months through Oct unchanged (2,259,856); Nov partial 1,263,289. Per-entity blocks (lfi/tpp/families/unattBreakdown/movers/payWho) independently re-aggregated from the same snapshot: identical to the full-month figures. New pairings CBD→uae-livx, MASHREQ→uae-livx (23 Nov), LEAN→uae-wiosme (25 Nov). Directory 14 orgs, families/versions unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141). Website branch ad564bc → 4b0827a: 8 files changed (bulk/batch, CoP discovery). New branches api-specs v3.0-draft-1, community-standards v3.0-draft1. GitHub read via git ls-remote + blobless clones (REST API repo-scoped). Previous run: 2026-11-24 rerun (on request). guard ADVANCED (asOfData 2026-11-16 → 2026-11-22). of_watch_metrics.compute on one snapshot (594,766 api rows). Full months unchanged (2,259,856); Nov partial 872,074. Per-entity blocks independently re-aggregated: identical (full months unchanged). New pairing CBD→uae-fabretail (20 Nov). Directory 14 orgs unchanged; sandbox sets unchanged. api-specs main unchanged (431c7fb); v2.2-rc2-nebras 668be2c → ad564bc (TradeLicenceNumber, additive). community-standards main → 587d43c (OFP-022 published, metrics update). Previous run: 2026-11-23 run. guard ADVANCED (asOfDa",
+  "run": "2026-12-03 rerun (on request): added the What's Live recompute (tools/watch/whats_live.py, baseline state.whatsLive). Logs unchanged (asOfData 2026-11-29), no history row. Commercial Go-Live: ADCB Self-Certified → Certified (30 Nov), ENBD X Certified 1 Dec. Previous run: 2026-12-01 weekly run. guard ADVANCED (asOfData 2026-11-22 → 2026-11-29). of_watch_metrics.compute on one snapshot (648,965 api rows) + auth/payments logs. Full months through Oct unchanged (2,259,856); Nov partial 1,263,289. Per-entity blocks (lfi/tpp/families/unattBreakdown/movers/payWho) independently re-aggregated from the same snapshot: identical to the full-month figures. New pairings CBD→uae-livx, MASHREQ→uae-livx (23 Nov), LEAN→uae-wiosme (25 Nov). Directory 14 orgs, families/versions unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141). Website branch ad564bc → 4b0827a: 8 files changed (bulk/batch, CoP discovery). New branches api-specs v3.0-draft-1, community",
   "adoption": "Registration (production directory, 14 orgs, 16 Nov) and successful public-log traffic (Sep–Oct, demand-side) are separate bases. Logs omit environment, so no traffic is not non-compliance. Sandbox window Sep–Oct; v2.1 test 100+ 2xx for banks (segments excluded).",
   "impact": "Website branch ad564bc → 4b0827a (5787e6f, ef9c62a, 4b0827a). Field diff: Consent Manager v2.2.5→v2.2.6, OC service initiation v2.2.7→v2.2.8, CAAP v2.2.6→v2.2.7, consent events v2.2.4→v2.2.5; rc2 authorization endpoints, bank initiation, CoP, webhook template edited in place. v3.0-draft-1: +2 files. PR #37 BioPay (4 files) open.",
   "breaking": "Enforced list re-run with of_watch_breaking on main (unchanged). Pending list: added rc2 file→bulk payments and CoP ConfirmationSource rows.",
@@ -2950,21 +2972,21 @@
  "summary": [
   {
    "area": "Standards",
-   "status": "changed",
+   "status": "standing",
    "href": "#standards",
    "text": "v2.2-rc2 replaces File Payments with Bulk/Batch Payments and makes CoP discovery return every LFI tenant (24–25 Nov). A v3.0 International Payments draft branch appeared."
   },
   {
    "area": "Operations",
-   "status": "changed",
+   "status": "standing",
    "href": "#operations",
    "text": "1–29 Nov: 1,263,289 calls at 2.8% errors, 50% above October. 96.8% of 33,875 payments accepted; AED 131.9M already above October."
   },
   {
    "area": "Adoption",
-   "status": "nochange",
+   "status": "changed",
    "href": "#adoption",
-   "text": "No change. Production directory still 14 orgs; Retail R1/R2 8/8 Tier-1; Open Insurance 3/16 Tier-1 insurers."
+   "text": "ADCB (30 Nov) and Emirates NBD (1 Dec) gain commercial go-live: What's Live now shows 8 banks live, 7 of 8 Tier-1. Directory families unchanged; 0 insurers live."
   },
   {
    "area": "Deadlines",
@@ -2976,12 +2998,250 @@
    "area": "Alerts",
    "status": "new",
    "href": "#alerts",
-   "text": "3 new: rc2 bulk/batch + CoP structural change, new v3.0-draft branch, three first-seen pairings (two into Liv)."
+   "text": "1 new: ADCB and Emirates NBD commercially live (3 Dec). The 1 Dec spec, v3.0-draft and pairing alerts are now standing."
   }
  ],
  "economicsUnavailable": {
   "note": "Fee totals are withheld. The public logs do not identify payment context, merchant/customer exemptions, individual payment values or exact timing for the two-hour pairing discount. These fields are required to apply the pricing model reliably.",
   "sourceUrl": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/124846096/Commercial+and+Pricing+Model",
   "checked": "2026-10-19"
+ },
+ "whatsLive": {
+  "asOf": "2026-12-03",
+  "source": "https://nebras-open-finance.com/program/whats-live",
+  "rules": "https://github.com/Nebras-Open-Finance/community-standards/blob/main/src/pages/program/whats-live.vue",
+  "counts": {
+   "banksLive": 8,
+   "banksTesting": 6,
+   "insurersLive": 0,
+   "insurersTesting": 3,
+   "tppsLive": 7,
+   "tppsTesting": 7,
+   "paymentTppsLive": 5,
+   "paymentTppsTesting": 4,
+   "scheduled": 0
+  },
+  "tppWindow": "2026-10-31 to 2026-11-29",
+  "lfis": [
+   [
+    "CBD",
+    "CBD",
+    "live",
+    "2025-12-22",
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "FAB Retail",
+    "FAB",
+    "live",
+    "2025-12-22",
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "Mashreq",
+    "Mashreq",
+    "live",
+    "2026-02-11",
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "WIO",
+    "WIO Bank",
+    "live",
+    "2026-04-13",
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "ADIB",
+    "ADIB",
+    "live",
+    "2026-04-14",
+    "account-information 1.2, confirmation 1.2, payment 1.2"
+   ],
+   [
+    "HSBC",
+    "HSBC",
+    "live",
+    "2026-09-28",
+    "account-information 2.1, atm 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "ADCB",
+    "ADCB",
+    "live",
+    "2026-11-30",
+    "account-information 2.1, atm 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "ENBD X",
+    "Emirates NBD",
+    "live",
+    "2026-12-01",
+    "account-information 2.1, atm 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "ABU DHABI NATIONAL INSURANCE COMPANY",
+    "ADNIC",
+    "testing",
+    null,
+    "insurance 2.1"
+   ],
+   [
+    "ALAIN AHLIA INSURANCE COMPANY",
+    "ALAIN AHLIA INSURANCE COMPANY",
+    "testing",
+    null,
+    "insurance 2.1"
+   ],
+   [
+    "DIB",
+    "DIB",
+    "testing",
+    null,
+    "account-information 1.2/2.1, confirmation 1.2/2.1, payment 1.2/2.1, product 1.2/2.1"
+   ],
+   [
+    "FAB SME",
+    "FAB",
+    "testing",
+    null,
+    "account-information 2.0"
+   ],
+   [
+    "HSBC",
+    "HSBC",
+    "testing",
+    null,
+    "account-information 2.0, payment 2.0"
+   ],
+   [
+    "LIVA Insurance",
+    "LIVA",
+    "testing",
+    null,
+    "insurance 2.1"
+   ],
+   [
+    "Liv by Emirates NBD",
+    "Emirates NBD",
+    "testing",
+    null,
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "National Bank of Fujairah",
+    "National Bank of Fujairah PJSC",
+    "testing",
+    null,
+    "account-information 2.1"
+   ],
+   [
+    "WIO",
+    "WIO Bank",
+    "testing",
+    null,
+    "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ]
+  ],
+  "tpps": [
+   [
+    "LEAN TECH",
+    "live",
+    "2026-01-01",
+    848145,
+    11
+   ],
+   [
+    "WIO BANK",
+    "live",
+    "2026-08-01",
+    308152,
+    6
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "live",
+    "2026-03-02",
+    70500,
+    10
+   ],
+   [
+    "COMMERCIAL BANK OF DUBAI",
+    "live",
+    "2026-08-11",
+    41092,
+    6
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "live",
+    "2026-04-14",
+    19996,
+    7
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "testing",
+    null,
+    12966,
+    5
+   ],
+   [
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "live",
+    "2026-01-01",
+    611,
+    9
+   ],
+   [
+    "MERCURY PAYMENTS SERVICES LLC",
+    "testing",
+    null,
+    506,
+    1
+   ],
+   [
+    "HSBC BANK MIDDLE EAST LIMITED",
+    "testing",
+    null,
+    225,
+    2
+   ],
+   [
+    "MASHREQ BANK PSC",
+    "live",
+    "2026-08-21",
+    137,
+    5
+   ],
+   [
+    "ALAIN AHLIA INSURANCE COMPANY",
+    "testing",
+    null,
+    97,
+    1
+   ],
+   [
+    "STANDARD CHARTERED BANK",
+    "testing",
+    null,
+    38,
+    1
+   ],
+   [
+    "ABU DHABI COMMERCIAL BANK PBJC",
+    "testing",
+    null,
+    14,
+    1
+   ],
+   [
+    "NYMCARD",
+    "testing",
+    null,
+    1,
+    1
+   ]
+  ]
  }
 }

@@ -63,6 +63,7 @@ the instruction set pasted into the scheduled Claude Code routine
 | `of_watch_breaking.py` | Builds the `breaking` payload block from the api-specs breaking-changes registers; auto-routes registers on a not-yet-final standards line (rc/draft/beta, or simply newer than `--current-version`) into `pending` instead of requiring hand-classification |
 | `of_watch_entities.py` + `../../data/watch/entities.json` | Who each log key / directory org is (name, bank or insurer, CBUAE tier). Every tool reads this; unknown identifiers are reported, never guessed |
 | `of_watch_payload.py` | No-network payload linter: neutral field names, short reader text, typed status/since on every change, 5-line summary, heartbeat, and board due dates cross-checked against the CBUAE Annexure. Also run by `verify` |
+| `whats_live.py` | Recomputes nebras-open-finance.com/program/whats-live (a JS-only page) from its public feeds with the page's own rules: commercial go-live per LFI server, live/testing TPPs over the rolling 30-day window. `--state` diffs and stores `state.whatsLive`; `--payload` writes the `whatsLive` block the page renders under Adoption. Stdlib only; the same file ships as the open-finance-uae skill's `scripts/whats_live.py` (middleleap/ai-dlc) — keep the two identical |
 | `of_watch_production.py` | Builds the production adoption grid from the Trust Framework directory + metrics logs; the "last two full months" traffic window is computed dynamically from the log itself, not a hardcoded month pair |
 | `../../data/watch/payload.json` | Latest weekly payload (rendered by the page) |
 | `../../data/watch/state.json` | Diff basis between runs |
@@ -100,6 +101,10 @@ python3 tools/watch/of_watch_metrics.py guard --state data/watch/state.json
 
 # unit tests (no network)
 python3 tools/watch/test_of_watch_metrics.py
+python3 tools/watch/test_whats_live.py
+
+# What's Live (commercial go-live) — diff vs state, refresh state + payload
+python3 tools/watch/whats_live.py --state data/watch/state.json --payload data/watch/payload.json
 ```
 
 `compute`/`verify`/`guard` fetch the live logs by default; pass `--api/--auth/--pay`
