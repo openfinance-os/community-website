@@ -31,6 +31,21 @@ const { current } = Astro.props;
     text-decoration: none;
     font-size: 0.85rem;
     font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 768px) {
+    .observatory-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .observatory-nav::-webkit-scrollbar {
+      display: none;
+    }
+    a {
+      flex-shrink: 0;
+    }
   }
   a:hover,
   a[aria-current] {
