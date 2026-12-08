@@ -304,6 +304,7 @@ const COUNTRY_CENTROIDS: Partial<Record<NewsCountryCode, { lon: number; lat: num
   NO: { lon: 8.4689, lat: 60.472 },
   NZ: { lon: 174.886, lat: -40.9006 },
   OM: { lon: 55.9754, lat: 21.4735 },
+  QA: { lon: 51.1839, lat: 25.3548 },
   SA: { lon: 45.0792, lat: 23.8859 },
   SE: { lon: 15.0, lat: 62.0 },
   TH: { lon: 100.9925, lat: 15.87 },
