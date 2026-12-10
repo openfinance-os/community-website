@@ -477,7 +477,7 @@ if(D.whatsLive){var WL=D.whatsLive,WC=WL.counts||{};
  o+='<div class="hm" tabindex="0" style="margin-top:8px"><table><thead><tr><th>TPP (last 30 days)</th><th>Status</th><th>Since</th><th>Calls</th><th>LFIs</th></tr></thead><tbody>';
  (WL.tpps||[]).forEach(function(r){o+='<tr><td><b>'+esc(r[0])+'</b></td><td>'+(r[1]==='live'?'<span class="pillprod">live</span>':'<span class="pillsb">'+esc(r[1])+'</span>')+'</td><td>'+esc(r[2]||'')+'</td><td>'+(r[3]||0).toLocaleString()+'</td><td>'+r[4]+'</td></tr>';});
  o+='</tbody></table></div>';
- o+='<div class="note">As of '+esc(WL.asOf)+'. Source: '+lk(WL.source,'Nebras What\'s Live')+' · '+lk(WL.rules,'page rules')+'.</div></div>';}
+ o+='<div class="note">As of '+esc(WL.asOf)+'. Source: '+lk(WL.source,'Nebras What\'s Live')+' · '+lk(WL.rules,'page rules')+'.'+((WL.pairs&&WL.pairs.length)?' <a href="/observatory/watch/flows/">See which LFIs each TPP calls →</a>':'')+'</div></div>';}
 o+='<div class="note">'+esc(D.adoptionNote)+'</div></section>';
 
 /* ===== OPERATIONS ===== */

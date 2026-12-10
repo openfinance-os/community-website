@@ -252,10 +252,14 @@ def process_tpps(api_rows, gl):
         fk = URL_TO_FAMILY.get(parts[1])
         if not fk:
             continue
-        a = acc.setdefault(r["tppname"], {"lfis": set(), "requests": 0, "families": {}})
+        a = acc.setdefault(r["tppname"], {"lfis": set(), "requests": 0, "families": {},
+                                          "pairs": {}})
+        n = r.get("totalapicalls") or 0
         if r.get("lfinamekey"):
             a["lfis"].add(r["lfinamekey"])
-        n = r.get("totalapicalls") or 0
+            # Per-LFI call counts by family: the "who calls whom" breakdown.
+            pf = a["pairs"].setdefault(r["lfinamekey"], {})
+            pf[fk] = pf.get(fk, 0) + n
         a["requests"] += n
         ver = parts[2] if len(parts) > 2 else ""
         a["families"].setdefault(fk, {}).setdefault(ver, 0)
@@ -265,6 +269,8 @@ def process_tpps(api_rows, gl):
         g = gl.get(name.strip().upper())
         out.append({"name": name, "requests": int(a["requests"]),
                     "lfis": sorted(a["lfis"]),
+                    "pairs": {k: {f: int(c) for f, c in sorted(v.items())}
+                              for k, v in sorted(a["pairs"].items())},
                     "families": {f: dict(sorted(v.items())) for f, v in sorted(a["families"].items())},
                     "goLiveDate": g["date"] if g else None,
                     "scheduled": bool(g and g["scheduled"]),
@@ -379,6 +385,12 @@ def payload_block(s):
                   x["goLiveDate"], fams(x)] for x in s["lfis"]],
         "tpps": [[t["name"], "live" if t["live"] else "testing", t["goLiveDate"],
                   t["requests"], len(t["lfis"])] for t in s["tpps"]],
+        # [tpp, lfi log key, calls, {family: calls}] for every TPP-LFI pair in the
+        # same 30-day window; rows without an LFI key are left out, so a TPP's
+        # pairs can add up to less than its total.
+        "pairs": [[t["name"], k, sum(v.values()), v]
+                  for t in s["tpps"] for k, v in
+                  sorted(t.get("pairs", {}).items(), key=lambda kv: -sum(kv[1].values()))],
     }
 
 

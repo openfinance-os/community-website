@@ -1,9 +1,8 @@
 ---
 /**
- * PREVIEW (mock) — TPP ↔ LFI flow explorer. Not linked from navigation and
- * not indexed. TPP totals and LFI counts are real (Nebras What's Live, rolling
- * 30 days); the split of each TPP's calls across LFIs is generated, because no
- * public source publishes per-pair figures. See src/lib/tpp-lfi-flows.ts.
+ * Who calls whom: which TPPs call which LFIs, by call volume. Pair counts come
+ * from the Nebras public API log via the weekly Watch job (whats_live.py ->
+ * payload.whatsLive.pairs); see src/lib/tpp-lfi-flows.ts.
  */
 import PageLayout from '@layouts/PageLayout.astro';
 import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
@@ -12,32 +11,35 @@ import { longDate } from '@lib/observatory-visuals';
 
 const model = buildFlowModel();
 const [from, to] = model.window.split(' to ');
+const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
 ---
 
 <PageLayout
-  title="Who calls whom — TPP ↔ LFI flows (mock preview)"
-  description="Preview of an interactive view of which TPPs call which LFIs. Pair figures are illustrative."
-  robots="noindex, nofollow"
+  title="Who calls whom — UAE Open Finance TPP and LFI traffic"
+  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over the last 30 days, from the Nebras public API log."
 >
   <ObservatoryNav current="watch" />
   <main class="flows-page">
     <header class="flows-head">
-      <p class="eyebrow">Ecosystem Watch · Operations · preview</p>
+      <p class="eyebrow">Ecosystem Watch · Operations</p>
       <h1>Who calls whom</h1>
       <p class="lede">
         Pick a TPP to see the LFIs it calls, or an LFI to see the TPPs calling it. Line width shows
-        the number of API calls between the pair in the rolling 30 days to{' '}
-        <time datetime={to}>{longDate(to)}</time>.
+        the number of API calls between the pair from <time datetime={from}>{longDate(from)}</time>{' '}
+        to <time datetime={to}>{longDate(to)}</time>.
       </p>
-      <div class="mock-banner" role="note">
-        <b>Mock data</b>
-        <span>
-          Each TPP's total calls and its number of LFIs are real, from Nebras What's Live ({from} to{' '}
-          {to}). How those calls split across individual LFIs is <em>illustrative</em>: no public
-          page publishes per-pair figures, so the pairs shown here are generated to add up to the
-          real totals.
-        </span>
-      </div>
+      <p class="evidence">
+        Counts are calls to the Open Finance APIs in the Nebras public API log, any response code,
+        grouped by the TPP name and LFI key the log records. The log carries no environment label,
+        so traffic is not proof of commercial go-live; the{' '}
+        <a href="/observatory/watch/#operations">What's Live table</a> covers that.
+        {unkeyed > 0 && (
+          <>
+            {' '}
+            {unkeyed.toLocaleString('en-US')} calls had no LFI key and are left out of the pairs.
+          </>
+        )}
+      </p>
     </header>
 
     <section class="flows-card" aria-labelledby="flows-title">
@@ -81,10 +83,10 @@ const [from, to] = model.window.split(' to ');
         <aside class="flows-panel" id="flows-panel" aria-live="polite"></aside>
       </div>
       <p class="flows-note">
-        Line widths are scaled to the largest pair on screen, so a small TPP's lines stay readable
-        when it is selected; exact numbers are in the panel. TPP totals:{' '}
-        <a href={model.source}>Nebras What's Live</a>, as of {model.asOf}. Pair split: generated for
-        this preview.
+        Line widths are scaled to the largest pair on screen, so a small participant's lines stay
+        readable when it is selected; exact numbers are in the panel. Source:{' '}
+        <a href="https://nebras-open-finance.com/api/api-log-index.json">Nebras public API log</a>,
+        rebuilt each week by the Ecosystem Watch, snapshot of {model.asOf}.
       </p>
     </section>
   </main>
@@ -98,9 +100,11 @@ const [from, to] = model.window.split(' to ');
     side: 'tpp' | 'lfi';
     status?: string;
     kind?: string;
+    confirmed?: boolean;
+    unkeyed?: number;
     calls: number;
   };
-  type Link = { tpp: string; lfi: string; calls: number };
+  type Link = { tpp: string; lfi: string; calls: number; families: Record<string, number> };
   type Model = { tpps: Node[]; lfis: Node[]; links: Link[] };
 
   const host = document.getElementById('flows-chart') as HTMLElement;
@@ -242,7 +246,7 @@ const [from, to] = model.window.split(' to ');
       );
       sub.textContent = link
         ? `${compact(link.calls)} · ${pct(link.calls, byId.get(focus!)!.calls)}`
-        : `${compact(n.calls)}${side === 'tpp' && n.status === 'testing' ? ' · testing' : ''}`;
+        : `${compact(n.calls)}${side === 'tpp' && n.status === 'testing' ? ' · testing' : ''}${side === 'lfi' && n.confirmed === false ? ' · unconfirmed' : ''}`;
       g.addEventListener('click', () => setFocus(isFocus ? null : key));
       g.addEventListener('keydown', (e) => {
         const k = (e as KeyboardEvent).key;
@@ -256,10 +260,27 @@ const [from, to] = model.window.split(' to ');
     model.lfis.forEach((n, i) => drawNode(n, yL(i), 'lfi'));
   }
 
+  const FAMILY: Record<string, string> = {
+    'account-information': 'data',
+    payment: 'payments',
+    confirmation: 'CoP',
+    product: 'product',
+    atm: 'ATM',
+    insurance: 'insurance',
+  };
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const familyLine = (l: Link) =>
+    Object.entries(l.families)
+      .sort((a, b) => b[1] - a[1])
+      .map(([f, c]) => `${FAMILY[f] ?? esc(f)} ${pct(c, l.calls)}`)
+      .join(' · ');
+  const nodeNote = (n: Node) =>
+    n.side === 'lfi' && n.confirmed === false ? ' <span class="flag">unconfirmed key</span>' : '';
+
   function showTip(e: PointerEvent, l: Link) {
     const t = byId.get(`tpp:${l.tpp}`)!;
     const f = byId.get(`lfi:${l.lfi}`)!;
-    tip.innerHTML = `<b>${t.label} → ${f.label}</b><span>${fmt(l.calls)} calls <em>(mock)</em></span><span>${pct(l.calls, t.calls)} of ${t.label}'s calls · ${pct(l.calls, f.calls)} of ${f.label}'s inbound</span>`;
+    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} calls · ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
     tip.hidden = false;
     const r = host.getBoundingClientRect();
     const x = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4);
@@ -267,20 +288,22 @@ const [from, to] = model.window.split(' to ');
     tip.style.top = `${e.clientY - r.top + 14}px`;
   }
 
+  const bar = (v: number, max: number) => `<i style="width:${((v / max) * 100).toFixed(1)}%"></i>`;
+
   function renderPanel() {
     if (!focus) {
       const top = [...model.links].sort((a, b) => b.calls - a.calls).slice(0, 6);
-      const total = model.tpps.reduce((a, t) => a + t.calls, 0);
+      const total = model.links.reduce((a, l) => a + l.calls, 0);
       panel.innerHTML = `
         <p class="kicker">All participants</p>
         <p class="big">${fmt(total)} <small>calls</small></p>
-        <p class="meta">${model.tpps.length} TPPs → ${model.lfis.length} LFIs · ${model.links.length} pairs</p>
+        <p class="meta">${model.tpps.length} TPPs → ${model.lfis.length} LFI keys · ${model.links.length} pairs</p>
         <p class="hint">Select a TPP or LFI in the chart, or use the menu above.</p>
-        <h3>Largest pairs <span class="mock">mock</span></h3>
+        <h3>Largest pairs</h3>
         <ol class="rank">${top
           .map(
             (l) =>
-              `<li><button type="button" data-k="tpp:${l.tpp}"><span>${byId.get(`tpp:${l.tpp}`)!.label} → ${byId.get(`lfi:${l.lfi}`)!.label}</span><b>${fmt(l.calls)}</b><i style="width:${((l.calls / top[0].calls) * 100).toFixed(1)}%"></i></button></li>`
+              `<li><button type="button" data-k="tpp:${l.tpp}"><span>${esc(byId.get(`tpp:${l.tpp}`)!.label)} → ${esc(byId.get(`lfi:${l.lfi}`)!.label)}</span><b>${fmt(l.calls)}</b><em>${familyLine(l)}</em>${bar(l.calls, top[0].calls)}</button></li>`
           )
           .join('')}</ol>`;
     } else {
@@ -294,17 +317,18 @@ const [from, to] = model.window.split(' to ');
         }))
         .sort((a, b) => b.l.calls - a.l.calls);
       const max = rows[0]?.l.calls ?? 1;
+      const kind = n.kind === 'insurer' ? 'insurer' : n.kind === 'bank' ? 'bank' : 'unmapped key';
       panel.innerHTML = `
-        <p class="kicker">${isTpp ? `TPP${n.status ? ` · ${n.status}` : ''}` : `LFI · ${n.kind ?? 'bank'}`}</p>
-        <h3 class="title">${n.label}</h3>
-        ${n.fullName !== n.label ? `<p class="meta">${n.fullName}</p>` : ''}
+        <p class="kicker">${isTpp ? `TPP${n.status ? ` · ${esc(n.status)}` : ''}` : `LFI · ${kind}`}</p>
+        <h3 class="title">${esc(n.label)}${nodeNote(n)}</h3>
+        ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
         <p class="big">${fmt(n.calls)} <small>calls ${isTpp ? 'made' : 'received'}</small></p>
-        <p class="meta">${isTpp ? `Calls ${rows.length} LFI${rows.length === 1 ? '' : 's'} (real count)` : `Called by ${rows.length} TPP${rows.length === 1 ? '' : 's'} <span class="mock">mock</span>`}</p>
-        <h3>${isTpp ? 'LFIs called' : 'TPPs calling'} <span class="mock">mock split</span></h3>
+        <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
+        <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
         <ol class="rank">${rows
           .map(
             ({ l, other, k }) =>
-              `<li><button type="button" data-k="${k}"><span>${other.label}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><i style="width:${((l.calls / max) * 100).toFixed(1)}%"></i></button></li>`
+              `<li><button type="button" data-k="${k}"><span>${esc(other.label)}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><em>${familyLine(l)}</em>${bar(l.calls, max)}</button></li>`
           )
           .join('')}</ol>`;
     }
@@ -360,32 +384,11 @@ const [from, to] = model.window.split(' to ');
     color: var(--color-text-secondary);
     margin: 0;
   }
-  .mock-banner {
-    margin-top: var(--space-5);
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-    padding: var(--space-3) var(--space-4);
-    border: 1px dashed var(--color-accent-600);
-    border-radius: var(--radius-lg);
-    background: var(--color-accent-50);
+  .evidence {
+    margin: var(--space-4) 0 0;
     font-size: 0.875rem;
-    line-height: 1.5;
-  }
-  .mock-banner b {
-    flex: none;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: var(--radius-full);
-    background: var(--color-accent-500);
-    color: #241606;
-    margin-top: 1px;
-  }
-  :global([data-theme='dark']) .mock-banner {
-    background: #2a2213;
-    border-color: var(--color-accent-700);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
   }
   .flows-card {
     background: var(--color-card);
@@ -539,10 +542,6 @@ const [from, to] = model.window.split(' to ');
   .flows-tip :global(span) {
     color: var(--color-text-secondary);
   }
-  .flows-tip :global(em) {
-    color: var(--color-accent-700);
-    font-style: normal;
-  }
   .flows-panel {
     border-left: 1px solid var(--color-border);
     padding-left: var(--space-5);
@@ -583,20 +582,23 @@ const [from, to] = model.window.split(' to ');
     margin: var(--space-5) 0 var(--space-2);
     font-size: 0.8125rem;
   }
-  .flows-panel :global(.mock) {
+  .flows-panel :global(.flag) {
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     padding: 1px 6px;
     border-radius: var(--radius-full);
-    border: 1px dashed var(--color-accent-600);
-    color: var(--color-accent-700);
-    vertical-align: 1px;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    vertical-align: 3px;
+    margin-left: 6px;
   }
-  :global([data-theme='dark']) .flows-panel :global(.mock),
-  :global([data-theme='dark']) .flows-tip :global(em) {
-    color: var(--color-accent-300);
+  .flows-panel :global(.rank em) {
+    grid-column: 1 / -1;
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
   }
   .flows-panel :global(.rank) {
     list-style: none;
