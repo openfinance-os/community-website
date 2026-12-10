@@ -100,6 +100,9 @@ export function buildFlowModel(
   const wl = payload.whatsLive;
   const pairs = wl.pairs ?? [];
   const tppId = new Map(wl.tpps.map(([name]) => [name, slug(name)]));
+  const ids = [...tppId.values()];
+  const dup = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (dup) throw new Error(`Two What's Live TPP names share the id "${dup}"`);
 
   const links: FlowLink[] = pairs
     .filter(([tpp]) => tppId.has(tpp))
@@ -122,7 +125,7 @@ export function buildFlowModel(
       side: 'tpp',
       status,
       calls,
-      unkeyed: Math.max(0, calls - (keyed.get(id) ?? 0)),
+      unkeyed: calls - (keyed.get(id) ?? 0),
     };
   });
 

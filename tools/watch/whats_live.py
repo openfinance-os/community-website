@@ -252,8 +252,8 @@ def process_tpps(api_rows, gl):
         fk = URL_TO_FAMILY.get(parts[1])
         if not fk:
             continue
-        a = acc.setdefault(r["tppname"], {"lfis": set(), "requests": 0, "families": {},
-                                          "pairs": {}})
+        a = acc.setdefault(name, {"lfis": set(), "requests": 0, "families": {},
+                                  "pairs": {}})
         n = r.get("totalapicalls") or 0
         if r.get("lfinamekey"):
             a["lfis"].add(r["lfinamekey"])

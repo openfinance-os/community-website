@@ -12,16 +12,19 @@ import { longDate } from '@lib/observatory-visuals';
 const model = buildFlowModel();
 const [from, to] = model.window.split(' to ');
 const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
+const tppLabel = new Map(model.tpps.map((t) => [t.id, t.label]));
+const lfiLabel = new Map(model.lfis.map((l) => [l.id, l.label]));
+const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
 ---
 
 <PageLayout
   title="Who calls whom — UAE Open Finance TPP and LFI traffic"
-  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over the last 30 days, from the Nebras public API log."
+  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over a rolling 30-day window, from the Nebras public API log."
 >
   <ObservatoryNav current="watch" />
   <main class="flows-page">
     <header class="flows-head">
-      <p class="eyebrow">Ecosystem Watch · Operations</p>
+      <p class="eyebrow">Ecosystem Watch · Adoption</p>
       <h1>Who calls whom</h1>
       <p class="lede">
         Pick a TPP to see the LFIs it calls, or an LFI to see the TPPs calling it. Line width shows
@@ -32,7 +35,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
         Counts are calls to the Open Finance APIs in the Nebras public API log, any response code,
         grouped by the TPP name and LFI key the log records. The log carries no environment label,
         so traffic is not proof of commercial go-live; the{' '}
-        <a href="/observatory/watch/#operations">What's Live table</a> covers that.
+        <a href="/observatory/watch/#adoption">What's Live table</a> covers that.
         {unkeyed > 0 && (
           <>
             {' '}
@@ -44,7 +47,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
 
     <section class="flows-card" aria-labelledby="flows-title">
       <div class="flows-toolbar">
-        <h2 id="flows-title">TPP → LFI calls, last 30 days</h2>
+        <h2 id="flows-title">TPP → LFI calls, 30 days to {longDate(to)}</h2>
         <div class="controls">
           <label>
             <span class="sr-only">Focus on a participant</span>
@@ -75,19 +78,55 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
           </div>
           <svg
             id="flows-svg"
-            role="img"
-            aria-label="Lines from TPPs to the LFIs they call, weighted by calls. Use the list beside the chart or the selector for exact figures."
+            role="group"
+            aria-label="TPPs and the LFIs they called, as buttons. Select one to list its counterparts beside the chart; every pair is also in the table below."
           ></svg>
           <div class="flows-tip" id="flows-tip" hidden></div>
         </div>
-        <aside class="flows-panel" id="flows-panel" aria-live="polite"></aside>
+        <aside class="flows-panel" id="flows-panel" aria-label="Selected participant">
+          <p class="hint">Turn on JavaScript to explore the chart, or use the table below.</p>
+        </aside>
+        <p class="sr-only" id="flows-status" role="status"></p>
       </div>
       <p class="flows-note">
         Line widths are scaled to the largest pair on screen, so a small participant's lines stay
         readable when it is selected; exact numbers are in the panel. Source:{' '}
         <a href="https://nebras-open-finance.com/api/api-log-index.json">Nebras public API log</a>,
-        rebuilt each week by the Ecosystem Watch, snapshot of {model.asOf}.
+        rebuilt each week by the Ecosystem Watch, snapshot of{' '}
+        <time datetime={model.asOf}>{longDate(model.asOf)}</time>.
       </p>
+      <details class="flows-table">
+        <summary>All {model.links.length} pairs as a table</summary>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">TPP</th>
+                <th scope="col">LFI key</th>
+                <th scope="col" class="num">
+                  Calls
+                </th>
+                <th scope="col">By API family</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.map((l) => (
+                <tr>
+                  <td>{tppLabel.get(l.tpp)}</td>
+                  <td>{lfiLabel.get(l.lfi)}</td>
+                  <td class="num">{l.calls.toLocaleString('en-US')}</td>
+                  <td>
+                    {Object.entries(l.families)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([f, c]) => `${f} ${c.toLocaleString('en-US')}`)
+                      .join(' · ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   </main>
 </PageLayout>
@@ -125,6 +164,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
           ? `${(n / 1e3).toFixed(1)}k`
           : String(n);
   const pct = (a: number, b: number) => {
+    if (!b) return '0%';
     const p = (a / b) * 100;
     return p >= 10 ? `${Math.round(p)}%` : p >= 1 ? `${p.toFixed(1)}%` : '<1%';
   };
@@ -147,8 +187,16 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
 
   function related(key: string | null) {
     if (!key) return model.links;
-    const [side, id] = key.split(':');
+    const cut = key.indexOf(':');
+    const side = key.slice(0, cut);
+    const id = key.slice(cut + 1);
     return model.links.filter((l) => (side === 'tpp' ? l.tpp : l.lfi) === id);
+  }
+
+  /** Shorten a label to fit its column; the full name stays in a <title>. */
+  function fit(text: string, px: number, size: number) {
+    const max = Math.max(4, Math.floor(px / (size * 0.56)));
+    return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
   }
 
   function draw() {
@@ -172,7 +220,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
     const lIdx = new Map(model.lfis.map((n, i) => [n.id, i]));
     const live = related(focus);
     const liveSet = new Set(live);
-    const scaleMax = Math.max(...live.map((l) => l.calls));
+    const scaleMax = Math.max(1, ...live.map((l) => l.calls));
     const maxW = focus ? (narrow ? 14 : 20) : narrow ? 12 : 16;
     const width = (c: number) => Math.max(1.25, Math.sqrt(c / scaleMax) * maxW);
 
@@ -220,7 +268,8 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
           tabindex: 0,
           role: 'button',
           'aria-pressed': String(isFocus),
-          'aria-label': `${n.fullName}, ${fmt(n.calls)} calls${n.status ? `, ${n.status}` : ''}`,
+          'data-key': key,
+          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} calls${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
         },
         nodes
       );
@@ -238,7 +287,8 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
         { x: tx, y: y - 2, 'text-anchor': left ? 'end' : 'start', class: 'name' },
         g
       );
-      name.textContent = n.label;
+      name.textContent = fit(n.label, labelW - 18, narrow ? 12 : 13);
+      if (name.textContent !== n.label) el('title', {}, name).textContent = n.label;
       const sub = el(
         'text',
         { x: tx, y: y + 12, 'text-anchor': left ? 'end' : 'start', class: 'sub' },
@@ -246,7 +296,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
       );
       sub.textContent = link
         ? `${compact(link.calls)} · ${pct(link.calls, byId.get(focus!)!.calls)}`
-        : `${compact(n.calls)}${side === 'tpp' && n.status === 'testing' ? ' · testing' : ''}${side === 'lfi' && n.confirmed === false ? ' · unconfirmed' : ''}`;
+        : `${compact(n.calls)}${side === 'lfi' && n.confirmed === false ? ' · unconfirmed key' : ''}`;
       g.addEventListener('click', () => setFocus(isFocus ? null : key));
       g.addEventListener('keydown', (e) => {
         const k = (e as KeyboardEvent).key;
@@ -274,8 +324,6 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
       .sort((a, b) => b[1] - a[1])
       .map(([f, c]) => `${FAMILY[f] ?? esc(f)} ${pct(c, l.calls)}`)
       .join(' · ');
-  const nodeNote = (n: Node) =>
-    n.side === 'lfi' && n.confirmed === false ? ' <span class="flag">unconfirmed key</span>' : '';
 
   function showTip(e: PointerEvent, l: Link) {
     const t = byId.get(`tpp:${l.tpp}`)!;
@@ -303,7 +351,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
         <ol class="rank">${top
           .map(
             (l) =>
-              `<li><button type="button" data-k="tpp:${l.tpp}"><span>${esc(byId.get(`tpp:${l.tpp}`)!.label)} → ${esc(byId.get(`lfi:${l.lfi}`)!.label)}</span><b>${fmt(l.calls)}</b><em>${familyLine(l)}</em>${bar(l.calls, top[0].calls)}</button></li>`
+              `<li><button type="button" data-k="${esc(`tpp:${l.tpp}`)}"><span>${esc(byId.get(`tpp:${l.tpp}`)!.label)} → ${esc(byId.get(`lfi:${l.lfi}`)!.label)}</span><b>${fmt(l.calls)}</b><em>${familyLine(l)}</em>${bar(l.calls, top[0].calls)}</button></li>`
           )
           .join('')}</ol>`;
     } else {
@@ -319,22 +367,34 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
       const max = rows[0]?.l.calls ?? 1;
       const kind = n.kind === 'insurer' ? 'insurer' : n.kind === 'bank' ? 'bank' : 'unmapped key';
       panel.innerHTML = `
-        <p class="kicker">${isTpp ? `TPP${n.status ? ` · ${esc(n.status)}` : ''}` : `LFI · ${kind}`}</p>
-        <h3 class="title">${esc(n.label)}${nodeNote(n)}</h3>
+        <p class="kicker">${isTpp ? `TPP · ${n.status === 'live' ? 'go-live recorded' : 'no go-live recorded'}` : `LFI key · ${kind}`}</p>
+        <h3 class="title">${esc(n.label)}</h3>
         ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
-        <p class="big">${fmt(n.calls)} <small>calls ${isTpp ? 'made' : 'received'}</small></p>
+        <p class="big">${fmt(n.calls)} <small>calls ${isTpp ? 'logged from this TPP' : 'logged to this LFI key'}</small></p>
         <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
         <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
         <ol class="rank">${rows
           .map(
             ({ l, other, k }) =>
-              `<li><button type="button" data-k="${k}"><span>${esc(other.label)}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><em>${familyLine(l)}</em>${bar(l.calls, max)}</button></li>`
+              `<li><button type="button" data-k="${esc(k)}"><span>${esc(other.label)}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><em>${familyLine(l)}</em>${bar(l.calls, max)}</button></li>`
           )
           .join('')}</ol>`;
+    }
+    if (!model.links.length) {
+      panel.innerHTML = '<p class="hint">No TPP-to-LFI pairs in this snapshot.</p>';
     }
     panel
       .querySelectorAll<HTMLButtonElement>('button[data-k]')
       .forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.k!)));
+  }
+
+  const status = document.getElementById('flows-status') as HTMLElement;
+
+  /** Redraw, keeping keyboard focus on the same chart node if it had it. */
+  function redraw() {
+    const had = (document.activeElement as Element | null)?.getAttribute?.('data-key');
+    draw();
+    if (had) svg.querySelector<SVGGElement>(`[data-key="${CSS.escape(had)}"]`)?.focus();
   }
 
   function setFocus(key: string | null) {
@@ -342,13 +402,17 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
     select.value = key ?? '';
     reset.disabled = !key;
     tip.hidden = true;
-    draw();
+    redraw();
     renderPanel();
+    const n = key ? byId.get(key) : null;
+    status.textContent = n
+      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} calls`
+      : 'Showing all participants';
   }
 
   select.addEventListener('change', () => setFocus(select.value || null));
   reset.addEventListener('click', () => setFocus(null));
-  new ResizeObserver(() => draw()).observe(host);
+  new ResizeObserver(() => redraw()).observe(host);
   const initial = new URLSearchParams(location.search).get('focus');
   setFocus(initial && byId.has(initial) ? initial : null);
 </script>
@@ -518,7 +582,7 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
     font-variant-numeric: tabular-nums;
   }
   #flows-svg :global(.node.dim) {
-    opacity: 0.35;
+    opacity: 0.55;
   }
   .flows-tip {
     position: absolute;
@@ -582,18 +646,6 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
     margin: var(--space-5) 0 var(--space-2);
     font-size: 0.8125rem;
   }
-  .flows-panel :global(.flag) {
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 1px 6px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-    vertical-align: 3px;
-    margin-left: 6px;
-  }
   .flows-panel :global(.rank em) {
     grid-column: 1 / -1;
     font-style: normal;
@@ -647,12 +699,38 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
     line-height: 1.5;
     color: var(--color-text-secondary);
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  .flows-table {
+    margin-top: var(--space-4);
+    font-size: 0.8125rem;
+  }
+  .flows-table summary {
+    cursor: pointer;
+    color: var(--color-brand-ink);
+    font-weight: 500;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    margin-top: var(--space-3);
+  }
+  .flows-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .flows-table th,
+  .flows-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .flows-table th {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   @media (max-width: 860px) {
     .flows-grid {

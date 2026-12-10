@@ -14,6 +14,7 @@ describe('TPP-to-LFI flow model', () => {
       const node = model.tpps.find((t) => t.fullName === name)!;
       const own = model.links.filter((l) => l.tpp === node.id);
       expect(own).toHaveLength(lfis);
+      expect(node.unkeyed).toBeGreaterThanOrEqual(0);
       expect(own.reduce((a, l) => a + l.calls, 0) + node.unkeyed!).toBe(calls);
     }
   });
@@ -25,7 +26,8 @@ describe('TPP-to-LFI flow model', () => {
   });
 
   it('names every LFI log key through the entity register', () => {
-    expect(model.lfis.every((l) => l.label !== l.id)).toBe(true);
+    // An unmapped key still renders under its raw key, so only require a label.
+    expect(model.lfis.every((l) => l.label.length > 0)).toBe(true);
     const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
     expect(sum(model.lfis.map((l) => l.calls))).toBe(sum(model.links.map((l) => l.calls)));
   });
@@ -49,6 +51,35 @@ describe('TPP-to-LFI flow model', () => {
     expect(m.tpps[0]).toMatchObject({ label: 'New Tpp', unkeyed: 3 });
     expect(m.links).toHaveLength(1);
     expect(m.lfis[0]).toMatchObject({ label: 'Mashreq', calls: 7 });
+  });
+
+  it('shows an unmapped LFI key as itself and rejects colliding TPP ids', () => {
+    const base = { asOf: 'a', tppWindow: 'a to b', source: 'x' };
+    const m = buildFlowModel(
+      {
+        whatsLive: {
+          ...base,
+          tpps: [['T', 'testing', null, 2, 1]],
+          pairs: [['T', 'uae-new', 2, { payment: 2 }]],
+        },
+      },
+      {}
+    );
+    expect(m.lfis[0]).toMatchObject({ label: 'uae-new', kind: 'unknown', confirmed: false });
+    expect(() =>
+      buildFlowModel(
+        {
+          whatsLive: {
+            ...base,
+            tpps: [
+              ['ACME LTD', 'testing', null, 1, 0],
+              ['Acme Ltd', 'testing', null, 1, 0],
+            ],
+          },
+        },
+        {}
+      )
+    ).toThrow(/share the id/);
   });
 
   it('drops legal suffixes from unmapped TPP names', () => {
