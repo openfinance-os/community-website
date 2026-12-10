@@ -1,0 +1,669 @@
+---
+/**
+ * PREVIEW (mock) — TPP ↔ LFI flow explorer. Not linked from navigation and
+ * not indexed. TPP totals and LFI counts are real (Nebras What's Live, rolling
+ * 30 days); the split of each TPP's calls across LFIs is generated, because no
+ * public source publishes per-pair figures. See src/lib/tpp-lfi-flows.ts.
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
+import { buildFlowModel } from '@lib/tpp-lfi-flows';
+import { longDate } from '@lib/observatory-visuals';
+
+const model = buildFlowModel();
+const [from, to] = model.window.split(' to ');
+---
+
+<PageLayout
+  title="Who calls whom — TPP ↔ LFI flows (mock preview)"
+  description="Preview of an interactive view of which TPPs call which LFIs. Pair figures are illustrative."
+  robots="noindex, nofollow"
+>
+  <ObservatoryNav current="watch" />
+  <main class="flows-page">
+    <header class="flows-head">
+      <p class="eyebrow">Ecosystem Watch · Operations · preview</p>
+      <h1>Who calls whom</h1>
+      <p class="lede">
+        Pick a TPP to see the LFIs it calls, or an LFI to see the TPPs calling it. Line width shows
+        the number of API calls between the pair in the rolling 30 days to{' '}
+        <time datetime={to}>{longDate(to)}</time>.
+      </p>
+      <div class="mock-banner" role="note">
+        <b>Mock data</b>
+        <span>
+          Each TPP's total calls and its number of LFIs are real, from Nebras What's Live ({from} to{' '}
+          {to}). How those calls split across individual LFIs is <em>illustrative</em>: no public
+          page publishes per-pair figures, so the pairs shown here are generated to add up to the
+          real totals.
+        </span>
+      </div>
+    </header>
+
+    <section class="flows-card" aria-labelledby="flows-title">
+      <div class="flows-toolbar">
+        <h2 id="flows-title">TPP → LFI calls, last 30 days</h2>
+        <div class="controls">
+          <label>
+            <span class="sr-only">Focus on a participant</span>
+            <select id="flows-select">
+              <option value="">All participants</option>
+              <optgroup label="TPPs">
+                {model.tpps.map((t) => (
+                  <option value={`tpp:${t.id}`}>{t.label}</option>
+                ))}
+              </optgroup>
+              <optgroup label="LFIs">
+                {model.lfis.map((l) => (
+                  <option value={`lfi:${l.id}`}>{l.label}</option>
+                ))}
+              </optgroup>
+            </select>
+          </label>
+          <button type="button" id="flows-reset" disabled>
+            Show all
+          </button>
+        </div>
+      </div>
+      <div class="flows-grid">
+        <div class="flows-chart" id="flows-chart" data-model={JSON.stringify(model)}>
+          <div class="col-heads" aria-hidden="true">
+            <span>TPPs</span>
+            <span>LFIs</span>
+          </div>
+          <svg
+            id="flows-svg"
+            role="img"
+            aria-label="Lines from TPPs to the LFIs they call, weighted by calls. Use the list beside the chart or the selector for exact figures."
+          ></svg>
+          <div class="flows-tip" id="flows-tip" hidden></div>
+        </div>
+        <aside class="flows-panel" id="flows-panel" aria-live="polite"></aside>
+      </div>
+      <p class="flows-note">
+        Line widths are scaled to the largest pair on screen, so a small TPP's lines stay readable
+        when it is selected; exact numbers are in the panel. TPP totals:{' '}
+        <a href={model.source}>Nebras What's Live</a>, as of {model.asOf}. Pair split: generated for
+        this preview.
+      </p>
+    </section>
+  </main>
+</PageLayout>
+
+<script>
+  type Node = {
+    id: string;
+    label: string;
+    fullName: string;
+    side: 'tpp' | 'lfi';
+    status?: string;
+    kind?: string;
+    calls: number;
+  };
+  type Link = { tpp: string; lfi: string; calls: number };
+  type Model = { tpps: Node[]; lfis: Node[]; links: Link[] };
+
+  const host = document.getElementById('flows-chart') as HTMLElement;
+  const svg = document.getElementById('flows-svg') as unknown as SVGSVGElement;
+  const tip = document.getElementById('flows-tip') as HTMLElement;
+  const panel = document.getElementById('flows-panel') as HTMLElement;
+  const select = document.getElementById('flows-select') as HTMLSelectElement;
+  const reset = document.getElementById('flows-reset') as HTMLButtonElement;
+  const model: Model = JSON.parse(host.dataset.model!);
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = (n: number) => n.toLocaleString('en-US');
+  const compact = (n: number) =>
+    n >= 1e6
+      ? `${(n / 1e6).toFixed(1)}M`
+      : n >= 1e4
+        ? `${Math.round(n / 1e3)}k`
+        : n >= 1e3
+          ? `${(n / 1e3).toFixed(1)}k`
+          : String(n);
+  const pct = (a: number, b: number) => {
+    const p = (a / b) * 100;
+    return p >= 10 ? `${Math.round(p)}%` : p >= 1 ? `${p.toFixed(1)}%` : '<1%';
+  };
+  const byId = new Map<string, Node>();
+  model.tpps.forEach((n) => byId.set(`tpp:${n.id}`, n));
+  model.lfis.forEach((n) => byId.set(`lfi:${n.id}`, n));
+
+  let focus: string | null = null;
+
+  function el<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    parent?: Element
+  ) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    parent?.appendChild(e);
+    return e;
+  }
+
+  function related(key: string | null) {
+    if (!key) return model.links;
+    const [side, id] = key.split(':');
+    return model.links.filter((l) => (side === 'tpp' ? l.tpp : l.lfi) === id);
+  }
+
+  function draw() {
+    const W = Math.max(320, host.clientWidth);
+    const narrow = W < 560;
+    const ROW = narrow ? 40 : 38;
+    const labelW = narrow ? Math.round(W * 0.35) : Math.min(200, Math.round(W * 0.24));
+    const x1 = labelW;
+    const x2 = W - labelW;
+    const rows = Math.max(model.tpps.length, model.lfis.length);
+    const H = rows * ROW + 8;
+    const yT = (i: number) => 4 + ((rows - model.tpps.length) / 2 + i + 0.5) * ROW;
+    const yL = (i: number) => 4 + ((rows - model.lfis.length) / 2 + i + 0.5) * ROW;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.replaceChildren();
+    svg.classList.toggle('narrow', narrow);
+
+    const tIdx = new Map(model.tpps.map((n, i) => [n.id, i]));
+    const lIdx = new Map(model.lfis.map((n, i) => [n.id, i]));
+    const live = related(focus);
+    const liveSet = new Set(live);
+    const scaleMax = Math.max(...live.map((l) => l.calls));
+    const maxW = focus ? (narrow ? 14 : 20) : narrow ? 12 : 16;
+    const width = (c: number) => Math.max(1.25, Math.sqrt(c / scaleMax) * maxW);
+
+    const links = el('g', { class: 'links' }, svg);
+    // Draw thin lines first so thick ones sit on top of them.
+    [...model.links]
+      .sort((a, b) => Number(liveSet.has(a)) - Number(liveSet.has(b)) || a.calls - b.calls)
+      .forEach((l) => {
+        const ya = yT(tIdx.get(l.tpp)!);
+        const yb = yL(lIdx.get(l.lfi)!);
+        const mx = (x1 + x2) / 2;
+        const on = liveSet.has(l);
+        const p = el(
+          'path',
+          {
+            d: `M${x1 + 8},${ya} C${mx},${ya} ${mx},${yb} ${x2 - 8},${yb}`,
+            class: `link${focus ? (on ? ' on' : ' off') : ''}`,
+            'stroke-width': on ? width(l.calls).toFixed(2) : 1,
+          },
+          links
+        );
+        if (on) {
+          p.addEventListener('pointermove', (e) => showTip(e as PointerEvent, l));
+          p.addEventListener('pointerleave', () => (tip.hidden = true));
+          p.addEventListener('click', () =>
+            setFocus(focus?.startsWith('tpp') ? `lfi:${l.lfi}` : `tpp:${l.tpp}`)
+          );
+        }
+      });
+
+    const share = new Map<string, Link>();
+    if (focus)
+      live.forEach((l) => share.set(focus!.startsWith('tpp') ? `lfi:${l.lfi}` : `tpp:${l.tpp}`, l));
+
+    const nodes = el('g', { class: 'nodes' }, svg);
+    const drawNode = (n: Node, y: number, side: 'tpp' | 'lfi') => {
+      const key = `${side}:${n.id}`;
+      const isFocus = focus === key;
+      const link = share.get(key);
+      const dim = focus && !isFocus && !link;
+      const g = el(
+        'g',
+        {
+          class: `node ${side}${isFocus ? ' focus' : ''}${dim ? ' dim' : ''}`,
+          tabindex: 0,
+          role: 'button',
+          'aria-pressed': String(isFocus),
+          'aria-label': `${n.fullName}, ${fmt(n.calls)} calls${n.status ? `, ${n.status}` : ''}`,
+        },
+        nodes
+      );
+      const left = side === 'tpp';
+      const boxX = left ? 0 : x2;
+      el(
+        'rect',
+        { x: boxX, y: y - ROW / 2 + 3, width: labelW, height: ROW - 6, rx: 6, class: 'hit' },
+        g
+      );
+      el('circle', { cx: left ? x1 + 4 : x2 - 4, cy: y, r: 4, class: 'dot' }, g);
+      const tx = left ? x1 - 10 : x2 + 10;
+      const name = el(
+        'text',
+        { x: tx, y: y - 2, 'text-anchor': left ? 'end' : 'start', class: 'name' },
+        g
+      );
+      name.textContent = n.label;
+      const sub = el(
+        'text',
+        { x: tx, y: y + 12, 'text-anchor': left ? 'end' : 'start', class: 'sub' },
+        g
+      );
+      sub.textContent = link
+        ? `${compact(link.calls)} · ${pct(link.calls, byId.get(focus!)!.calls)}`
+        : `${compact(n.calls)}${side === 'tpp' && n.status === 'testing' ? ' · testing' : ''}`;
+      g.addEventListener('click', () => setFocus(isFocus ? null : key));
+      g.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        if (k === 'Enter' || k === ' ') {
+          e.preventDefault();
+          setFocus(isFocus ? null : key);
+        }
+      });
+    };
+    model.tpps.forEach((n, i) => drawNode(n, yT(i), 'tpp'));
+    model.lfis.forEach((n, i) => drawNode(n, yL(i), 'lfi'));
+  }
+
+  function showTip(e: PointerEvent, l: Link) {
+    const t = byId.get(`tpp:${l.tpp}`)!;
+    const f = byId.get(`lfi:${l.lfi}`)!;
+    tip.innerHTML = `<b>${t.label} → ${f.label}</b><span>${fmt(l.calls)} calls <em>(mock)</em></span><span>${pct(l.calls, t.calls)} of ${t.label}'s calls · ${pct(l.calls, f.calls)} of ${f.label}'s inbound</span>`;
+    tip.hidden = false;
+    const r = host.getBoundingClientRect();
+    const x = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4);
+    tip.style.left = `${Math.max(4, x)}px`;
+    tip.style.top = `${e.clientY - r.top + 14}px`;
+  }
+
+  function renderPanel() {
+    if (!focus) {
+      const top = [...model.links].sort((a, b) => b.calls - a.calls).slice(0, 6);
+      const total = model.tpps.reduce((a, t) => a + t.calls, 0);
+      panel.innerHTML = `
+        <p class="kicker">All participants</p>
+        <p class="big">${fmt(total)} <small>calls</small></p>
+        <p class="meta">${model.tpps.length} TPPs → ${model.lfis.length} LFIs · ${model.links.length} pairs</p>
+        <p class="hint">Select a TPP or LFI in the chart, or use the menu above.</p>
+        <h3>Largest pairs <span class="mock">mock</span></h3>
+        <ol class="rank">${top
+          .map(
+            (l) =>
+              `<li><button type="button" data-k="tpp:${l.tpp}"><span>${byId.get(`tpp:${l.tpp}`)!.label} → ${byId.get(`lfi:${l.lfi}`)!.label}</span><b>${fmt(l.calls)}</b><i style="width:${((l.calls / top[0].calls) * 100).toFixed(1)}%"></i></button></li>`
+          )
+          .join('')}</ol>`;
+    } else {
+      const n = byId.get(focus)!;
+      const isTpp = focus.startsWith('tpp');
+      const rows = related(focus)
+        .map((l) => ({
+          l,
+          other: byId.get(isTpp ? `lfi:${l.lfi}` : `tpp:${l.tpp}`)!,
+          k: isTpp ? `lfi:${l.lfi}` : `tpp:${l.tpp}`,
+        }))
+        .sort((a, b) => b.l.calls - a.l.calls);
+      const max = rows[0]?.l.calls ?? 1;
+      panel.innerHTML = `
+        <p class="kicker">${isTpp ? `TPP${n.status ? ` · ${n.status}` : ''}` : `LFI · ${n.kind ?? 'bank'}`}</p>
+        <h3 class="title">${n.label}</h3>
+        ${n.fullName !== n.label ? `<p class="meta">${n.fullName}</p>` : ''}
+        <p class="big">${fmt(n.calls)} <small>calls ${isTpp ? 'made' : 'received'}</small></p>
+        <p class="meta">${isTpp ? `Calls ${rows.length} LFI${rows.length === 1 ? '' : 's'} (real count)` : `Called by ${rows.length} TPP${rows.length === 1 ? '' : 's'} <span class="mock">mock</span>`}</p>
+        <h3>${isTpp ? 'LFIs called' : 'TPPs calling'} <span class="mock">mock split</span></h3>
+        <ol class="rank">${rows
+          .map(
+            ({ l, other, k }) =>
+              `<li><button type="button" data-k="${k}"><span>${other.label}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><i style="width:${((l.calls / max) * 100).toFixed(1)}%"></i></button></li>`
+          )
+          .join('')}</ol>`;
+    }
+    panel
+      .querySelectorAll<HTMLButtonElement>('button[data-k]')
+      .forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.k!)));
+  }
+
+  function setFocus(key: string | null) {
+    focus = key;
+    select.value = key ?? '';
+    reset.disabled = !key;
+    tip.hidden = true;
+    draw();
+    renderPanel();
+  }
+
+  select.addEventListener('change', () => setFocus(select.value || null));
+  reset.addEventListener('click', () => setFocus(null));
+  new ResizeObserver(() => draw()).observe(host);
+  const initial = new URLSearchParams(location.search).get('focus');
+  setFocus(initial && byId.has(initial) ? initial : null);
+</script>
+
+<style>
+  .flows-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-4) var(--space-16);
+    color: var(--color-text);
+  }
+  .flows-head {
+    padding: var(--space-6) 0 var(--space-6);
+    max-width: 860px;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 0 0 var(--space-3);
+  }
+  .lede {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  .mock-banner {
+    margin-top: var(--space-5);
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--color-accent-600);
+    border-radius: var(--radius-lg);
+    background: var(--color-accent-50);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .mock-banner b {
+    flex: none;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-500);
+    color: #241606;
+    margin-top: 1px;
+  }
+  :global([data-theme='dark']) .mock-banner {
+    background: #2a2213;
+    border-color: var(--color-accent-700);
+  }
+  .flows-card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+  }
+  .flows-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+  }
+  .flows-toolbar h2 {
+    font-size: 1rem;
+    margin: 0;
+  }
+  .controls {
+    display: flex;
+    gap: var(--space-2);
+  }
+  select,
+  #flows-reset {
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  #flows-reset {
+    cursor: pointer;
+  }
+  #flows-reset:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .flows-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .flows-chart {
+    position: relative;
+    min-width: 0;
+  }
+  .col-heads {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-2);
+  }
+  #flows-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  #flows-svg :global(.link) {
+    fill: none;
+    stroke: var(--color-primary-500);
+    stroke-opacity: 0.32;
+    stroke-linecap: round;
+    transition: stroke-opacity 0.15s;
+  }
+  #flows-svg :global(.link.on) {
+    stroke-opacity: 0.78;
+    cursor: pointer;
+  }
+  #flows-svg :global(.link.on:hover) {
+    stroke-opacity: 1;
+  }
+  #flows-svg :global(.link.off) {
+    stroke: var(--color-text-secondary);
+    stroke-opacity: 0.08;
+  }
+  #flows-svg :global(.node) {
+    cursor: pointer;
+    outline: none;
+  }
+  #flows-svg :global(.node .hit) {
+    fill: transparent;
+  }
+  #flows-svg :global(.node:hover .hit),
+  #flows-svg :global(.node:focus-visible .hit) {
+    fill: var(--color-soft);
+  }
+  #flows-svg :global(.node:focus-visible .hit) {
+    stroke: var(--color-primary-500);
+    stroke-width: 2;
+  }
+  #flows-svg :global(.node.focus .hit) {
+    fill: var(--color-primary-50);
+    stroke: var(--color-primary-500);
+    stroke-width: 1.5;
+  }
+  #flows-svg :global(.node .dot) {
+    fill: var(--color-card);
+    stroke: var(--color-primary-500);
+    stroke-width: 2;
+  }
+  #flows-svg :global(.node.focus .dot) {
+    fill: var(--color-primary-500);
+  }
+  #flows-svg :global(.name) {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--color-text);
+  }
+  #flows-svg:global(.narrow) :global(.name) {
+    font-size: 12px;
+  }
+  #flows-svg :global(.sub) {
+    font-size: 11px;
+    fill: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  #flows-svg :global(.node.dim) {
+    opacity: 0.35;
+  }
+  .flows-tip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 260px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 6px 24px #0000001f;
+  }
+  .flows-tip[hidden] {
+    display: none;
+  }
+  .flows-tip :global(span) {
+    color: var(--color-text-secondary);
+  }
+  .flows-tip :global(em) {
+    color: var(--color-accent-700);
+    font-style: normal;
+  }
+  .flows-panel {
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--space-5);
+    min-height: 300px;
+  }
+  .flows-panel :global(.kicker) {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.title) {
+    font-size: 1.375rem;
+    margin: 4px 0 0;
+    letter-spacing: -0.02em;
+  }
+  .flows-panel :global(.big) {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: var(--space-2) 0 0;
+  }
+  .flows-panel :global(.big small) {
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.meta),
+  .flows-panel :global(.hint) {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(h3:not(.title)) {
+    margin: var(--space-5) 0 var(--space-2);
+    font-size: 0.8125rem;
+  }
+  .flows-panel :global(.mock) {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    border: 1px dashed var(--color-accent-600);
+    color: var(--color-accent-700);
+    vertical-align: 1px;
+  }
+  :global([data-theme='dark']) .flows-panel :global(.mock),
+  :global([data-theme='dark']) .flows-tip :global(em) {
+    color: var(--color-accent-300);
+  }
+  .flows-panel :global(.rank) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .flows-panel :global(.rank button) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--color-text);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    text-align: left;
+    cursor: pointer;
+  }
+  .flows-panel :global(.rank button:hover) {
+    background: var(--color-soft);
+  }
+  .flows-panel :global(.rank b) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .flows-panel :global(.rank b small) {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.rank i) {
+    grid-column: 1 / -1;
+    display: block;
+    height: 4px;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-primary-500);
+  }
+  .flows-note {
+    margin: var(--space-5) 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  @media (max-width: 860px) {
+    .flows-grid {
+      grid-template-columns: 1fr;
+    }
+    .flows-panel {
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-4) 0 0;
+      min-height: 0;
+    }
+    .flows-card {
+      padding: var(--space-4);
+    }
+  }
+</style>

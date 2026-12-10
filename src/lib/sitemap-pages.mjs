@@ -23,6 +23,8 @@ export function includeInSitemap(page) {
     return false;
   }
   if (pathname.endsWith('.json')) return false;
+  // Mock preview, noindex until the per-pair data is real.
+  if (pathname.startsWith('/observatory/watch/flows')) return false;
   return true;
 }
 
