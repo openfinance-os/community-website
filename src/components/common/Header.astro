@@ -396,7 +396,7 @@ const MENU_HREF = '/observatory';
 
   // Observatory submenu (desktop): disclosure pattern. The top-level link
   // still goes to /observatory; the chevron button opens the panel. Hover opens
-  // it on pointer devices; ArrowDown, Escape, Home and End work from the keyboard.
+  // it on pointer devices; ArrowDown from the link or toggle opens it and focuses the first link; inside, Up/Down/Home/End move and Escape closes.
   const menuItem = document.querySelector('[data-nav-menu]') as HTMLElement | null;
   const menuToggle = menuItem?.querySelector('.nav-menu-toggle') as HTMLButtonElement | null;
   const menuPanel = menuItem?.querySelector('.nav-menu-panel') as HTMLElement | null;
@@ -423,11 +423,14 @@ const MENU_HREF = '/observatory';
     menuLinks[i].focus();
   }
 
-  // A click right after hover opened the panel keeps it open rather than
-  // closing it under the pointer.
+  // Hover opens the panel on pointer devices and leaving closes it after a
+  // short delay, unless keyboard focus is inside. A mouse click on the toggle
+  // right after hover opened the panel pins it open instead of closing it;
+  // keyboard activation (event.detail === 0) always toggles.
   let openedByHover = false;
-  menuToggle?.addEventListener('click', () => {
-    if (openedByHover && isMenuOpen()) {
+  menuToggle?.addEventListener('click', (event) => {
+    const pointerClick = event.detail > 0;
+    if (pointerClick && openedByHover && isMenuOpen()) {
       openedByHover = false;
       return;
     }
@@ -437,29 +440,38 @@ const MENU_HREF = '/observatory';
 
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   menuItem?.addEventListener('mouseenter', () => {
-    if (!canHover.matches || isMenuOpen()) return;
+    if (!canHover.matches) return;
+    window.clearTimeout(menuCloseTimer);
+    if (isMenuOpen()) return;
     openedByHover = true;
     setMenuOpen(true);
   });
   menuItem?.addEventListener('mouseleave', () => {
     if (!canHover.matches) return;
-    // Keep it open while keyboard focus is inside the item.
-    if (menuItem.contains(document.activeElement)) return;
+    const focused = document.activeElement;
+    if (focused && menuItem.contains(focused) && focused.matches(':focus-visible')) return;
     menuCloseTimer = window.setTimeout(() => {
       openedByHover = false;
       setMenuOpen(false);
     }, 180);
   });
 
+  // Escape closes the panel however it was opened (WCAG 1.4.13). Focus goes
+  // back to the toggle only when it was inside the item.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isMenuOpen()) return;
+    const hadFocus = menuItem?.contains(document.activeElement) ?? false;
+    openedByHover = false;
+    setMenuOpen(false);
+    if (hadFocus) {
+      event.preventDefault();
+      menuToggle?.focus();
+    }
+  });
+
   menuItem?.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement;
     const inPanel = menuPanel?.contains(target) ?? false;
-    if (event.key === 'Escape' && isMenuOpen()) {
-      event.preventDefault();
-      setMenuOpen(false);
-      menuToggle?.focus();
-      return;
-    }
     if (!inPanel && event.key === 'ArrowDown') {
       event.preventDefault();
       setMenuOpen(true);
@@ -483,13 +495,17 @@ const MENU_HREF = '/observatory';
     }
   });
 
+  // Tabbing out closes the panel. A null relatedTarget (a mousedown on panel
+  // padding, or a link that doesn't take focus on click in Safari) is left to
+  // the outside-click handler, so it can't hide the panel under the pointer.
   menuItem?.addEventListener('focusout', (event) => {
     const next = event.relatedTarget as Node | null;
-    if (isMenuOpen() && (!next || !menuItem.contains(next))) setMenuOpen(false);
+    if (isMenuOpen() && next && !menuItem.contains(next)) setMenuOpen(false);
   });
 
   document.addEventListener('click', (event) => {
     if (isMenuOpen() && menuItem && !menuItem.contains(event.target as Node)) {
+      openedByHover = false;
       setMenuOpen(false);
     }
   });
@@ -717,7 +733,7 @@ const MENU_HREF = '/observatory';
     display: none;
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-desktop {
       display: block;
     }
@@ -750,7 +766,7 @@ const MENU_HREF = '/observatory';
   /* Ten items: the header container stops growing at about 1272px, so keep the
      desktop links compact at every desktop width, and drop the Beta label where
      the logo would otherwise be squeezed. */
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-desktop .nav-list {
       gap: 0;
     }
@@ -762,7 +778,7 @@ const MENU_HREF = '/observatory';
   /* The container never grows past ~1272px, so the Beta label never fits beside
      ten items plus the Observatory submenu toggle: hide it wherever the desktop
      nav shows, and keep the logo from shrinking. */
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .beta-label {
       display: none;
     }
@@ -813,14 +829,14 @@ const MENU_HREF = '/observatory';
     gap: var(--space-1);
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .header-actions {
       min-width: 0;
       display: flex;
     }
   }
 
-  @media (max-width: 1279px) {
+  @media (max-width: 79.99em) {
     .header-actions .theme-toggle,
     .header-actions .github-link {
       display: none;
@@ -925,7 +941,7 @@ const MENU_HREF = '/observatory';
     transition: background-color var(--transition-fast);
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .mobile-menu-btn {
       display: none;
     }
@@ -992,7 +1008,7 @@ const MENU_HREF = '/observatory';
     }
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-mobile {
       display: none !important;
     }
@@ -1178,7 +1194,7 @@ const MENU_HREF = '/observatory';
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
+    width: 24px;
     height: 32px;
     padding: 0;
     background: none;
@@ -1223,6 +1239,8 @@ const MENU_HREF = '/observatory';
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
     box-shadow:
       0 12px 32px -8px rgb(0 0 0 / 0.18),
       0 2px 6px rgb(0 0 0 / 0.06);

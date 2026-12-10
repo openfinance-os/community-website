@@ -24,8 +24,8 @@ export interface DataMenuGroup {
 
 /**
  * The Observatory submenu in the site header (desktop dropdown and mobile
- * sub-list). Descriptions are search text too, so keep them to what each page
- * shows: directory pages are registrations, Watch pages are public-log
+ * sub-list). Keep descriptions to what each page shows: directory pages are
+ * registrations and published metadata, Watch pages are public-log
  * observations.
  */
 export const observatoryMenu: DataMenuGroup[] = [
@@ -35,12 +35,13 @@ export const observatoryMenu: DataMenuGroup[] = [
       {
         label: 'Ecosystem Watch',
         href: '/observatory/watch/',
-        description: 'Standards changes, API traffic and reliability from public logs',
+        description: 'Standards changes, API traffic and reliability from public sources',
       },
       {
         label: 'Who calls whom',
         href: '/observatory/watch/flows/',
-        description: 'Which TPPs call which banks and insurers, by API calls',
+        description:
+          'Which TPPs call which banks and insurers, by API calls in the public log over 30 days',
         badge: 'New',
       },
       {
@@ -81,7 +82,7 @@ export const observatoryMenu: DataMenuGroup[] = [
       {
         label: 'Methodology',
         href: '/observatory/methodology',
-        description: 'How the Observatory figures are sourced and calculated',
+        description: 'How the directory metrics are calculated, and their limits',
       },
     ],
   },
