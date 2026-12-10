@@ -2,6 +2,7 @@
 import SearchDialog from './SearchDialog.astro';
 import BrandMark from './BrandMark.astro';
 import { SLACK_JOIN_PLACEMENTS, SLACK_JOIN_URL } from '../../lib/newsletter';
+import { observatoryMenu } from '../../lib/observatory-navigation';
 
 const navItems: {
   label: string;
@@ -29,6 +30,13 @@ const activeHref = currentPath.startsWith('/news')
   : navItems
       .filter((item) => !item.external && currentPath.startsWith(item.href))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+// The Observatory item opens a submenu of its data pages. The submenu link for
+// the page being viewed carries aria-current.
+const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+const currentMenuHref = trimSlash(currentPath);
+const isCurrentMenuLink = (href: string) => trimSlash(href) === currentMenuHref;
+const MENU_HREF = '/observatory';
 ---
 
 <header class="header">
@@ -45,6 +53,69 @@ const activeHref = currentPath.startsWith('/news')
       <ul class="nav-list">
         {navItems.map((item) => {
           const active = item.href === activeHref;
+          if (item.href === MENU_HREF) {
+            return (
+              <li class="nav-item--menu" data-nav-menu>
+                <a
+                  href={item.href}
+                  class:list={['nav-link', 'nav-link--menu', { active }]}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class="nav-menu-toggle"
+                  aria-expanded="false"
+                  aria-controls="observatory-menu"
+                  aria-label={`${item.label} pages`}
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6"></path>
+                  </svg>
+                </button>
+                <div id="observatory-menu" class="nav-menu-panel" hidden>
+                  {observatoryMenu.map((group) => (
+                    <div class="nav-menu-group">
+                      <p
+                        class="nav-menu-heading"
+                        id={`observatory-menu-${group.heading.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {group.heading}
+                      </p>
+                      <ul
+                        aria-labelledby={`observatory-menu-${group.heading.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {group.links.map((link) => (
+                          <li>
+                            <a
+                              href={link.href}
+                              class="nav-menu-link"
+                              aria-current={isCurrentMenuLink(link.href) ? 'page' : undefined}
+                            >
+                              <span class="nav-menu-label">
+                                {link.label}
+                                {link.badge && <span class="nav-menu-badge">{link.badge}</span>}
+                              </span>
+                              <span class="nav-menu-desc">{link.description}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            );
+          }
           return (
             <li>
               <a
@@ -128,6 +199,56 @@ const activeHref = currentPath.startsWith('/news')
     <ul class="nav-list-mobile">
       {navItems.map((item) => {
         const active = item.href === activeHref;
+        if (item.href === MENU_HREF) {
+          return (
+            <li class="nav-mobile-menu">
+              <div class="nav-mobile-menu-row">
+                <a
+                  href={item.href}
+                  class:list={['nav-link-mobile', { active }]}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class="nav-mobile-sub-toggle"
+                  aria-expanded={active ? 'true' : 'false'}
+                  aria-controls="observatory-menu-mobile"
+                  aria-label={`${item.label} pages`}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6"></path>
+                  </svg>
+                </button>
+              </div>
+              <ul id="observatory-menu-mobile" class="nav-mobile-sub" hidden={!active}>
+                {observatoryMenu
+                  .flatMap((group) => group.links)
+                  .map((link) => (
+                    <li>
+                      <a
+                        href={link.href}
+                        class="nav-link-mobile nav-link-mobile-sub"
+                        aria-current={isCurrentMenuLink(link.href) ? 'page' : undefined}
+                      >
+                        {link.label}
+                        {link.badge && <span class="nav-menu-badge">{link.badge}</span>}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </li>
+          );
+        }
         return (
           <li>
             <a
@@ -220,7 +341,7 @@ const activeHref = currentPath.startsWith('/news')
       navMobile.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
-    );
+    ).filter((el) => !el.closest('[hidden]'));
     return [mobileMenuBtn, ...navFocusables];
   }
 
@@ -271,6 +392,133 @@ const activeHref = currentPath.startsWith('/news')
         first.focus();
       }
     }
+  });
+
+  // Observatory submenu (desktop): disclosure pattern. The top-level link
+  // still goes to /observatory; the chevron button opens the panel. Hover opens
+  // it on pointer devices; ArrowDown from the link or toggle opens it and focuses the first link; inside, Up/Down/Home/End move and Escape closes.
+  const menuItem = document.querySelector('[data-nav-menu]') as HTMLElement | null;
+  const menuToggle = menuItem?.querySelector('.nav-menu-toggle') as HTMLButtonElement | null;
+  const menuPanel = menuItem?.querySelector('.nav-menu-panel') as HTMLElement | null;
+  const menuLinks = Array.from(
+    menuPanel?.querySelectorAll<HTMLAnchorElement>('.nav-menu-link') ?? []
+  );
+  let menuCloseTimer: number | undefined;
+
+  function setMenuOpen(open: boolean) {
+    if (!menuToggle || !menuPanel || !menuItem) return;
+    window.clearTimeout(menuCloseTimer);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuPanel.hidden = !open;
+    menuItem.classList.toggle('open', open);
+  }
+
+  function isMenuOpen() {
+    return menuToggle?.getAttribute('aria-expanded') === 'true';
+  }
+
+  function focusMenuLink(index: number) {
+    if (menuLinks.length === 0) return;
+    const i = (index + menuLinks.length) % menuLinks.length;
+    menuLinks[i].focus();
+  }
+
+  // Hover opens the panel on pointer devices and leaving closes it after a
+  // short delay, unless keyboard focus is inside. A mouse click on the toggle
+  // right after hover opened the panel pins it open instead of closing it;
+  // keyboard activation (event.detail === 0) always toggles.
+  let openedByHover = false;
+  menuToggle?.addEventListener('click', (event) => {
+    const pointerClick = event.detail > 0;
+    if (pointerClick && openedByHover && isMenuOpen()) {
+      openedByHover = false;
+      return;
+    }
+    openedByHover = false;
+    setMenuOpen(!isMenuOpen());
+  });
+
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  menuItem?.addEventListener('mouseenter', () => {
+    if (!canHover.matches) return;
+    window.clearTimeout(menuCloseTimer);
+    if (isMenuOpen()) return;
+    openedByHover = true;
+    setMenuOpen(true);
+  });
+  menuItem?.addEventListener('mouseleave', () => {
+    if (!canHover.matches) return;
+    const focused = document.activeElement;
+    if (focused && menuItem.contains(focused) && focused.matches(':focus-visible')) return;
+    menuCloseTimer = window.setTimeout(() => {
+      openedByHover = false;
+      setMenuOpen(false);
+    }, 180);
+  });
+
+  // Escape closes the panel however it was opened (WCAG 1.4.13). Focus goes
+  // back to the toggle only when it was inside the item.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isMenuOpen()) return;
+    const hadFocus = menuItem?.contains(document.activeElement) ?? false;
+    openedByHover = false;
+    setMenuOpen(false);
+    if (hadFocus) {
+      event.preventDefault();
+      menuToggle?.focus();
+    }
+  });
+
+  menuItem?.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    const inPanel = menuPanel?.contains(target) ?? false;
+    if (!inPanel && event.key === 'ArrowDown') {
+      event.preventDefault();
+      setMenuOpen(true);
+      focusMenuLink(0);
+      return;
+    }
+    if (!inPanel) return;
+    const index = menuLinks.indexOf(target as HTMLAnchorElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      focusMenuLink(index + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusMenuLink(index - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusMenuLink(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusMenuLink(menuLinks.length - 1);
+    }
+  });
+
+  // Tabbing out closes the panel. A null relatedTarget (a mousedown on panel
+  // padding, or a link that doesn't take focus on click in Safari) is left to
+  // the outside-click handler, so it can't hide the panel under the pointer.
+  menuItem?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (isMenuOpen() && next && !menuItem.contains(next)) setMenuOpen(false);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (isMenuOpen() && menuItem && !menuItem.contains(event.target as Node)) {
+      openedByHover = false;
+      setMenuOpen(false);
+    }
+  });
+
+  // Observatory sub-list in the mobile menu
+  const mobileSubToggle = document.querySelector(
+    '.nav-mobile-sub-toggle'
+  ) as HTMLButtonElement | null;
+  const mobileSub = document.getElementById('observatory-menu-mobile');
+  mobileSubToggle?.addEventListener('click', () => {
+    const open = mobileSubToggle.getAttribute('aria-expanded') !== 'true';
+    mobileSubToggle.setAttribute('aria-expanded', String(open));
+    if (mobileSub) mobileSub.hidden = !open;
   });
 
   // Sticky header with shadow on scroll
@@ -335,10 +583,13 @@ const activeHref = currentPath.startsWith('/news')
   themeToggleMobile?.addEventListener('click', toggleTheme);
 
   // Track navigation link clicks
-  document.querySelectorAll('.nav-link, .nav-link-mobile').forEach((link) => {
+  document.querySelectorAll('.nav-link, .nav-link-mobile, .nav-menu-link').forEach((link) => {
     link.addEventListener('click', () => {
       const href = link.getAttribute('href') || '';
-      const label = link.textContent?.trim() || '';
+      const label =
+        link.querySelector('.nav-menu-label')?.textContent?.trim() ||
+        link.textContent?.trim() ||
+        '';
       const isMobile = link.classList.contains('nav-link-mobile');
       trackEvent('navigation_clicked', {
         destination: href,
@@ -482,7 +733,7 @@ const activeHref = currentPath.startsWith('/news')
     display: none;
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-desktop {
       display: block;
     }
@@ -515,7 +766,7 @@ const activeHref = currentPath.startsWith('/news')
   /* Ten items: the header container stops growing at about 1272px, so keep the
      desktop links compact at every desktop width, and drop the Beta label where
      the logo would otherwise be squeezed. */
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-desktop .nav-list {
       gap: 0;
     }
@@ -524,9 +775,15 @@ const activeHref = currentPath.startsWith('/news')
       font-size: 0.8125rem;
     }
   }
-  @media (min-width: 1280px) and (max-width: 1439px) {
+  /* The container never grows past ~1272px, so the Beta label never fits beside
+     ten items plus the Observatory submenu toggle: hide it wherever the desktop
+     nav shows, and keep the logo from shrinking. */
+  @media (min-width: 80em) {
     .beta-label {
       display: none;
+    }
+    .logo {
+      flex-shrink: 0;
     }
   }
 
@@ -572,14 +829,14 @@ const activeHref = currentPath.startsWith('/news')
     gap: var(--space-1);
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .header-actions {
       min-width: 0;
       display: flex;
     }
   }
 
-  @media (max-width: 1279px) {
+  @media (max-width: 79.99em) {
     .header-actions .theme-toggle,
     .header-actions .github-link {
       display: none;
@@ -684,7 +941,7 @@ const activeHref = currentPath.startsWith('/news')
     transition: background-color var(--transition-fast);
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .mobile-menu-btn {
       display: none;
     }
@@ -751,7 +1008,7 @@ const activeHref = currentPath.startsWith('/news')
     }
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80em) {
     .nav-mobile {
       display: none !important;
     }
@@ -920,6 +1177,250 @@ const activeHref = currentPath.startsWith('/news')
   @media (prefers-reduced-motion: reduce) {
     .nav-mobile.open {
       animation: none;
+    }
+  }
+  /* Observatory submenu (desktop) */
+  .nav-item--menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-link--menu {
+    padding-right: 2px;
+  }
+
+  .nav-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .nav-menu-toggle svg {
+    transition: transform var(--transition-fast);
+  }
+
+  .nav-menu-toggle:hover,
+  .nav-item--menu.open .nav-menu-toggle {
+    color: var(--color-text);
+    background-color: var(--color-soft);
+  }
+
+  .nav-menu-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .nav-menu-toggle:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  .nav-menu-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -12px;
+    z-index: 110;
+    display: grid;
+    grid-template-columns: repeat(3, 214px);
+    width: max-content;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    box-shadow:
+      0 12px 32px -8px rgb(0 0 0 / 0.18),
+      0 2px 6px rgb(0 0 0 / 0.06);
+  }
+
+  .nav-menu-panel[hidden] {
+    display: none;
+  }
+
+  /* Bridge the gap so the pointer can travel from the item into the panel. */
+  .nav-menu-panel::before {
+    content: '';
+    position: absolute;
+    inset: -12px 0 auto 0;
+    height: 12px;
+  }
+
+  :global([data-theme='dark']) .nav-menu-panel {
+    background: var(--color-card);
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+
+  .nav-menu-group ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-menu-heading {
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-3);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .nav-menu-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .nav-menu-link:hover {
+    background-color: var(--color-soft);
+    text-decoration: none;
+  }
+
+  .nav-menu-link:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 0;
+  }
+
+  .nav-menu-link[aria-current='page'] {
+    background-color: var(--color-primary-50);
+    box-shadow: inset 2px 0 0 var(--color-primary-500);
+  }
+
+  :global([data-theme='dark']) .nav-menu-link[aria-current='page'] {
+    background-color: rgba(20, 184, 166, 0.15);
+    box-shadow: inset 2px 0 0 var(--color-primary-400);
+  }
+
+  .nav-menu-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .nav-menu-link[aria-current='page'] .nav-menu-label {
+    color: var(--color-brand-ink);
+  }
+
+  .nav-menu-desc {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  .nav-menu-badge {
+    display: inline-flex;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-brand-ink);
+    background: var(--color-primary-50);
+    border: 1px solid var(--color-primary-300);
+  }
+
+  :global([data-theme='dark']) .nav-menu-badge {
+    background: rgba(20, 184, 166, 0.15);
+    border-color: var(--color-primary-400);
+  }
+
+  /* Observatory sub-list (mobile) */
+  .nav-mobile-menu-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .nav-mobile-menu-row .nav-link-mobile {
+    flex: 1;
+  }
+
+  .nav-mobile-sub-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .nav-mobile-sub-toggle svg {
+    transition: transform var(--transition-fast);
+  }
+
+  .nav-mobile-sub-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .nav-mobile-sub-toggle:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  .nav-mobile-sub {
+    list-style: none;
+    margin: var(--space-1) 0 var(--space-2) var(--space-4);
+    padding: 0 0 0 var(--space-2);
+    border-left: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-mobile-sub[hidden] {
+    display: none;
+  }
+
+  .nav-link-mobile-sub {
+    padding-block: var(--space-2);
+    font-size: 0.9375rem;
+  }
+
+  .nav-link-mobile-sub[aria-current='page'] {
+    color: var(--color-brand-ink);
+    background-color: var(--color-primary-50);
+    font-weight: 600;
+  }
+
+  :global([data-theme='dark']) .nav-link-mobile-sub[aria-current='page'] {
+    background-color: rgba(20, 184, 166, 0.15);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-menu-toggle svg,
+    .nav-mobile-sub-toggle svg {
+      transition: none;
     }
   }
 </style>
