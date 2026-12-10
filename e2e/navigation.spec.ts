@@ -67,3 +67,60 @@ test.describe('Site Navigation', () => {
     }
   });
 });
+
+test.describe('Observatory submenu', () => {
+  test('desktop: keyboard opens the data pages and reaches Who calls whom', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: 'Observatory pages' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#observatory-menu')).toBeHidden();
+
+    await page.locator('.nav-link--menu').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#observatory-menu a').first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      page.locator('#observatory-menu a[href="/observatory/watch/flows/"]')
+    ).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#observatory-menu')).toBeVisible();
+    await page.locator('#observatory-menu a[href="/observatory/watch/flows/"]').click();
+    await expect(page).toHaveURL(/\/observatory\/watch\/flows\/$/);
+    await expect(
+      page.locator('#observatory-menu a[href="/observatory/watch/flows/"]')
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('nav[aria-label="Observatory"] [aria-current="page"]')).toHaveText(
+      'Who calls whom'
+    );
+  });
+
+  test('desktop: Observatory link still goes to the directory', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/updates');
+    await page.locator('.nav-link--menu').click();
+    await expect(page).toHaveURL(/\/observatory\/?$/);
+  });
+
+  test('mobile: Observatory pages sit in a collapsible sub-list', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    const sub = page.locator('#observatory-menu-mobile');
+    await expect(sub).toBeHidden();
+    await page.locator('.nav-mobile-sub-toggle').click();
+    await expect(sub).toBeVisible();
+    await sub.getByRole('link', { name: /Who calls whom/ }).click();
+    await expect(page).toHaveURL(/\/observatory\/watch\/flows\/$/);
+
+    // On an Observatory page the sub-list starts open.
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await expect(sub).toBeVisible();
+  });
+});
