@@ -70,6 +70,26 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
           </button>
         </div>
       </div>
+      <fieldset class="flows-mode">
+        <legend>Show</legend>
+        {[
+          ['all', 'All calls'],
+          ['payment', 'Payments'],
+          ['account-information', 'Data sharing'],
+          ['confirmation', 'Payee checks'],
+        ].map(([v, t], i) => (
+          <label>
+            <input type="radio" name="flows-mode" value={v} checked={i === 0} />
+            <span>{t}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p class="mode-note">
+        Payments counts calls to the payment API family, data sharing the account-information
+        family, and payee checks Confirmation of Payee. These are API calls, not payments: one
+        payment can take several calls, and the log carries no payment values, so it cannot say what
+        the calls earn (<a href="/observatory/watch/#economics">why fee estimates are withheld</a>).
+      </p>
       <div class="flows-grid">
         <div class="flows-chart" id="flows-chart" data-model={JSON.stringify(model)}>
           <div class="col-heads" aria-hidden="true">
@@ -143,7 +163,14 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     unkeyed?: number;
     calls: number;
   };
-  type Link = { tpp: string; lfi: string; calls: number; families: Record<string, number> };
+  type Link = {
+    tpp: string;
+    lfi: string;
+    calls: number;
+    /** All-family total; `calls` is the count for the selected view. */
+    total?: number;
+    families: Record<string, number>;
+  };
   type Model = { tpps: Node[]; lfis: Node[]; links: Link[] };
 
   const host = document.getElementById('flows-chart') as HTMLElement;
@@ -169,8 +196,34 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     return p >= 10 ? `${Math.round(p)}%` : p >= 1 ? `${p.toFixed(1)}%` : '<1%';
   };
   const byId = new Map<string, Node>();
-  model.tpps.forEach((n) => byId.set(`tpp:${n.id}`, n));
-  model.lfis.forEach((n) => byId.set(`lfi:${n.id}`, n));
+  let mode = 'all';
+  let view: Model = model;
+
+  /** Re-weight every pair and node by the selected API family. */
+  function setView() {
+    const val = (l: Link) => (mode === 'all' ? l.calls : (l.families[mode] ?? 0));
+    const links = model.links
+      .map((l) => ({ ...l, total: l.calls, calls: val(l) }))
+      .filter((l) => l.calls > 0);
+    const sum = new Map<string, number>();
+    for (const l of links) {
+      sum.set(`tpp:${l.tpp}`, (sum.get(`tpp:${l.tpp}`) ?? 0) + l.calls);
+      sum.set(`lfi:${l.lfi}`, (sum.get(`lfi:${l.lfi}`) ?? 0) + l.calls);
+    }
+    const node = (side: string) => (n: Node) =>
+      mode === 'all' ? n : { ...n, calls: sum.get(`${side}:${n.id}`) ?? 0, unkeyed: 0 };
+    view = { tpps: model.tpps.map(node('tpp')), lfis: model.lfis.map(node('lfi')), links };
+    byId.clear();
+    view.tpps.forEach((n) => byId.set(`tpp:${n.id}`, n));
+    view.lfis.forEach((n) => byId.set(`lfi:${n.id}`, n));
+  }
+  const MODE_LABEL: Record<string, string> = {
+    all: 'calls',
+    payment: 'payment calls',
+    'account-information': 'data-sharing calls',
+    confirmation: 'payee-check calls',
+  };
+  setView();
 
   let focus: string | null = null;
 
@@ -186,11 +239,11 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
   }
 
   function related(key: string | null) {
-    if (!key) return model.links;
+    if (!key) return view.links;
     const cut = key.indexOf(':');
     const side = key.slice(0, cut);
     const id = key.slice(cut + 1);
-    return model.links.filter((l) => (side === 'tpp' ? l.tpp : l.lfi) === id);
+    return view.links.filter((l) => (side === 'tpp' ? l.tpp : l.lfi) === id);
   }
 
   /** Shorten a label to fit its column; the full name stays in a <title>. */
@@ -206,18 +259,18 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     const labelW = narrow ? Math.round(W * 0.35) : Math.min(200, Math.round(W * 0.24));
     const x1 = labelW;
     const x2 = W - labelW;
-    const rows = Math.max(model.tpps.length, model.lfis.length);
+    const rows = Math.max(view.tpps.length, view.lfis.length);
     const H = rows * ROW + 8;
-    const yT = (i: number) => 4 + ((rows - model.tpps.length) / 2 + i + 0.5) * ROW;
-    const yL = (i: number) => 4 + ((rows - model.lfis.length) / 2 + i + 0.5) * ROW;
+    const yT = (i: number) => 4 + ((rows - view.tpps.length) / 2 + i + 0.5) * ROW;
+    const yL = (i: number) => 4 + ((rows - view.lfis.length) / 2 + i + 0.5) * ROW;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('width', String(W));
     svg.setAttribute('height', String(H));
     svg.replaceChildren();
     svg.classList.toggle('narrow', narrow);
 
-    const tIdx = new Map(model.tpps.map((n, i) => [n.id, i]));
-    const lIdx = new Map(model.lfis.map((n, i) => [n.id, i]));
+    const tIdx = new Map(view.tpps.map((n, i) => [n.id, i]));
+    const lIdx = new Map(view.lfis.map((n, i) => [n.id, i]));
     const live = related(focus);
     const liveSet = new Set(live);
     const scaleMax = Math.max(1, ...live.map((l) => l.calls));
@@ -226,7 +279,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
 
     const links = el('g', { class: 'links' }, svg);
     // Draw thin lines first so thick ones sit on top of them.
-    [...model.links]
+    [...view.links]
       .sort((a, b) => Number(liveSet.has(a)) - Number(liveSet.has(b)) || a.calls - b.calls)
       .forEach((l) => {
         const ya = yT(tIdx.get(l.tpp)!);
@@ -260,7 +313,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
       const key = `${side}:${n.id}`;
       const isFocus = focus === key;
       const link = share.get(key);
-      const dim = focus && !isFocus && !link;
+      const dim = (focus && !isFocus && !link) || n.calls === 0;
       const g = el(
         'g',
         {
@@ -269,7 +322,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
           role: 'button',
           'aria-pressed': String(isFocus),
           'data-key': key,
-          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} calls${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
+          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} ${MODE_LABEL[mode]}${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
         },
         nodes
       );
@@ -306,8 +359,8 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         }
       });
     };
-    model.tpps.forEach((n, i) => drawNode(n, yT(i), 'tpp'));
-    model.lfis.forEach((n, i) => drawNode(n, yL(i), 'lfi'));
+    view.tpps.forEach((n, i) => drawNode(n, yT(i), 'tpp'));
+    view.lfis.forEach((n, i) => drawNode(n, yL(i), 'lfi'));
   }
 
   const FAMILY: Record<string, string> = {
@@ -322,13 +375,13 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
   const familyLine = (l: Link) =>
     Object.entries(l.families)
       .sort((a, b) => b[1] - a[1])
-      .map(([f, c]) => `${FAMILY[f] ?? esc(f)} ${pct(c, l.calls)}`)
+      .map(([f, c]) => `${FAMILY[f] ?? esc(f)} ${pct(c, l.total ?? l.calls)}`)
       .join(' · ');
 
   function showTip(e: PointerEvent, l: Link) {
     const t = byId.get(`tpp:${l.tpp}`)!;
     const f = byId.get(`lfi:${l.lfi}`)!;
-    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} calls · ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
+    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} ${MODE_LABEL[mode]} · all calls split ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
     tip.hidden = false;
     const r = host.getBoundingClientRect();
     const x = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4);
@@ -340,12 +393,12 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
 
   function renderPanel() {
     if (!focus) {
-      const top = [...model.links].sort((a, b) => b.calls - a.calls).slice(0, 6);
-      const total = model.links.reduce((a, l) => a + l.calls, 0);
+      const top = [...view.links].sort((a, b) => b.calls - a.calls).slice(0, 6);
+      const total = view.links.reduce((a, l) => a + l.calls, 0);
       panel.innerHTML = `
         <p class="kicker">All participants</p>
-        <p class="big">${fmt(total)} <small>calls</small></p>
-        <p class="meta">${model.tpps.length} TPPs → ${model.lfis.length} LFI keys · ${model.links.length} pairs</p>
+        <p class="big">${fmt(total)} <small>${MODE_LABEL[mode]}</small></p>
+        <p class="meta">${view.tpps.length} TPPs → ${view.lfis.length} LFI keys · ${view.links.length} pairs</p>
         <p class="hint">Select a TPP or LFI in the chart, or use the menu above.</p>
         <h3>Largest pairs</h3>
         <ol class="rank">${top
@@ -370,7 +423,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         <p class="kicker">${isTpp ? `TPP · ${n.status === 'live' ? 'go-live recorded' : 'no go-live recorded'}` : `LFI key · ${kind}`}</p>
         <h3 class="title">${esc(n.label)}</h3>
         ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
-        <p class="big">${fmt(n.calls)} <small>calls ${isTpp ? 'logged from this TPP' : 'logged to this LFI key'}</small></p>
+        <p class="big">${fmt(n.calls)} <small>${MODE_LABEL[mode]} ${isTpp ? 'from this TPP' : 'to this LFI key'}</small></p>
         <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
         <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
         <ol class="rank">${rows
@@ -380,7 +433,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
           )
           .join('')}</ol>`;
     }
-    if (!model.links.length) {
+    if (!view.links.length) {
       panel.innerHTML = '<p class="hint">No TPP-to-LFI pairs in this snapshot.</p>';
     }
     panel
@@ -406,14 +459,31 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     renderPanel();
     const n = key ? byId.get(key) : null;
     status.textContent = n
-      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} calls`
+      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} ${MODE_LABEL[mode]}`
       : 'Showing all participants';
   }
 
+  document.querySelectorAll<HTMLInputElement>('input[name="flows-mode"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      mode = r.value;
+      setView();
+      setFocus(focus);
+    })
+  );
   select.addEventListener('change', () => setFocus(select.value || null));
   reset.addEventListener('click', () => setFocus(null));
   new ResizeObserver(() => redraw()).observe(host);
-  const initial = new URLSearchParams(location.search).get('focus');
+  const params = new URLSearchParams(location.search);
+  const initialMode = params.get('calls');
+  const radio = document.querySelector<HTMLInputElement>(
+    `input[name="flows-mode"][value="${CSS.escape(initialMode ?? '')}"]`
+  );
+  if (radio) {
+    radio.checked = true;
+    mode = radio.value;
+    setView();
+  }
+  const initial = params.get('focus');
   setFocus(initial && byId.has(initial) ? initial : null);
 </script>
 
@@ -493,6 +563,59 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
   #flows-reset:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+  .flows-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+  .flows-mode legend {
+    float: left;
+    margin-right: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-mode label {
+    position: relative;
+  }
+  .flows-mode input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .flows-mode span {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .flows-mode input:checked + span {
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+    color: #fff;
+  }
+  .flows-mode input:focus-visible + span {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+  .mode-note {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    max-width: 760px;
   }
   .flows-grid {
     display: grid;
@@ -632,6 +755,8 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     margin: var(--space-2) 0 0;
   }
   .flows-panel :global(.big small) {
+    display: block;
+    margin-top: 2px;
     font-size: 0.8125rem;
     letter-spacing: 0;
     color: var(--color-text-secondary);
