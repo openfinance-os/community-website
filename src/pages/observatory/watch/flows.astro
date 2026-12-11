@@ -74,9 +74,9 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         <legend>Show</legend>
         {[
           ['all', 'All calls'],
-          ['payment', 'Payments'],
-          ['account-information', 'Data sharing'],
-          ['confirmation', 'Payee checks'],
+          ['payment', 'Payment API calls'],
+          ['account-information', 'Data-sharing API calls'],
+          ['confirmation', 'Payee-check API calls'],
         ].map(([v, t], i) => (
           <label>
             <input type="radio" name="flows-mode" value={v} checked={i === 0} />
@@ -84,12 +84,15 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
           </label>
         ))}
       </fieldset>
-      <p class="mode-note">
-        Payments counts calls to the payment API family, data sharing the account-information
-        family, and payee checks Confirmation of Payee. These are API calls, not payments: one
-        payment can take several calls, and the log carries no payment values, so it cannot say what
-        the calls earn (<a href="/observatory/watch/#economics">why fee estimates are withheld</a>).
-      </p>
+      <div class="mode-note" role="note">
+        <b>API calls, not payments.</b>
+        <span>
+          Each count is a call to an Open Finance API. One payment takes several calls (consent,
+          initiation, status checks), so payment calls are not a count of payments. The log has no
+          payment values or fees, so it cannot show what any pair earns.
+          <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
+        </span>
+      </div>
       <div class="flows-grid">
         <div class="flows-chart" id="flows-chart" data-model={JSON.stringify(model)}>
           <div class="col-heads" aria-hidden="true">
@@ -219,9 +222,9 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
   }
   const MODE_LABEL: Record<string, string> = {
     all: 'calls',
-    payment: 'payment calls',
-    'account-information': 'data-sharing calls',
-    confirmation: 'payee-check calls',
+    payment: 'payment API calls',
+    'account-information': 'data-sharing API calls',
+    confirmation: 'payee-check API calls',
   };
   setView();
 
@@ -611,11 +614,27 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     outline-offset: 2px;
   }
   .mode-note {
-    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-    font-size: 0.75rem;
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--color-primary-500);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--color-text-secondary);
-    max-width: 760px;
+  }
+  .mode-note b {
+    flex: none;
+    color: var(--color-text);
+  }
+  @media (max-width: 600px) {
+    .mode-note {
+      flex-direction: column;
+      gap: 2px;
+    }
   }
   .flows-grid {
     display: grid;
