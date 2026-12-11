@@ -44,7 +44,7 @@ test('Watch uses shared navigation, search, theme persistence and founder credit
     page.locator('footer').getByRole('link', { name: 'MiddleLeap', exact: true })
   ).toBeVisible();
   await expect(page.locator('nav[aria-label="Observatory"] [aria-current="page"]')).toHaveText(
-    'Full Watch'
+    'Ecosystem Watch'
   );
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.locator('.search-input')).toBeFocused();

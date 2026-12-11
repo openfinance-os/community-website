@@ -70,12 +70,12 @@ for (const theme of ['light', 'dark'] as const) {
       }));
       expect(dimensions.bottom).toBeLessThanOrEqual(viewport.height);
       expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
-      await nav.getByRole('link', { name: 'About', exact: true }).focus();
+      await nav.getByRole('link', { name: 'Community', exact: true }).focus();
       const toggle = nav.getByRole('button', {
         name: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
         exact: true,
       });
-      // About, then Newsletter, Slack, and GitHub, then the theme control.
+      // Community and its sub-list toggle, then Newsletter, Slack and GitHub, then the theme control.
       for (let step = 0; step < 6; step += 1) {
         if (await toggle.evaluate((element) => element === document.activeElement)) break;
         await page.keyboard.press('Tab');
