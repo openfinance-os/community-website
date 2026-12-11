@@ -50,3 +50,27 @@ test.describe('Who calls whom deep links', () => {
     await expect(page.locator('#flows-select option[value="lfi:uae-adibrt"]')).toBeEnabled();
   });
 });
+
+test.describe('Who calls whom note chips', () => {
+  test('a chip opens its note, opening another closes it, Escape closes', async ({ page }) => {
+    await page.goto('/observatory/watch/flows/');
+    const chips = page.locator('.note-chip');
+    await expect(chips).toHaveCount(2);
+    const pops = page.locator('.note-pop');
+    await expect(pops.first()).toBeHidden();
+    await chips.nth(0).locator('summary').click();
+    await expect(pops.nth(0)).toBeVisible();
+    await expect(pops.nth(0)).toContainText('not a count of payments');
+    // The open note covers the row below, so reach the second chip by keyboard.
+    await chips.nth(1).locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(pops.nth(1)).toBeVisible();
+    await expect(pops.nth(0)).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(pops.nth(1)).toBeHidden();
+    await expect(chips.nth(1).locator('summary')).toBeFocused();
+    await chips.nth(0).locator('summary').click();
+    await page.locator('h1').click();
+    await expect(pops.nth(0)).toBeHidden();
+  });
+});

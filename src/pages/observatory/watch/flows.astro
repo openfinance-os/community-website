@@ -87,68 +87,90 @@ const behind = Object.entries(PLATFORM_CLIENTS)
         </div>
       </div>
       <div class="flows-filters">
-        <div class="flows-switches">
-          <fieldset class="flows-mode">
-            <legend>Show</legend>
-            {[
-              ['all', 'All calls'],
-              ['payment', 'Payment API calls'],
-              ['account-information', 'Data-sharing API calls'],
-              ['confirmation', 'Payee-check API calls'],
-            ].map(([v, t], i) => (
-              <label>
-                <input type="radio" name="flows-mode" value={v} checked={i === 0} />
-                <span>{t}</span>
-              </label>
-            ))}
-          </fieldset>
-          <fieldset class="flows-mode">
-            <legend>Customer segment</legend>
-            {[
-              ['all', 'All LFI keys'],
-              ['retail', 'Retail keys'],
-              ['business', 'Business keys'],
-              ['unsplit', 'Not split'],
-            ].map(([v, t], i) => (
-              <label>
-                <input type="radio" name="flows-seg" value={v} checked={i === 0} />
-                <span>{t}</span>
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <div class="flows-notes">
-          <div class="mode-note" role="note">
-            <b>API calls, not payments.</b>
-            <span>
+        <fieldset class="flows-mode">
+          <legend>Show</legend>
+          {[
+            ['all', 'All calls'],
+            ['payment', 'Payment API calls'],
+            ['account-information', 'Data-sharing API calls'],
+            ['confirmation', 'Payee-check API calls'],
+          ].map(([v, t], i) => (
+            <label>
+              <input type="radio" name="flows-mode" value={v} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+          <details class="note-chip">
+            <summary>
+              <svg class="note-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M8 7v4.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <circle cx="8" cy="4.6" r="1" fill="currentColor" />
+              </svg>
+              API calls, not payments
+            </summary>
+            <div class="note-pop" role="note">
               Each count is a call to an Open Finance API. One payment takes several calls (consent,
               initiation, status checks), so payment calls are not a count of payments. The log has
-              no payment values or fees, so it cannot show what any pair earns.
+              no payment values or fees, so it cannot show what any pair earns.{' '}
               <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
-            </span>
-          </div>
-          <details class="mode-note seg-note">
-            <summary>
-              <b>Retail or business?</b>
-              <span>
-                Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
-                {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
-                {segPct(model.segments.unsplit)}. <u>How this is read</u>
-              </span>
-            </summary>
-            <p>
-              A few banks run separate retail and business servers, and the log keys them apart,
-              such as HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged
-              retail or business only where the log shows that split: the key name says so, or the
-              same bank also logs a business key. Every other key, including a bank's only key
-              (ADIB, Mashreq, Emirates NBD) and insurers, is not split and can carry any customer,
-              so its business share is not published. The business figure is therefore a floor, not
-              a measure of business use. A tag is the bank's own label, not a check of the customer:
-              a retail key can still serve sole traders. Some business keys are unconfirmed in our
-              mapping.
-            </p>
+            </div>
           </details>
-        </div>
+        </fieldset>
+        <fieldset class="flows-mode">
+          <legend>Customer segment</legend>
+          {[
+            ['all', 'All LFI keys'],
+            ['retail', 'Retail keys'],
+            ['business', 'Business keys'],
+            ['unsplit', 'Not split'],
+          ].map(([v, t], i) => (
+            <label>
+              <input type="radio" name="flows-seg" value={v} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+          <details class="note-chip">
+            <summary>
+              <svg class="note-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M8 7v4.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <circle cx="8" cy="4.6" r="1" fill="currentColor" />
+              </svg>
+              Retail or business?
+            </summary>
+            <div class="note-pop" role="note">
+              <p>
+                <b>
+                  Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
+                  {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
+                  {segPct(model.segments.unsplit)}.
+                </b>
+              </p>
+              <p>
+                A few banks run separate retail and business servers, and the log keys them apart,
+                such as HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged
+                retail or business only where the log shows that split: the key name says so, or the
+                same bank also logs a business key. Every other key, including a bank's only key
+                (ADIB, Mashreq, Emirates NBD) and insurers, is not split and can carry any customer,
+                so its business share is not published. The business figure is therefore a floor,
+                not a measure of business use. A tag is the bank's own label, not a check of the
+                customer: a retail key can still serve sole traders. Some business keys are
+                unconfirmed in our mapping.
+              </p>
+            </div>
+          </details>
+        </fieldset>
       </div>
       <div class="flows-grid">
         <div
@@ -206,14 +228,14 @@ const behind = Object.entries(PLATFORM_CLIENTS)
               </li>
             ))}
           </ul>
-          {b.other && (
+          {b.other?.map((o) => (
             <p class="behind-other">
-              {b.other.text}{' '}
-              <a href={b.other.url} rel="noopener">
-                {b.other.source}, <time datetime={b.other.date}>{longDate(b.other.date)}</time>
+              {o.text}{' '}
+              <a href={o.url} rel="noopener">
+                {o.source}, <time datetime={o.date}>{longDate(o.date)}</time>
               </a>
             </p>
-          )}
+          ))}
           <p class="behind-checked">
             Public announcements checked <time datetime={b.checked}>{longDate(b.checked)}</time>.
           </p>
@@ -258,6 +280,25 @@ const behind = Object.entries(PLATFORM_CLIENTS)
 </PageLayout>
 
 <script>
+  // Note chips: one open at a time; Escape or a click elsewhere closes them.
+  const chips = [...document.querySelectorAll<HTMLDetailsElement>('.note-chip')];
+  for (const d of chips)
+    d.addEventListener('toggle', () => {
+      if (d.open) for (const o of chips) if (o !== d) o.open = false;
+    });
+  document.addEventListener('click', (e) => {
+    for (const d of chips)
+      if (d.open && !(e.target instanceof Element && d.contains(e.target))) d.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const d of chips)
+      if (d.open) {
+        d.open = false;
+        d.querySelector('summary')?.focus();
+      }
+  });
+
   type Node = {
     id: string;
     label: string;
@@ -730,33 +771,78 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     cursor: default;
   }
   .flows-filters {
-    display: grid;
-    gap: var(--space-3) var(--space-5);
     margin: 0 0 var(--space-4);
   }
-  @media (min-width: 64em) {
-    .flows-filters {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-      align-items: start;
-    }
-  }
-  .flows-switches .flows-mode:last-child {
+  .flows-filters .flows-mode:last-child {
     margin-bottom: 0;
   }
-  .flows-notes {
-    display: grid;
-    gap: var(--space-2);
+  .note-chip {
+    position: relative;
   }
-  .flows-notes .mode-note {
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
+  .note-chip summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
     font-size: 0.75rem;
-    flex-direction: column;
-    gap: 2px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    list-style: none;
   }
-  .flows-notes .seg-note summary {
-    flex-direction: column;
-    gap: 2px;
+  .note-chip summary::-webkit-details-marker {
+    display: none;
+  }
+  .note-chip summary:hover,
+  .note-chip[open] summary {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .note-chip summary:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+  .note-i {
+    flex: none;
+  }
+  .note-pop {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(26rem, calc(100vw - 2rem));
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary-500);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  @media (max-width: 600px) {
+    .flows-filters .flows-mode {
+      position: relative;
+    }
+    .note-chip {
+      position: static;
+    }
+    .note-pop {
+      top: 100%;
+      right: 0;
+      width: auto;
+    }
+  }
+  .note-pop p {
+    margin: 0;
+  }
+  .note-pop p + p {
+    margin-top: var(--space-2);
+  }
+  .note-pop b {
+    color: var(--color-text);
   }
   .flows-mode {
     display: flex;
@@ -803,51 +889,6 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   .flows-mode input:focus-visible + span {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
-  }
-  .mode-note {
-    display: flex;
-    gap: var(--space-3);
-    align-items: baseline;
-    margin: 0 0 var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border-left: 3px solid var(--color-primary-500);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-  .seg-note {
-    display: block;
-  }
-  .seg-note summary {
-    display: flex;
-    gap: var(--space-3);
-    align-items: baseline;
-    cursor: pointer;
-  }
-  .seg-note summary u {
-    color: var(--color-link, var(--color-primary-600));
-    text-underline-offset: 3px;
-  }
-  .seg-note p {
-    margin: var(--space-2) 0 0;
-  }
-  @media (max-width: 600px) {
-    .seg-note summary {
-      flex-direction: column;
-      gap: 2px;
-    }
-  }
-  .mode-note b {
-    flex: none;
-    color: var(--color-text);
-  }
-  @media (max-width: 600px) {
-    .mode-note {
-      flex-direction: column;
-      gap: 2px;
-    }
   }
   .flows-grid {
     display: grid;

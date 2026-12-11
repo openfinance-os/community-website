@@ -13,7 +13,7 @@ describe('platform clients', () => {
   it('cites a dated https source for every named client', () => {
     for (const b of Object.values(PLATFORM_CLIENTS)) {
       expect(b.clients.length).toBeGreaterThan(0);
-      for (const c of [...b.clients, ...(b.other ? [b.other] : [])]) {
+      for (const c of [...b.clients, ...(b.other ?? [])]) {
         expect(c.url).toMatch(/^https:\/\//);
         expect(c.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(c.source.length).toBeGreaterThan(0);
