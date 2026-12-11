@@ -4,6 +4,10 @@
  * the clients a platform has named in public, so the who-calls-whom explorer
  * can say who may sit behind its traffic. Each entry needs a public source; a
  * named client says nothing about how many of the platform's calls it makes.
+ *
+ * Logos are the marks each client serves on its own website (fetched
+ * 11 Dec 2026). Single-colour marks were set to black so they read on the
+ * white logo tile; nothing else was changed.
  */
 export interface PlatformClient {
   name: string;
@@ -13,6 +17,8 @@ export interface PlatformClient {
   date: string;
   source: string;
   url: string;
+  /** Logo under public/media/clients/, taken from the client's own website. */
+  logo?: string;
 }
 
 export interface PlatformClients {
@@ -32,6 +38,7 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
     clients: [
       {
         name: 'Ziina',
+        logo: '/media/clients/ziina.svg',
         what: 'Payment app. The first live customer-initiated Open Finance payments in the UAE, from inside the Ziina app.',
         date: '2026-01-15',
         source: 'Wamda',
@@ -39,6 +46,7 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
       },
       {
         name: 'Ziina',
+        logo: '/media/clients/ziina.svg',
         what: 'One-tap Pay by Bank wallet top-ups: connect a bank once, then top up without a bank redirect.',
         date: '2026-06-26',
         source: 'Open Banking Expo',
@@ -46,6 +54,7 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
       },
       {
         name: 'Rain',
+        logo: '/media/clients/rain.svg',
         what: 'Crypto exchange. Customers fund their Rain wallets with Pay by Bank under the Open Finance framework.',
         date: '2026-05-14',
         source: 'Lean',
@@ -53,6 +62,7 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
       },
       {
         name: 'MoneyHash',
+        logo: '/media/clients/moneyhash.svg',
         what: 'Payment orchestration platform. Offers Lean bank payments to its UAE merchants, which are not named.',
         date: '2025-05-22',
         source: 'Lean',
@@ -67,3 +77,11 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
     },
   },
 };
+
+/** One logo per client, in list order, for the logo row. */
+export function clientLogos(b: PlatformClients): { name: string; logo: string }[] {
+  const seen = new Set<string>();
+  return b.clients.flatMap((c) =>
+    c.logo && !seen.has(c.name) && seen.add(c.name) ? [{ name: c.name, logo: c.logo }] : []
+  );
+}

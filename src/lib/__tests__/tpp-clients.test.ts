@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFlowModel } from '../tpp-lfi-flows';
-import { PLATFORM_CLIENTS } from '../tpp-clients';
+import { existsSync } from 'node:fs';
+import { PLATFORM_CLIENTS, clientLogos } from '../tpp-clients';
 
 describe('platform clients', () => {
   const ids = new Set(buildFlowModel().tpps.map((t) => t.id));
@@ -17,6 +18,14 @@ describe('platform clients', () => {
         expect(c.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(c.source.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('ships each logo file once per client', () => {
+    for (const b of Object.values(PLATFORM_CLIENTS)) {
+      const logos = clientLogos(b);
+      expect(new Set(logos.map((l) => l.name)).size).toBe(logos.length);
+      for (const l of logos) expect(existsSync(`public${l.logo}`), l.logo).toBe(true);
     }
   });
 });
