@@ -302,7 +302,13 @@ export const profileExamples: ProfileExample[] = (() => {
   const { profiles } = samples.profileComparison;
   const richest = profiles[0];
   const leanest = profiles[profiles.length - 1];
-  const varying = richest.fields.filter((field) => !leanest.fields.includes(field));
+  // Fields some profile leaves out, limited to the ones this transaction
+  // carries: the account's field list also covers transfers, whose
+  // CreditorAccount a card payment never has.
+  const varying = richest.fields.filter(
+    (field) =>
+      !leanest.fields.includes(field) && readPath(richest.transaction as Loose, field) !== null
+  );
   const shown = [...varying, 'TransactionInformation'];
 
   return profiles.map((profile) => {
