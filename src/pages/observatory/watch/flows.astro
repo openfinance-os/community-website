@@ -16,6 +16,13 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
 const tppLabel = new Map(model.tpps.map((t) => [t.id, t.label]));
 const lfiLabel = new Map(model.lfis.map((l) => [l.id, l.label]));
 const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
+const segTotal = model.segments.retail + model.segments.business + model.segments.unsplit;
+const segOfKey = new Map(model.lfis.map((l) => [l.id, l.segment]));
+const SEG_NAME = { retail: 'Retail', business: 'Business', unsplit: 'Not split' } as const;
+const segPct = (n: number) => {
+  const p = segTotal ? (n / segTotal) * 100 : 0;
+  return p === 0 ? '0%' : p >= 1 ? `${Math.round(p)}%` : '<1%';
+};
 const behind = Object.entries(PLATFORM_CLIENTS)
   .filter(([id]) => tppLabel.has(id))
   .map(([id, b]) => ({
@@ -79,28 +86,69 @@ const behind = Object.entries(PLATFORM_CLIENTS)
           </button>
         </div>
       </div>
-      <fieldset class="flows-mode">
-        <legend>Show</legend>
-        {[
-          ['all', 'All calls'],
-          ['payment', 'Payment API calls'],
-          ['account-information', 'Data-sharing API calls'],
-          ['confirmation', 'Payee-check API calls'],
-        ].map(([v, t], i) => (
-          <label>
-            <input type="radio" name="flows-mode" value={v} checked={i === 0} />
-            <span>{t}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div class="mode-note" role="note">
-        <b>API calls, not payments.</b>
-        <span>
-          Each count is a call to an Open Finance API. One payment takes several calls (consent,
-          initiation, status checks), so payment calls are not a count of payments. The log has no
-          payment values or fees, so it cannot show what any pair earns.
-          <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
-        </span>
+      <div class="flows-filters">
+        <div class="flows-switches">
+          <fieldset class="flows-mode">
+            <legend>Show</legend>
+            {[
+              ['all', 'All calls'],
+              ['payment', 'Payment API calls'],
+              ['account-information', 'Data-sharing API calls'],
+              ['confirmation', 'Payee-check API calls'],
+            ].map(([v, t], i) => (
+              <label>
+                <input type="radio" name="flows-mode" value={v} checked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset class="flows-mode">
+            <legend>Customer segment</legend>
+            {[
+              ['all', 'All LFI keys'],
+              ['retail', 'Retail keys'],
+              ['business', 'Business keys'],
+              ['unsplit', 'Not split'],
+            ].map(([v, t], i) => (
+              <label>
+                <input type="radio" name="flows-seg" value={v} checked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <div class="flows-notes">
+          <div class="mode-note" role="note">
+            <b>API calls, not payments.</b>
+            <span>
+              Each count is a call to an Open Finance API. One payment takes several calls (consent,
+              initiation, status checks), so payment calls are not a count of payments. The log has
+              no payment values or fees, so it cannot show what any pair earns.
+              <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
+            </span>
+          </div>
+          <details class="mode-note seg-note">
+            <summary>
+              <b>Retail or business?</b>
+              <span>
+                Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
+                {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
+                {segPct(model.segments.unsplit)}. <u>How this is read</u>
+              </span>
+            </summary>
+            <p>
+              A few banks run separate retail and business servers, and the log keys them apart,
+              such as HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged
+              retail or business only where the log shows that split: the key name says so, or the
+              same bank also logs a business key. Every other key, including a bank's only key
+              (ADIB, Mashreq, Emirates NBD) and insurers, is not split and can carry any customer,
+              so its business share is not published. The business figure is therefore a floor, not
+              a measure of business use. A tag is the bank's own label, not a check of the customer:
+              a retail key can still serve sole traders. Some business keys are unconfirmed in our
+              mapping.
+            </p>
+          </details>
+        </div>
       </div>
       <div class="flows-grid">
         <div
@@ -179,6 +227,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
               <tr>
                 <th scope="col">TPP</th>
                 <th scope="col">LFI key</th>
+                <th scope="col">Segment</th>
                 <th scope="col" class="num">
                   Calls
                 </th>
@@ -190,6 +239,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
                 <tr>
                   <td>{tppLabel.get(l.tpp)}</td>
                   <td>{lfiLabel.get(l.lfi)}</td>
+                  <td>{SEG_NAME[segOfKey.get(l.lfi) ?? 'unsplit']}</td>
                   <td class="num">{l.calls.toLocaleString('en-US')}</td>
                   <td>
                     {Object.entries(l.families)
@@ -216,6 +266,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     status?: string;
     kind?: string;
     confirmed?: boolean;
+    segment?: 'retail' | 'business' | 'unsplit';
     unkeyed?: number;
     calls: number;
   };
@@ -256,12 +307,16 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   };
   const byId = new Map<string, Node>();
   let mode = 'all';
+  let seg = 'all';
   let view: Model = model;
+  const segOf = new Map(model.lfis.map((n) => [n.id, n.segment]));
 
-  /** Re-weight every pair and node by the selected API family. */
+  /** Re-weight every pair and node by the selected API family and bank segment. */
   function setView() {
     const val = (l: Link) => (mode === 'all' ? l.calls : (l.families[mode] ?? 0));
+    const inSeg = (lfi: string) => seg === 'all' || segOf.get(lfi) === seg;
     const links = model.links
+      .filter((l) => inSeg(l.lfi))
       .map((l) => ({ ...l, total: l.calls, calls: val(l) }))
       .filter((l) => l.calls > 0);
     const sum = new Map<string, number>();
@@ -269,9 +324,14 @@ const behind = Object.entries(PLATFORM_CLIENTS)
       sum.set(`tpp:${l.tpp}`, (sum.get(`tpp:${l.tpp}`) ?? 0) + l.calls);
       sum.set(`lfi:${l.lfi}`, (sum.get(`lfi:${l.lfi}`) ?? 0) + l.calls);
     }
+    const whole = mode === 'all' && seg === 'all';
     const node = (side: string) => (n: Node) =>
-      mode === 'all' ? n : { ...n, calls: sum.get(`${side}:${n.id}`) ?? 0, unkeyed: 0 };
-    view = { tpps: model.tpps.map(node('tpp')), lfis: model.lfis.map(node('lfi')), links };
+      whole ? n : { ...n, calls: sum.get(`${side}:${n.id}`) ?? 0, unkeyed: 0 };
+    view = {
+      tpps: model.tpps.map(node('tpp')),
+      lfis: model.lfis.filter((n) => inSeg(n.id)).map(node('lfi')),
+      links,
+    };
     byId.clear();
     view.tpps.forEach((n) => byId.set(`tpp:${n.id}`, n));
     view.lfis.forEach((n) => byId.set(`lfi:${n.id}`, n));
@@ -282,6 +342,14 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     'account-information': 'data-sharing API calls',
     confirmation: 'payee-check API calls',
   };
+  const SEG_SUFFIX: Record<string, string> = {
+    all: '',
+    retail: ' to retail keys',
+    business: ' to business keys',
+    unsplit: ' to keys not split by segment',
+  };
+  /** What the numbers count under the current switches, e.g. "payment API calls to business keys". */
+  const label = () => MODE_LABEL[mode] + SEG_SUFFIX[seg];
   setView();
 
   let focus: string | null = null;
@@ -381,7 +449,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
           role: 'button',
           'aria-pressed': String(isFocus),
           'data-key': key,
-          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} ${MODE_LABEL[mode]}${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
+          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} ${label()}${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
         },
         nodes
       );
@@ -440,7 +508,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   function showTip(e: PointerEvent, l: Link) {
     const t = byId.get(`tpp:${l.tpp}`)!;
     const f = byId.get(`lfi:${l.lfi}`)!;
-    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} ${MODE_LABEL[mode]} · all calls split ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
+    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} ${label()} · all calls split ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
     tip.hidden = false;
     const r = host.getBoundingClientRect();
     const x = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4);
@@ -456,8 +524,8 @@ const behind = Object.entries(PLATFORM_CLIENTS)
       const total = view.links.reduce((a, l) => a + l.calls, 0);
       panel.innerHTML = `
         <p class="kicker">All participants</p>
-        <p class="big">${fmt(total)} <small>${MODE_LABEL[mode]}</small></p>
-        <p class="meta">${view.tpps.length} TPPs → ${view.lfis.length} LFI keys · ${view.links.length} pairs</p>
+        <p class="big">${fmt(total)} <small>${label()}</small></p>
+        <p class="meta">${view.tpps.filter((n) => n.calls > 0).length} TPPs → ${view.lfis.filter((n) => n.calls > 0).length} LFI keys · ${view.links.length} pairs</p>
         <p class="hint">Select a TPP or LFI in the chart, or use the menu above.</p>
         <h3>Largest pairs</h3>
         <ol class="rank">${top
@@ -478,11 +546,17 @@ const behind = Object.entries(PLATFORM_CLIENTS)
         .sort((a, b) => b.l.calls - a.l.calls);
       const max = rows[0]?.l.calls ?? 1;
       const kind = n.kind === 'insurer' ? 'insurer' : n.kind === 'bank' ? 'bank' : 'unmapped key';
+      const segName =
+        n.segment === 'retail'
+          ? ' · retail key'
+          : n.segment === 'business'
+            ? ' · business key'
+            : '';
       panel.innerHTML = `
-        <p class="kicker">${isTpp ? `TPP · ${n.status === 'live' ? 'go-live recorded' : 'no go-live recorded'}` : `LFI key · ${kind}`}</p>
+        <p class="kicker">${isTpp ? `TPP · ${n.status === 'live' ? 'go-live recorded' : 'no go-live recorded'}` : `LFI key · ${kind}${segName}`}</p>
         <h3 class="title">${esc(n.label)}</h3>
         ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
-        <p class="big">${fmt(n.calls)} <small>${MODE_LABEL[mode]} ${isTpp ? 'from this TPP' : 'to this LFI key'}</small></p>
+        <p class="big">${fmt(n.calls)} <small>${label()} ${isTpp ? 'from this TPP' : 'to this LFI key'}</small></p>
         <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
         ${isTpp && behind[n.id] ? `<div class="behind-link"><p>${esc(n.label)} calls for its business clients, and the log does not name them. <a href="#behind-${esc(n.id)}">Clients it has named in public</a></p><ul class="logo-row small">${behind[n.id].map((l) => `<li><img src="${esc(l.logo)}" alt="${esc(l.name)}" /></li>`).join('')}</ul></div>` : ''}
         <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
@@ -494,7 +568,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
           .join('')}</ol>`;
     }
     if (!view.links.length) {
-      panel.innerHTML = '<p class="hint">No TPP-to-LFI pairs in this snapshot.</p>';
+      panel.innerHTML = `<p class="hint">${mode === 'all' && seg === 'all' ? 'No TPP-to-LFI pairs in this snapshot.' : 'No pairs match these filters. Choose All calls or All LFI keys to widen the view.'}</p>`;
     }
     panel
       .querySelectorAll<HTMLButtonElement>('button[data-k]')
@@ -517,11 +591,17 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     else url.searchParams.delete('focus');
     if (mode !== 'all') url.searchParams.set('calls', mode);
     else url.searchParams.delete('calls');
+    if (seg !== 'all') url.searchParams.set('segment', seg);
+    else url.searchParams.delete('segment');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
 
   function setFocus(key: string | null) {
+    if (key && !byId.has(key)) key = null;
     focus = key;
+    select
+      .querySelectorAll<HTMLOptionElement>('option[value^="lfi:"]')
+      .forEach((o) => (o.disabled = !byId.has(o.value)));
     syncUrl();
     select.value = key ?? '';
     reset.disabled = !key;
@@ -530,13 +610,20 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     renderPanel();
     const n = key ? byId.get(key) : null;
     status.textContent = n
-      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} ${MODE_LABEL[mode]}`
-      : 'Showing all participants';
+      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} ${label()}`
+      : `Showing all participants: ${fmt(view.links.reduce((a, l) => a + l.calls, 0))} ${label()}`;
   }
 
   document.querySelectorAll<HTMLInputElement>('input[name="flows-mode"]').forEach((r) =>
     r.addEventListener('change', () => {
       mode = r.value;
+      setView();
+      setFocus(focus);
+    })
+  );
+  document.querySelectorAll<HTMLInputElement>('input[name="flows-seg"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      seg = r.value;
       setView();
       setFocus(focus);
     })
@@ -554,8 +641,15 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     mode = radio.value;
     setView();
   }
-  const initial = params.get('focus');
-  setFocus(initial && byId.has(initial) ? initial : null);
+  const segRadio = document.querySelector<HTMLInputElement>(
+    `input[name="flows-seg"][value="${CSS.escape(params.get('segment') ?? '')}"]`
+  );
+  if (segRadio) {
+    segRadio.checked = true;
+    seg = segRadio.value;
+    setView();
+  }
+  setFocus(params.get('focus'));
 </script>
 
 <style>
@@ -635,6 +729,35 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     opacity: 0.5;
     cursor: default;
   }
+  .flows-filters {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    margin: 0 0 var(--space-4);
+  }
+  @media (min-width: 64em) {
+    .flows-filters {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      align-items: start;
+    }
+  }
+  .flows-switches .flows-mode:last-child {
+    margin-bottom: 0;
+  }
+  .flows-notes {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .flows-notes .mode-note {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.75rem;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .flows-notes .seg-note summary {
+    flex-direction: column;
+    gap: 2px;
+  }
   .flows-mode {
     display: flex;
     flex-wrap: wrap;
@@ -693,6 +816,28 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--color-text-secondary);
+  }
+  .seg-note {
+    display: block;
+  }
+  .seg-note summary {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    cursor: pointer;
+  }
+  .seg-note summary u {
+    color: var(--color-link, var(--color-primary-600));
+    text-underline-offset: 3px;
+  }
+  .seg-note p {
+    margin: var(--space-2) 0 0;
+  }
+  @media (max-width: 600px) {
+    .seg-note summary {
+      flex-direction: column;
+      gap: 2px;
+    }
   }
   .mode-note b {
     flex: none;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import payload from '../../../data/watch/payload.json';
-import { buildFlowModel, titleCase } from '../tpp-lfi-flows';
+import entities from '../../../data/watch/entities.json';
+import { SEGMENT_KEYS, buildFlowModel, segmentOf, titleCase } from '../tpp-lfi-flows';
 
 type Tpp = [string, string, string | null, number, number];
 const source = (payload as unknown as { whatsLive: { tpps: Tpp[] } }).whatsLive.tpps;
@@ -84,5 +85,42 @@ describe('TPP-to-LFI flow model', () => {
 
   it('drops legal suffixes from unmapped TPP names', () => {
     expect(titleCase('ACME PAYMENTS P.J.S.C')).toBe('Acme Payments');
+  });
+
+  it('tags a segment only where the log shows the split', () => {
+    expect(segmentOf('uae-wioretail')).toBe('retail');
+    expect(segmentOf('uae-hsbcrt')).toBe('retail');
+    expect(segmentOf('uae-wiosme')).toBe('business');
+    expect(segmentOf('uae-hsbcws')).toBe('business');
+    // A bank's only key carries every customer, whatever its suffix.
+    expect(segmentOf('uae-adibrt')).toBe('unsplit');
+    expect(segmentOf('uae-mashrt')).toBe('unsplit');
+    expect(segmentOf('uae-enbdx')).toBe('unsplit');
+    expect(segmentOf('uae-aaic')).toBe('unsplit');
+    expect(segmentOf('uae-newbankrt')).toBe('unsplit');
+  });
+
+  it('pairs every retail-tagged bank key with a business key of the same bank', () => {
+    const logKeys = (entities as unknown as { logKeys: Record<string, { kind: string }> }).logKeys;
+    for (const [key, seg] of Object.entries(SEGMENT_KEYS)) {
+      expect(logKeys[key]?.kind, key).toBe('bank');
+      if (seg === 'retail' && !key.endsWith('retail')) {
+        const stem = key.replace(/rt$/, '');
+        expect(
+          Object.entries(SEGMENT_KEYS).some(([k, s]) => s === 'business' && k.startsWith(stem)),
+          key
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('splits every call into exactly one segment', () => {
+    const m = buildFlowModel();
+    const all = m.links.reduce((a, l) => a + l.calls, 0);
+    const { retail, business, unsplit } = m.segments;
+    expect(retail + business + unsplit).toBe(all);
+    const byHand = { retail: 0, business: 0, unsplit: 0 };
+    for (const l of m.links) byHand[SEGMENT_KEYS[l.lfi] ?? 'unsplit'] += l.calls;
+    expect(m.segments).toEqual(byHand);
   });
 });
