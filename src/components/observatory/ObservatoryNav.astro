@@ -1,29 +1,102 @@
 ---
-import { observatoryNavigation } from '@lib/observatory-navigation';
+/**
+ * Pill row at the top of every Observatory page. It reads the same groups as
+ * the header submenu, so names and order match. Activity and Directory are
+ * pills; Open data sits at the end as quieter links.
+ */
+import { observatoryMenu } from '@lib/observatory-navigation';
+import NavIcon from '@components/common/NavIcon.astro';
 interface Props {
   current?: string;
 }
 const { current } = Astro.props;
+const QUIET = 'Open data';
 ---
 
-<nav class="observatory-nav" aria-label="Observatory">
-  {observatoryNavigation.map(({ key, label, href }) => (
-    <a href={href} aria-current={current === key ? 'page' : undefined}>
-      {label}
-    </a>
+<nav class="observatory-nav" aria-label="Observatory" data-observatory-nav>
+  {observatoryMenu.map((group) => (
+    <div class:list={['group', { quiet: group.heading === QUIET }]}>
+      <span
+        class="group-label"
+        id={`observatory-nav-${group.heading.toLowerCase().replace(/\s+/g, '-')}`}
+      >
+        <NavIcon name={group.icon} size={14} />
+        {group.heading}
+      </span>
+      <ul aria-labelledby={`observatory-nav-${group.heading.toLowerCase().replace(/\s+/g, '-')}`}>
+        {group.links.map(({ key, label, pill, href }) => (
+          <li>
+            <a href={href} aria-current={current === key ? 'page' : undefined}>
+              {pill ?? label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   ))}
 </nav>
+
+<script>
+  // On narrow screens the row scrolls sideways; bring the current page into view.
+  document.querySelectorAll<HTMLElement>('[data-observatory-nav]').forEach((nav) => {
+    const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!current || nav.scrollWidth <= nav.clientWidth) return;
+    const navBox = nav.getBoundingClientRect();
+    const box = current.getBoundingClientRect();
+    nav.scrollLeft += box.left - navBox.left - (navBox.width - box.width) / 2;
+  });
+</script>
+
 <style>
   .observatory-nav {
+    box-sizing: border-box;
+    width: 100%;
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 8px 20px;
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px 16px;
   }
+  .group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .group.quiet {
+    margin-left: auto;
+  }
+  .group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+  .quiet .group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  ul {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   a {
+    display: block;
     color: var(--color-brand-ink);
     border: 1px solid var(--color-border);
     padding: 10px 14px;
@@ -31,6 +104,15 @@ const { current } = Astro.props;
     text-decoration: none;
     font-size: 0.85rem;
     font-weight: 600;
+    white-space: nowrap;
+  }
+  .quiet ul {
+    gap: 0;
+  }
+  .quiet a {
+    border-color: transparent;
+    font-weight: 500;
+    padding-inline: 10px;
   }
   a:hover,
   a[aria-current] {
@@ -40,5 +122,25 @@ const { current } = Astro.props;
   a:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 3px;
+  }
+
+  /* Narrow screens: one row that scrolls sideways, so the pills never stack
+     above the page. The fade on the right edge hints that there is more. */
+  @media (max-width: 1240px) {
+    .observatory-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      gap: 16px;
+      padding-right: 40px;
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+    .observatory-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .group.quiet {
+      margin-left: 0;
+    }
   }
 </style>

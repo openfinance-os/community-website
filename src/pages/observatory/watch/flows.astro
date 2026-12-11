@@ -1,0 +1,1229 @@
+---
+/**
+ * Who calls whom: which TPPs call which LFIs, by call volume. Pair counts come
+ * from the Nebras public API log via the weekly Watch job (whats_live.py ->
+ * payload.whatsLive.pairs); see src/lib/tpp-lfi-flows.ts.
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
+import { buildFlowModel } from '@lib/tpp-lfi-flows';
+import { longDate } from '@lib/observatory-visuals';
+import { PLATFORM_CLIENTS, clientLogos } from '@lib/tpp-clients';
+
+const model = buildFlowModel();
+const [from, to] = model.window.split(' to ');
+const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
+const tppLabel = new Map(model.tpps.map((t) => [t.id, t.label]));
+const lfiLabel = new Map(model.lfis.map((l) => [l.id, l.label]));
+const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
+const segTotal = model.segments.retail + model.segments.business + model.segments.unsplit;
+const segOfKey = new Map(model.lfis.map((l) => [l.id, l.segment]));
+const SEG_NAME = { retail: 'Retail', business: 'Business', unsplit: 'Not split' } as const;
+const segPct = (n: number) => {
+  const p = segTotal ? (n / segTotal) * 100 : 0;
+  return p === 0 ? '0%' : p >= 1 ? `${Math.round(p)}%` : '<1%';
+};
+const behind = Object.entries(PLATFORM_CLIENTS)
+  .filter(([id]) => tppLabel.has(id))
+  .map(([id, b]) => ({
+    id,
+    ...b,
+    logos: clientLogos(b),
+    calls: model.tpps.find((t) => t.id === id)!.calls,
+  }));
+---
+
+<PageLayout
+  title="Who calls whom — UAE Open Finance TPP and LFI traffic"
+  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over a rolling 30-day window, from the Nebras public API log."
+>
+  <ObservatoryNav current="flows" />
+  <main class="flows-page">
+    <header class="flows-head">
+      <p class="eyebrow">Ecosystem Watch · Adoption</p>
+      <h1>Who calls whom</h1>
+      <p class="lede">
+        Pick a TPP to see the LFIs it calls, or an LFI to see the TPPs calling it. Line width shows
+        the number of API calls between the pair from <time datetime={from}>{longDate(from)}</time>{' '}
+        to <time datetime={to}>{longDate(to)}</time>.
+      </p>
+      <p class="evidence">
+        Counts are calls to the Open Finance APIs in the Nebras public API log, any response code,
+        grouped by the TPP name and LFI key the log records. The log carries no environment label,
+        so traffic is not proof of commercial go-live; the{' '}
+        <a href="/observatory/watch/#adoption">What's Live table</a> covers that.
+        {unkeyed > 0 && (
+          <>
+            {' '}
+            {unkeyed.toLocaleString('en-US')} calls had no LFI key and are left out of the pairs.
+          </>
+        )}
+      </p>
+    </header>
+
+    <section class="flows-card" aria-labelledby="flows-title">
+      <div class="flows-toolbar">
+        <h2 id="flows-title">TPP → LFI calls, 30 days to {longDate(to)}</h2>
+        <div class="controls">
+          <label>
+            <span class="sr-only">Focus on a participant</span>
+            <select id="flows-select">
+              <option value="">All participants</option>
+              <optgroup label="TPPs">
+                {model.tpps.map((t) => (
+                  <option value={`tpp:${t.id}`}>{t.label}</option>
+                ))}
+              </optgroup>
+              <optgroup label="LFIs">
+                {model.lfis.map((l) => (
+                  <option value={`lfi:${l.id}`}>{l.label}</option>
+                ))}
+              </optgroup>
+            </select>
+          </label>
+          <button type="button" id="flows-reset" disabled>
+            Show all
+          </button>
+        </div>
+      </div>
+      <div class="flows-filters">
+        <fieldset class="flows-mode">
+          <legend>Show</legend>
+          {[
+            ['all', 'All calls'],
+            ['payment', 'Payment API calls'],
+            ['account-information', 'Data-sharing API calls'],
+            ['confirmation', 'Payee-check API calls'],
+          ].map(([v, t], i) => (
+            <label>
+              <input type="radio" name="flows-mode" value={v} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+          <details class="note-chip">
+            <summary>
+              <svg class="note-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M8 7v4.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <circle cx="8" cy="4.6" r="1" fill="currentColor" />
+              </svg>
+              API calls, not payments
+            </summary>
+            <div class="note-pop" role="note">
+              Each count is a call to an Open Finance API. One payment takes several calls (consent,
+              initiation, status checks), so payment calls are not a count of payments. The log has
+              no payment values or fees, so it cannot show what any pair earns.{' '}
+              <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
+            </div>
+          </details>
+        </fieldset>
+        <fieldset class="flows-mode">
+          <legend>Customer segment</legend>
+          {[
+            ['all', 'All LFI keys'],
+            ['retail', 'Retail keys'],
+            ['business', 'Business keys'],
+            ['unsplit', 'Not split'],
+          ].map(([v, t], i) => (
+            <label>
+              <input type="radio" name="flows-seg" value={v} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+          <details class="note-chip">
+            <summary>
+              <svg class="note-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M8 7v4.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <circle cx="8" cy="4.6" r="1" fill="currentColor" />
+              </svg>
+              Retail or business?
+            </summary>
+            <div class="note-pop" role="note">
+              <p>
+                <b>
+                  Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
+                  {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
+                  {segPct(model.segments.unsplit)}.
+                </b>
+              </p>
+              <p>
+                A few banks run separate retail and business servers, and the log keys them apart,
+                such as HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged
+                retail or business only where the log shows that split: the key name says so, or the
+                same bank also logs a business key. Every other key, including a bank's only key
+                (ADIB, Mashreq, Emirates NBD) and insurers, is not split and can carry any customer,
+                so its business share is not published. The business figure is therefore a floor,
+                not a measure of business use. A tag is the bank's own label, not a check of the
+                customer: a retail key can still serve sole traders. Some business keys are
+                unconfirmed in our mapping.
+              </p>
+            </div>
+          </details>
+        </fieldset>
+      </div>
+      <div class="flows-grid">
+        <div
+          class="flows-chart"
+          id="flows-chart"
+          data-model={JSON.stringify(model)}
+          data-behind={JSON.stringify(Object.fromEntries(behind.map((b) => [b.id, b.logos])))}
+        >
+          <div class="col-heads" aria-hidden="true">
+            <span>TPPs</span>
+            <span>LFIs</span>
+          </div>
+          <svg
+            id="flows-svg"
+            role="group"
+            aria-label="TPPs and the LFIs they called, as buttons. Select one to list its counterparts beside the chart; every pair is also in the table below."
+          ></svg>
+          <div class="flows-tip" id="flows-tip" hidden></div>
+        </div>
+        <aside class="flows-panel" id="flows-panel" aria-label="Selected participant">
+          <p class="hint">Turn on JavaScript to explore the chart, or use the table below.</p>
+        </aside>
+        <p class="sr-only" id="flows-status" role="status"></p>
+      </div>
+      <p class="flows-note">
+        Line widths are scaled to the largest pair on screen, so a small participant's lines stay
+        readable when it is selected; exact numbers are in the panel. Source:{' '}
+        <a href="https://nebras-open-finance.com/api/api-log-index.json">Nebras public API log</a>,
+        rebuilt each week by the Ecosystem Watch, snapshot of{' '}
+        <time datetime={model.asOf}>{longDate(model.asOf)}</time>.
+      </p>
+      {behind.map((b) => (
+        <section class="behind" id={`behind-${b.id}`} aria-labelledby={`behind-${b.id}-h`}>
+          <h2 id={`behind-${b.id}-h`}>Who is behind {b.tpp}?</h2>
+          <p>
+            {b.tpp} is a platform: it calls bank APIs for its own business clients, and the log
+            names only {b.tpp}. These are the clients it has named in public. An announcement does
+            not say how many of the {b.calls.toLocaleString('en-US')} calls a client makes, and
+            other clients may be unnamed.
+          </p>
+          <ul class="logo-row" aria-label={`Clients ${b.tpp} has named`}>
+            {b.logos.map((l) => (
+              <li>
+                <img src={l.logo} alt={l.name} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+          <ul class="behind-list">
+            {b.clients.map((c) => (
+              <li>
+                <b>{c.name}</b> <span>{c.what}</span>{' '}
+                <a href={c.url} rel="noopener">
+                  {c.source}, <time datetime={c.date}>{longDate(c.date)}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {b.other?.map((o) => (
+            <p class="behind-other">
+              {o.text}{' '}
+              <a href={o.url} rel="noopener">
+                {o.source}, <time datetime={o.date}>{longDate(o.date)}</time>
+              </a>
+            </p>
+          ))}
+          <p class="behind-checked">
+            Public announcements checked <time datetime={b.checked}>{longDate(b.checked)}</time>.
+          </p>
+        </section>
+      ))}
+      <details class="flows-table">
+        <summary>All {model.links.length} pairs as a table</summary>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">TPP</th>
+                <th scope="col">LFI key</th>
+                <th scope="col">Segment</th>
+                <th scope="col" class="num">
+                  Calls
+                </th>
+                <th scope="col">By API family</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.map((l) => (
+                <tr>
+                  <td>{tppLabel.get(l.tpp)}</td>
+                  <td>{lfiLabel.get(l.lfi)}</td>
+                  <td>{SEG_NAME[segOfKey.get(l.lfi) ?? 'unsplit']}</td>
+                  <td class="num">{l.calls.toLocaleString('en-US')}</td>
+                  <td>
+                    {Object.entries(l.families)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([f, c]) => `${f} ${c.toLocaleString('en-US')}`)
+                      .join(' · ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+</PageLayout>
+
+<script>
+  // Note chips: one open at a time; Escape or a click elsewhere closes them.
+  const chips = [...document.querySelectorAll<HTMLDetailsElement>('.note-chip')];
+  for (const d of chips)
+    d.addEventListener('toggle', () => {
+      if (d.open) for (const o of chips) if (o !== d) o.open = false;
+    });
+  document.addEventListener('click', (e) => {
+    for (const d of chips)
+      if (d.open && !(e.target instanceof Element && d.contains(e.target))) d.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const d of chips)
+      if (d.open) {
+        d.open = false;
+        d.querySelector('summary')?.focus();
+      }
+  });
+
+  type Node = {
+    id: string;
+    label: string;
+    fullName: string;
+    side: 'tpp' | 'lfi';
+    status?: string;
+    kind?: string;
+    confirmed?: boolean;
+    segment?: 'retail' | 'business' | 'unsplit';
+    unkeyed?: number;
+    calls: number;
+  };
+  type Link = {
+    tpp: string;
+    lfi: string;
+    calls: number;
+    /** All-family total; `calls` is the count for the selected view. */
+    total?: number;
+    families: Record<string, number>;
+  };
+  type Model = { tpps: Node[]; lfis: Node[]; links: Link[] };
+
+  const host = document.getElementById('flows-chart') as HTMLElement;
+  const svg = document.getElementById('flows-svg') as unknown as SVGSVGElement;
+  const tip = document.getElementById('flows-tip') as HTMLElement;
+  const panel = document.getElementById('flows-panel') as HTMLElement;
+  const select = document.getElementById('flows-select') as HTMLSelectElement;
+  const reset = document.getElementById('flows-reset') as HTMLButtonElement;
+  const model: Model = JSON.parse(host.dataset.model!);
+  const behind: Record<string, { name: string; logo: string }[]> = JSON.parse(
+    host.dataset.behind ?? '{}'
+  );
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = (n: number) => n.toLocaleString('en-US');
+  const compact = (n: number) =>
+    n >= 1e6
+      ? `${(n / 1e6).toFixed(1)}M`
+      : n >= 1e4
+        ? `${Math.round(n / 1e3)}k`
+        : n >= 1e3
+          ? `${(n / 1e3).toFixed(1)}k`
+          : String(n);
+  const pct = (a: number, b: number) => {
+    if (!b) return '0%';
+    const p = (a / b) * 100;
+    return p >= 10 ? `${Math.round(p)}%` : p >= 1 ? `${p.toFixed(1)}%` : '<1%';
+  };
+  const byId = new Map<string, Node>();
+  let mode = 'all';
+  let seg = 'all';
+  let view: Model = model;
+  const segOf = new Map(model.lfis.map((n) => [n.id, n.segment]));
+
+  /** Re-weight every pair and node by the selected API family and bank segment. */
+  function setView() {
+    const val = (l: Link) => (mode === 'all' ? l.calls : (l.families[mode] ?? 0));
+    const inSeg = (lfi: string) => seg === 'all' || segOf.get(lfi) === seg;
+    const links = model.links
+      .filter((l) => inSeg(l.lfi))
+      .map((l) => ({ ...l, total: l.calls, calls: val(l) }))
+      .filter((l) => l.calls > 0);
+    const sum = new Map<string, number>();
+    for (const l of links) {
+      sum.set(`tpp:${l.tpp}`, (sum.get(`tpp:${l.tpp}`) ?? 0) + l.calls);
+      sum.set(`lfi:${l.lfi}`, (sum.get(`lfi:${l.lfi}`) ?? 0) + l.calls);
+    }
+    const whole = mode === 'all' && seg === 'all';
+    const node = (side: string) => (n: Node) =>
+      whole ? n : { ...n, calls: sum.get(`${side}:${n.id}`) ?? 0, unkeyed: 0 };
+    view = {
+      tpps: model.tpps.map(node('tpp')),
+      lfis: model.lfis.filter((n) => inSeg(n.id)).map(node('lfi')),
+      links,
+    };
+    byId.clear();
+    view.tpps.forEach((n) => byId.set(`tpp:${n.id}`, n));
+    view.lfis.forEach((n) => byId.set(`lfi:${n.id}`, n));
+  }
+  const MODE_LABEL: Record<string, string> = {
+    all: 'calls',
+    payment: 'payment API calls',
+    'account-information': 'data-sharing API calls',
+    confirmation: 'payee-check API calls',
+  };
+  const SEG_SUFFIX: Record<string, string> = {
+    all: '',
+    retail: ' to retail keys',
+    business: ' to business keys',
+    unsplit: ' to keys not split by segment',
+  };
+  /** What the numbers count under the current switches, e.g. "payment API calls to business keys". */
+  const label = () => MODE_LABEL[mode] + SEG_SUFFIX[seg];
+  setView();
+
+  let focus: string | null = null;
+
+  function el<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    parent?: Element
+  ) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    parent?.appendChild(e);
+    return e;
+  }
+
+  function related(key: string | null) {
+    if (!key) return view.links;
+    const cut = key.indexOf(':');
+    const side = key.slice(0, cut);
+    const id = key.slice(cut + 1);
+    return view.links.filter((l) => (side === 'tpp' ? l.tpp : l.lfi) === id);
+  }
+
+  /** Shorten a label to fit its column; the full name stays in a <title>. */
+  function fit(text: string, px: number, size: number) {
+    const max = Math.max(4, Math.floor(px / (size * 0.56)));
+    return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+  }
+
+  function draw() {
+    const W = Math.max(320, host.clientWidth);
+    const narrow = W < 560;
+    const ROW = narrow ? 40 : 38;
+    const labelW = narrow ? Math.round(W * 0.35) : Math.min(200, Math.round(W * 0.24));
+    const x1 = labelW;
+    const x2 = W - labelW;
+    const rows = Math.max(view.tpps.length, view.lfis.length);
+    const H = rows * ROW + 8;
+    const yT = (i: number) => 4 + ((rows - view.tpps.length) / 2 + i + 0.5) * ROW;
+    const yL = (i: number) => 4 + ((rows - view.lfis.length) / 2 + i + 0.5) * ROW;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.replaceChildren();
+    svg.classList.toggle('narrow', narrow);
+
+    const tIdx = new Map(view.tpps.map((n, i) => [n.id, i]));
+    const lIdx = new Map(view.lfis.map((n, i) => [n.id, i]));
+    const live = related(focus);
+    const liveSet = new Set(live);
+    const scaleMax = Math.max(1, ...live.map((l) => l.calls));
+    const maxW = focus ? (narrow ? 14 : 20) : narrow ? 12 : 16;
+    const width = (c: number) => Math.max(1.25, Math.sqrt(c / scaleMax) * maxW);
+
+    const links = el('g', { class: 'links' }, svg);
+    // Draw thin lines first so thick ones sit on top of them.
+    [...view.links]
+      .sort((a, b) => Number(liveSet.has(a)) - Number(liveSet.has(b)) || a.calls - b.calls)
+      .forEach((l) => {
+        const ya = yT(tIdx.get(l.tpp)!);
+        const yb = yL(lIdx.get(l.lfi)!);
+        const mx = (x1 + x2) / 2;
+        const on = liveSet.has(l);
+        const p = el(
+          'path',
+          {
+            d: `M${x1 + 8},${ya} C${mx},${ya} ${mx},${yb} ${x2 - 8},${yb}`,
+            class: `link${focus ? (on ? ' on' : ' off') : ''}`,
+            'stroke-width': on ? width(l.calls).toFixed(2) : 1,
+          },
+          links
+        );
+        if (on) {
+          p.addEventListener('pointermove', (e) => showTip(e as PointerEvent, l));
+          p.addEventListener('pointerleave', () => (tip.hidden = true));
+          p.addEventListener('click', () =>
+            setFocus(focus?.startsWith('tpp') ? `lfi:${l.lfi}` : `tpp:${l.tpp}`)
+          );
+        }
+      });
+
+    const share = new Map<string, Link>();
+    if (focus)
+      live.forEach((l) => share.set(focus!.startsWith('tpp') ? `lfi:${l.lfi}` : `tpp:${l.tpp}`, l));
+
+    const nodes = el('g', { class: 'nodes' }, svg);
+    const drawNode = (n: Node, y: number, side: 'tpp' | 'lfi') => {
+      const key = `${side}:${n.id}`;
+      const isFocus = focus === key;
+      const link = share.get(key);
+      const dim = (focus && !isFocus && !link) || n.calls === 0;
+      const g = el(
+        'g',
+        {
+          class: `node ${side}${isFocus ? ' focus' : ''}${dim ? ' dim' : ''}`,
+          tabindex: 0,
+          role: 'button',
+          'aria-pressed': String(isFocus),
+          'data-key': key,
+          'aria-label': `${side === 'tpp' ? 'TPP' : 'LFI'} ${n.fullName}, ${fmt(n.calls)} ${label()}${link ? `, ${fmt(link.calls)} with the selected participant` : ''}`,
+        },
+        nodes
+      );
+      const left = side === 'tpp';
+      const boxX = left ? 0 : x2;
+      el(
+        'rect',
+        { x: boxX, y: y - ROW / 2 + 3, width: labelW, height: ROW - 6, rx: 6, class: 'hit' },
+        g
+      );
+      el('circle', { cx: left ? x1 + 4 : x2 - 4, cy: y, r: 4, class: 'dot' }, g);
+      const tx = left ? x1 - 10 : x2 + 10;
+      const name = el(
+        'text',
+        { x: tx, y: y - 2, 'text-anchor': left ? 'end' : 'start', class: 'name' },
+        g
+      );
+      name.textContent = fit(n.label, labelW - 18, narrow ? 12 : 13);
+      if (name.textContent !== n.label) el('title', {}, name).textContent = n.label;
+      const sub = el(
+        'text',
+        { x: tx, y: y + 12, 'text-anchor': left ? 'end' : 'start', class: 'sub' },
+        g
+      );
+      sub.textContent = link
+        ? `${compact(link.calls)} · ${pct(link.calls, byId.get(focus!)!.calls)}`
+        : `${compact(n.calls)}${side === 'lfi' && n.confirmed === false ? ' · unconfirmed key' : ''}`;
+      g.addEventListener('click', () => setFocus(isFocus ? null : key));
+      g.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        if (k === 'Enter' || k === ' ') {
+          e.preventDefault();
+          setFocus(isFocus ? null : key);
+        }
+      });
+    };
+    view.tpps.forEach((n, i) => drawNode(n, yT(i), 'tpp'));
+    view.lfis.forEach((n, i) => drawNode(n, yL(i), 'lfi'));
+  }
+
+  const FAMILY: Record<string, string> = {
+    'account-information': 'data',
+    payment: 'payments',
+    confirmation: 'CoP',
+    product: 'product',
+    atm: 'ATM',
+    insurance: 'insurance',
+  };
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const familyLine = (l: Link) =>
+    Object.entries(l.families)
+      .sort((a, b) => b[1] - a[1])
+      .map(([f, c]) => `${FAMILY[f] ?? esc(f)} ${pct(c, l.total ?? l.calls)}`)
+      .join(' · ');
+
+  function showTip(e: PointerEvent, l: Link) {
+    const t = byId.get(`tpp:${l.tpp}`)!;
+    const f = byId.get(`lfi:${l.lfi}`)!;
+    tip.innerHTML = `<b>${esc(t.label)} → ${esc(f.label)}</b><span>${fmt(l.calls)} ${label()} · all calls split ${familyLine(l)}</span><span>${pct(l.calls, t.calls)} of ${esc(t.label)}'s calls · ${pct(l.calls, f.calls)} of ${esc(f.label)}'s inbound</span>`;
+    tip.hidden = false;
+    const r = host.getBoundingClientRect();
+    const x = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4);
+    tip.style.left = `${Math.max(4, x)}px`;
+    tip.style.top = `${e.clientY - r.top + 14}px`;
+  }
+
+  const bar = (v: number, max: number) => `<i style="width:${((v / max) * 100).toFixed(1)}%"></i>`;
+
+  function renderPanel() {
+    if (!focus) {
+      const top = [...view.links].sort((a, b) => b.calls - a.calls).slice(0, 6);
+      const total = view.links.reduce((a, l) => a + l.calls, 0);
+      panel.innerHTML = `
+        <p class="kicker">All participants</p>
+        <p class="big">${fmt(total)} <small>${label()}</small></p>
+        <p class="meta">${view.tpps.filter((n) => n.calls > 0).length} TPPs → ${view.lfis.filter((n) => n.calls > 0).length} LFI keys · ${view.links.length} pairs</p>
+        <p class="hint">Select a TPP or LFI in the chart, or use the menu above.</p>
+        <h3>Largest pairs</h3>
+        <ol class="rank">${top
+          .map(
+            (l) =>
+              `<li><button type="button" data-k="${esc(`tpp:${l.tpp}`)}"><span>${esc(byId.get(`tpp:${l.tpp}`)!.label)} → ${esc(byId.get(`lfi:${l.lfi}`)!.label)}</span><b>${fmt(l.calls)}</b><em>${familyLine(l)}</em>${bar(l.calls, top[0].calls)}</button></li>`
+          )
+          .join('')}</ol>`;
+    } else {
+      const n = byId.get(focus)!;
+      const isTpp = focus.startsWith('tpp');
+      const rows = related(focus)
+        .map((l) => ({
+          l,
+          other: byId.get(isTpp ? `lfi:${l.lfi}` : `tpp:${l.tpp}`)!,
+          k: isTpp ? `lfi:${l.lfi}` : `tpp:${l.tpp}`,
+        }))
+        .sort((a, b) => b.l.calls - a.l.calls);
+      const max = rows[0]?.l.calls ?? 1;
+      const kind = n.kind === 'insurer' ? 'insurer' : n.kind === 'bank' ? 'bank' : 'unmapped key';
+      const segName =
+        n.segment === 'retail'
+          ? ' · retail key'
+          : n.segment === 'business'
+            ? ' · business key'
+            : '';
+      panel.innerHTML = `
+        <p class="kicker">${isTpp ? `TPP · ${n.status === 'live' ? 'go-live recorded' : 'no go-live recorded'}` : `LFI key · ${kind}${segName}`}</p>
+        <h3 class="title">${esc(n.label)}</h3>
+        ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
+        <p class="big">${fmt(n.calls)} <small>${label()} ${isTpp ? 'from this TPP' : 'to this LFI key'}</small></p>
+        <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
+        ${isTpp && behind[n.id] ? `<div class="behind-link"><p>${esc(n.label)} calls for its business clients, and the log does not name them. <a href="#behind-${esc(n.id)}">Clients it has named in public</a></p><ul class="logo-row small">${behind[n.id].map((l) => `<li><img src="${esc(l.logo)}" alt="${esc(l.name)}" /></li>`).join('')}</ul></div>` : ''}
+        <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
+        <ol class="rank">${rows
+          .map(
+            ({ l, other, k }) =>
+              `<li><button type="button" data-k="${esc(k)}"><span>${esc(other.label)}</span><b>${fmt(l.calls)} <small>${pct(l.calls, n.calls)}</small></b><em>${familyLine(l)}</em>${bar(l.calls, max)}</button></li>`
+          )
+          .join('')}</ol>`;
+    }
+    if (!view.links.length) {
+      panel.innerHTML = `<p class="hint">${mode === 'all' && seg === 'all' ? 'No TPP-to-LFI pairs in this snapshot.' : 'No pairs match these filters. Choose All calls or All LFI keys to widen the view.'}</p>`;
+    }
+    panel
+      .querySelectorAll<HTMLButtonElement>('button[data-k]')
+      .forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.k!)));
+  }
+
+  const status = document.getElementById('flows-status') as HTMLElement;
+
+  /** Redraw, keeping keyboard focus on the same chart node if it had it. */
+  function redraw() {
+    const had = (document.activeElement as Element | null)?.getAttribute?.('data-key');
+    draw();
+    if (had) svg.querySelector<SVGGElement>(`[data-key="${CSS.escape(had)}"]`)?.focus();
+  }
+
+  /** Mirror focus and call type in the address bar, so the view can be shared as a link. */
+  function syncUrl() {
+    const url = new URL(location.href);
+    if (focus) url.searchParams.set('focus', focus);
+    else url.searchParams.delete('focus');
+    if (mode !== 'all') url.searchParams.set('calls', mode);
+    else url.searchParams.delete('calls');
+    if (seg !== 'all') url.searchParams.set('segment', seg);
+    else url.searchParams.delete('segment');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+
+  function setFocus(key: string | null) {
+    if (key && !byId.has(key)) key = null;
+    focus = key;
+    select
+      .querySelectorAll<HTMLOptionElement>('option[value^="lfi:"]')
+      .forEach((o) => (o.disabled = !byId.has(o.value)));
+    syncUrl();
+    select.value = key ?? '';
+    reset.disabled = !key;
+    tip.hidden = true;
+    redraw();
+    renderPanel();
+    const n = key ? byId.get(key) : null;
+    status.textContent = n
+      ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} ${label()}`
+      : `Showing all participants: ${fmt(view.links.reduce((a, l) => a + l.calls, 0))} ${label()}`;
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="flows-mode"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      mode = r.value;
+      setView();
+      setFocus(focus);
+    })
+  );
+  document.querySelectorAll<HTMLInputElement>('input[name="flows-seg"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      seg = r.value;
+      setView();
+      setFocus(focus);
+    })
+  );
+  select.addEventListener('change', () => setFocus(select.value || null));
+  reset.addEventListener('click', () => setFocus(null));
+  new ResizeObserver(() => redraw()).observe(host);
+  const params = new URLSearchParams(location.search);
+  const initialMode = params.get('calls');
+  const radio = document.querySelector<HTMLInputElement>(
+    `input[name="flows-mode"][value="${CSS.escape(initialMode ?? '')}"]`
+  );
+  if (radio) {
+    radio.checked = true;
+    mode = radio.value;
+    setView();
+  }
+  const segRadio = document.querySelector<HTMLInputElement>(
+    `input[name="flows-seg"][value="${CSS.escape(params.get('segment') ?? '')}"]`
+  );
+  if (segRadio) {
+    segRadio.checked = true;
+    seg = segRadio.value;
+    setView();
+  }
+  setFocus(params.get('focus'));
+</script>
+
+<style>
+  .flows-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-4) var(--space-16);
+    color: var(--color-text);
+  }
+  .flows-head {
+    padding: var(--space-6) 0 var(--space-6);
+    max-width: 860px;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 0 0 var(--space-3);
+  }
+  .lede {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  .evidence {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .flows-card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+  }
+  .flows-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+  }
+  .flows-toolbar h2 {
+    font-size: 1rem;
+    margin: 0;
+  }
+  .controls {
+    display: flex;
+    gap: var(--space-2);
+  }
+  select,
+  #flows-reset {
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  #flows-reset {
+    cursor: pointer;
+  }
+  #flows-reset:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .flows-filters {
+    margin: 0 0 var(--space-4);
+  }
+  .flows-filters .flows-mode:last-child {
+    margin-bottom: 0;
+  }
+  .note-chip {
+    position: relative;
+  }
+  .note-chip summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    list-style: none;
+  }
+  .note-chip summary::-webkit-details-marker {
+    display: none;
+  }
+  .note-chip summary:hover,
+  .note-chip[open] summary {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .note-chip summary:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+  .note-i {
+    flex: none;
+  }
+  .note-pop {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(26rem, calc(100vw - 2rem));
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary-500);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  @media (max-width: 600px) {
+    .flows-filters .flows-mode {
+      position: relative;
+    }
+    .note-chip {
+      position: static;
+    }
+    .note-pop {
+      top: 100%;
+      right: 0;
+      width: auto;
+    }
+  }
+  .note-pop p {
+    margin: 0;
+  }
+  .note-pop p + p {
+    margin-top: var(--space-2);
+  }
+  .note-pop b {
+    color: var(--color-text);
+  }
+  .flows-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+  .flows-mode legend {
+    float: left;
+    margin-right: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-mode label {
+    position: relative;
+  }
+  .flows-mode input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .flows-mode span {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .flows-mode input:checked + span {
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+    color: #fff;
+  }
+  .flows-mode input:focus-visible + span {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+  .flows-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .flows-chart {
+    position: relative;
+    min-width: 0;
+  }
+  .col-heads {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-2);
+  }
+  #flows-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  #flows-svg :global(.link) {
+    fill: none;
+    stroke: var(--color-primary-500);
+    stroke-opacity: 0.32;
+    stroke-linecap: round;
+    transition: stroke-opacity 0.15s;
+  }
+  #flows-svg :global(.link.on) {
+    stroke-opacity: 0.78;
+    cursor: pointer;
+  }
+  #flows-svg :global(.link.on:hover) {
+    stroke-opacity: 1;
+  }
+  #flows-svg :global(.link.off) {
+    stroke: var(--color-text-secondary);
+    stroke-opacity: 0.08;
+  }
+  #flows-svg :global(.node) {
+    cursor: pointer;
+    outline: none;
+  }
+  #flows-svg :global(.node .hit) {
+    fill: transparent;
+  }
+  #flows-svg :global(.node:hover .hit),
+  #flows-svg :global(.node:focus-visible .hit) {
+    fill: var(--color-soft);
+  }
+  #flows-svg :global(.node:focus-visible .hit) {
+    stroke: var(--color-primary-500);
+    stroke-width: 2;
+  }
+  #flows-svg :global(.node.focus .hit) {
+    fill: var(--color-primary-50);
+    stroke: var(--color-primary-500);
+    stroke-width: 1.5;
+  }
+  #flows-svg :global(.node .dot) {
+    fill: var(--color-card);
+    stroke: var(--color-primary-500);
+    stroke-width: 2;
+  }
+  #flows-svg :global(.node.focus .dot) {
+    fill: var(--color-primary-500);
+  }
+  #flows-svg :global(.name) {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--color-text);
+  }
+  #flows-svg:global(.narrow) :global(.name) {
+    font-size: 12px;
+  }
+  #flows-svg :global(.sub) {
+    font-size: 11px;
+    fill: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  #flows-svg :global(.node.dim) {
+    opacity: 0.55;
+  }
+  .flows-tip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 260px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 6px 24px #0000001f;
+  }
+  .flows-tip[hidden] {
+    display: none;
+  }
+  .flows-tip :global(span) {
+    color: var(--color-text-secondary);
+  }
+  .flows-panel {
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--space-5);
+    min-height: 300px;
+  }
+  .flows-panel :global(.kicker) {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.title) {
+    font-size: 1.375rem;
+    margin: 4px 0 0;
+    letter-spacing: -0.02em;
+  }
+  .flows-panel :global(.big) {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin: var(--space-2) 0 0;
+  }
+  .flows-panel :global(.big small) {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.meta),
+  .flows-panel :global(.hint) {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(h3:not(.title)) {
+    margin: var(--space-5) 0 var(--space-2);
+    font-size: 0.8125rem;
+  }
+  .flows-panel :global(.rank em) {
+    grid-column: 1 / -1;
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.rank) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .flows-panel :global(.rank button) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--color-text);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    text-align: left;
+    cursor: pointer;
+  }
+  .flows-panel :global(.rank button:hover) {
+    background: var(--color-soft);
+  }
+  .flows-panel :global(.rank b) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .flows-panel :global(.rank b small) {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.rank i) {
+    grid-column: 1 / -1;
+    display: block;
+    height: 4px;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-primary-500);
+  }
+  .flows-note {
+    margin: var(--space-5) 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.behind-link) {
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--color-primary-500);
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .flows-panel :global(.behind-link p) {
+    margin: 0;
+  }
+  .logo-row,
+  .flows-panel :global(.logo-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logo-row li,
+  .flows-panel :global(.logo-row li) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin: 0;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+  }
+  .logo-row img,
+  .flows-panel :global(.logo-row img) {
+    display: block;
+    height: 20px;
+    width: auto;
+  }
+  .flows-panel :global(.logo-row.small) {
+    margin: var(--space-2) 0 0;
+  }
+  .flows-panel :global(.logo-row.small li) {
+    height: 32px;
+    padding: 0 var(--space-3);
+  }
+  .flows-panel :global(.logo-row.small img) {
+    height: 14px;
+  }
+  .behind {
+    margin-top: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    scroll-margin-top: 6rem;
+  }
+  .behind h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.125rem;
+  }
+  .behind p,
+  .behind li {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .behind-list {
+    margin: var(--space-3) 0;
+    padding-left: 1.1rem;
+  }
+  .behind li {
+    margin-bottom: var(--space-2);
+  }
+  .behind li b {
+    color: var(--color-text);
+  }
+  .behind-other,
+  .behind-checked {
+    margin: var(--space-2) 0 0;
+  }
+  .behind-checked {
+    font-size: 0.75rem !important;
+  }
+  .flows-table {
+    margin-top: var(--space-4);
+    font-size: 0.8125rem;
+  }
+  .flows-table summary {
+    cursor: pointer;
+    color: var(--color-brand-ink);
+    font-weight: 500;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    margin-top: var(--space-3);
+  }
+  .flows-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .flows-table th,
+  .flows-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .flows-table th {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .flows-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 860px) {
+    .flows-grid {
+      grid-template-columns: 1fr;
+    }
+    .flows-panel {
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-4) 0 0;
+      min-height: 0;
+    }
+    .flows-card {
+      padding: var(--space-4);
+    }
+  }
+</style>

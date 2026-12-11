@@ -151,9 +151,7 @@ test('homepage strip and nav expose the newsletter and Slack invite', async ({ p
   await expect(homeSlack).toHaveText(/Join the Slack/);
   const navSlack = page.locator('a[data-slack-join="nav"]').first();
   await expect(navSlack).toHaveAttribute('href', slackUrl);
-  await expect(
-    page.locator('nav[aria-label="Main navigation"] a[href="/newsletter"]')
-  ).toBeVisible();
+  await expect(page.locator('header.header .header-actions a[href="/newsletter"]')).toBeVisible();
 });
 
 test('footer and news forms post to Buttondown with a source tag', async ({ page }) => {
@@ -255,9 +253,7 @@ test('confirmed subscribers land on a noindex welcome page', async ({ page }) =>
   ).toHaveAttribute('href', '/observatory');
   const archive = page.locator('main').getByRole('link', { name: /Newsletter archive/ });
   await expect(archive).toHaveAttribute('href', '/newsletter/archive');
-  await expect(
-    page.locator('nav[aria-label="Main navigation"] a[href="/newsletter"]')
-  ).toBeVisible();
+  await expect(page.locator('header.header .header-actions a[href="/newsletter"]')).toBeVisible();
   await expect(page.locator('a[href="/newsletter/welcome"]')).toHaveCount(0);
 });
 

@@ -52,7 +52,7 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/global/eu/', 'Global perspective', 'PSD2, PSD3 and FiDA, compared with the UAE'],
   ['/global/gcc/', 'Global perspective', 'Open Finance across the GCC'],
   ['/news/', 'News', 'UAE Open Finance news, curated by the community'],
-  ['/updates/', 'Updates', 'What changed across UAE Open Finance'],
+  ['/updates/', 'News', 'What changed across UAE Open Finance'],
   ['/data-sandbox/', 'Data Sandbox', 'See the data before you build on it'],
   ['/commons/', 'Commons', 'Shared insights, references and tools'],
   ['/community/', 'Community', 'Build UAE Open Finance in the open'],

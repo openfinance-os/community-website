@@ -57,6 +57,9 @@ API = [
     {"date": "2026-10-30", "tppname": "OLD TPP", "lfinamekey": "k1", "url": "open-finance/payment/v2.1/payments", "totalapicalls": 9},
     {"date": "2026-11-20", "tppname": "FUTURE LTD", "lfinamekey": "k1", "url": "open-finance/account-information/v2.1/accounts", "totalapicalls": 1},
     {"date": "2026-11-20", "tppname": None, "lfinamekey": "k1", "url": "open-finance/payment/v2.1/payments", "totalapicalls": 7},
+    {"date": "2026-11-28", "tppname": "TPP ONE LTD", "lfinamekey": "k2", "url": "open-finance/account-information/v2.1/accounts", "totalapicalls": 4},
+    {"date": "2026-11-28", "tppname": "TPP ONE LTD", "lfinamekey": "k1", "url": "open-finance/account-information/v2.1/balances", "totalapicalls": 2},
+    {"date": "2026-11-28", "tppname": "TPP ONE LTD", "lfinamekey": None, "url": "open-finance/payment/v2.1/payments", "totalapicalls": 1},
     {"date": "2026-11-20", "tppname": "AUTH ONLY", "lfinamekey": "k1", "url": "auth/x/doConfirm", "totalapicalls": 3},
 ]
 PAY = [{"date": "2026-11-29", "tppname": "TPP ONE LTD", "lfinamekey": "k1", "paymentconsenttype": "SingleInstantPayment", "count": 4}]
@@ -92,6 +95,13 @@ check("diff flags a TPP entering the window", any(c.startswith("TPP enters 30-da
 check("no diff against itself", wl.diff(s, s), [])
 blk = wl.payload_block(s)
 check("payload block row shape", blk["lfis"][0][:4], ["A Retail", "Bank A", "live", "2025-12-22"])
+check("per-LFI pairs by family, keyless rows left out", t["TPP ONE LTD"]["pairs"],
+      {"k1": {"account-information": 2, "payment": 5}, "k2": {"account-information": 4}})
+check("TPP total still counts keyless rows", t["TPP ONE LTD"]["requests"], 12)
+check("payload pairs rows, largest first per TPP",
+      [r for r in blk["pairs"] if r[0] == "TPP ONE LTD"],
+      [["TPP ONE LTD", "k1", 7, {"account-information": 2, "payment": 5}],
+       ["TPP ONE LTD", "k2", 4, {"account-information": 4}]])
 
 if FAILED:
     print(f"\n{len(FAILED)} whats_live test(s) FAILED")
