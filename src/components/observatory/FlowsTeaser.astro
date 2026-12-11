@@ -1,0 +1,194 @@
+---
+/**
+ * Pointer to the Who calls whom explorer, shown near the top of the production
+ * Observatory page. Same source and caveats as the explorer: pair counts from
+ * the Nebras public API log (payload.whatsLive.pairs), any response code, no
+ * environment label. See src/lib/tpp-lfi-flows.ts.
+ */
+import { buildFlowModel } from '@lib/tpp-lfi-flows';
+import { longDate } from '@lib/observatory-visuals';
+
+const model = buildFlowModel();
+const [from, to] = model.window.split(' to ');
+const n = (value: number) => value.toLocaleString('en-US');
+const tppLabel = new Map(model.tpps.map((t) => [t.id, t.label]));
+const lfiLabel = new Map(model.lfis.map((l) => [l.id, l.label]));
+const top = [...model.links].sort((a, b) => b.calls - a.calls).slice(0, 4);
+const peak = top[0]?.calls ?? 0;
+---
+
+{top.length > 0 && (
+  <section class="flows-teaser" aria-labelledby="flows-teaser-title">
+    <div class="copy">
+      <span class="eyebrow">Ecosystem Watch · who calls whom</span>
+      <h2 id="flows-teaser-title">
+        {model.tpps.length} TPPs called {model.lfis.length} banks and insurers in the public API log
+      </h2>
+      <p class="window">
+        {model.links.length} TPP and LFI pairs, <time datetime={from}>{longDate(from)}</time> to{' '}
+        <time datetime={to}>{longDate(to)}</time>.
+      </p>
+      <a class="cta" href="/observatory/watch/flows/">
+        See who calls whom <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="pairs">
+      <h3>Busiest pairs by logged calls</h3>
+      <ol>
+        {top.map((link) => (
+          <li>
+            <span class="pair">
+              {tppLabel.get(link.tpp) ?? link.tpp} <span aria-hidden="true">→</span>
+              <span class="sr-only"> calling </span> {lfiLabel.get(link.lfi) ?? link.lfi}
+            </span>
+            <b>{n(link.calls)}</b>
+            <span class="bar" aria-hidden="true">
+              <i style={`width:${Math.max(2, (link.calls / peak) * 100).toFixed(1)}%`} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="note">
+        Calls in the Nebras public API log, any response code. The log carries no environment label,
+        so traffic is not proof of commercial go-live.
+      </p>
+    </div>
+  </section>
+)}
+
+<style>
+  .flows-teaser {
+    max-width: 1168px;
+    margin: var(--space-10) auto 0;
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-6) var(--space-10);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+  }
+
+  @media (max-width: 1200px) {
+    .flows-teaser {
+      margin-inline: var(--space-4);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .flows-teaser {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: center;
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent-500, #c9811f);
+  }
+
+  h2 {
+    margin-top: var(--space-3);
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .window {
+    margin-top: var(--space-3);
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-4);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-brand-ink);
+    color: var(--color-surface);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cta:hover {
+    color: var(--color-surface);
+    opacity: 0.88;
+    text-decoration: none;
+  }
+
+  .cta:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 3px;
+  }
+
+  h3 {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  ol {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px var(--space-3);
+    align-items: baseline;
+    font-size: 0.875rem;
+    color: var(--color-text);
+  }
+
+  li b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    display: block;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--color-soft);
+    overflow: hidden;
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-primary-500);
+  }
+
+  .note {
+    margin-top: var(--space-4);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+</style>
