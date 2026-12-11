@@ -24,6 +24,8 @@ export interface FlowNode {
   kind?: string;
   status?: string;
   confirmed?: boolean;
+  /** LFI only: the customer segment the log key's own name gives. */
+  segment?: Segment;
   calls: number;
   /** TPP only: calls in the window that carry no LFI key. */
   unkeyed?: number;
@@ -36,6 +38,36 @@ export interface FlowLink {
   families: Record<string, number>;
 }
 
+/**
+ * Some banks run separate authorisation servers for retail and business
+ * customers, and the log keys them apart. A key is tagged only where the split
+ * is visible in the log itself: the key name says retail or names a business
+ * segment, or the same bank also logs a business-named key beside it (HSBC,
+ * CBD, ADCB). Every other key, including a bank's only key (ADIB, Mashreq,
+ * DIB, Emirates NBD), insurers and unmapped keys, is `unsplit`: it can carry
+ * any customer, so its business share is not published. A segment tag is the
+ * bank's own label, not a check of who the customer is.
+ */
+export type Segment = 'retail' | 'business' | 'unsplit';
+
+export const SEGMENT_KEYS: Record<string, Exclude<Segment, 'unsplit'>> = {
+  'uae-fabretail': 'retail',
+  'uae-wioretail': 'retail',
+  'uae-scretail': 'retail',
+  'uae-hsbcrt': 'retail',
+  'uae-cbdrt': 'retail',
+  'uae-adcbrt': 'retail',
+  'uae-fabbusiness': 'business',
+  'uae-wiosme': 'business',
+  'uae-hsbcws': 'business',
+  'uae-cbdcorp': 'business',
+  'uae-adcbsme': 'business',
+};
+
+export function segmentOf(key: string): Segment {
+  return SEGMENT_KEYS[key] ?? 'unsplit';
+}
+
 export interface FlowModel {
   asOf: string;
   window: string;
@@ -43,6 +75,8 @@ export interface FlowModel {
   tpps: FlowNode[];
   lfis: FlowNode[];
   links: FlowLink[];
+  /** Calls per segment across all pairs. */
+  segments: Record<Segment, number>;
 }
 
 interface Entity {
@@ -141,10 +175,14 @@ export function buildFlowModel(
         side: 'lfi' as const,
         kind: e?.kind ?? 'unknown',
         confirmed: e?.confirmed ?? false,
+        segment: segmentOf(key),
         calls,
       };
     })
     .sort((a, b) => b.calls - a.calls);
 
-  return { asOf: wl.asOf, window: wl.tppWindow, source: wl.source, tpps, lfis, links };
+  const segments: Record<Segment, number> = { retail: 0, business: 0, unsplit: 0 };
+  for (const n of lfis) segments[n.segment!] += n.calls;
+
+  return { asOf: wl.asOf, window: wl.tppWindow, source: wl.source, tpps, lfis, links, segments };
 }
