@@ -6,6 +6,7 @@ import {
   formatDay,
   formatMoney,
   humanise,
+  profileExamples,
   samplePersonas,
   sampleSource,
 } from '../sandbox-samples';
@@ -59,6 +60,37 @@ describe('sandbox samples', () => {
     expect(humanise('CurrentAccount')).toBe('Current account');
     expect(humanise('POS')).toBe('POS');
     expect(humanise(undefined)).toBe('Not provided');
+  });
+});
+
+describe('profile comparison', () => {
+  it('shows one transaction across Rich, Median and Sparse with fewer fields each step', () => {
+    expect(profileExamples.map((profile) => profile.name)).toEqual(['Rich', 'Median', 'Sparse']);
+    const ids = new Set(
+      samples.profileComparison.profiles.map((profile) => profile.transaction.TransactionId)
+    );
+    expect(ids.size).toBe(1);
+    const counts = profileExamples.map((profile) => profile.fieldCount);
+    expect(counts[0]).toBeGreaterThan(counts[1]);
+    expect(counts[1]).toBeGreaterThan(counts[2]);
+    for (const profile of samples.profileComparison.profiles) {
+      expect(profile.fieldCount).toBe(profile.fields.length);
+    }
+  });
+
+  it('only marks a field as not sent when that profile leaves it out', () => {
+    const [rich, , sparse] = profileExamples;
+    expect(rich.fields.every((field) => field.value !== null)).toBe(true);
+    expect(sparse.fields.some((field) => field.value === null)).toBe(true);
+    // The description is mandatory, so every profile sends it.
+    for (const profile of profileExamples) {
+      expect(profile.fields.at(-1)).toMatchObject({ key: 'TransactionInformation' });
+      expect(profile.fields.at(-1)?.value).toBeTruthy();
+    }
+    // A leaner profile never sends a field the richer one withholds.
+    const sparseRaw = samples.profileComparison.profiles[2].fields;
+    const richRaw = samples.profileComparison.profiles[0].fields;
+    expect(sparseRaw.every((field) => richRaw.includes(field))).toBe(true);
   });
 });
 

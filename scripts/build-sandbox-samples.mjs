@@ -102,6 +102,51 @@ const personas = PERSONAS.map(({ id, banking, insurance }) => {
   };
 });
 
+/**
+ * The same booked card payment as each completeness profile reports it, plus
+ * how many distinct transaction fields that profile populates on the account.
+ * Profiles are ecosystem-wide assumptions, never a named institution.
+ */
+const PROFILES = ['rich', 'median', 'sparse'];
+
+function fieldPaths(value, prefix = '', out = new Set()) {
+  if (Array.isArray(value)) {
+    for (const item of value) fieldPaths(item, prefix, out);
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      if (key.startsWith('_')) continue;
+      if (child && typeof child === 'object') fieldPaths(child, `${prefix}${key}.`, out);
+      else out.add(`${prefix}${key}`);
+    }
+  }
+  return out;
+}
+
+const compared = personas[0];
+const comparedTransaction = compared.views.transactions.envelope.Data.Transaction.find(
+  (transaction) => transaction.TransactionType === 'POS'
+);
+const profileComparison = {
+  persona: compared.id,
+  seed: compared.seed,
+  transactionId: comparedTransaction.TransactionId,
+  profiles: PROFILES.map((lfi) => {
+    const dir = join(pkg, 'bundles', compared.id, lfi, `seed-${compared.seed}`);
+    const accountId = read(join(dir, 'accounts.json')).Data.Account[0].AccountId;
+    const all = read(join(dir, `accounts__${accountId}__transactions.json`)).Data.Transaction;
+    const transaction = all.find(
+      (item) => item.TransactionId === comparedTransaction.TransactionId
+    );
+    if (!transaction) throw new Error(`Transaction missing on the ${lfi} profile`);
+    return {
+      lfi,
+      fieldCount: fieldPaths(all).size,
+      fields: [...fieldPaths(all)].sort(),
+      transaction,
+    };
+  }),
+};
+
 const sourceCommit = execFileSync('git', ['-C', sandboxRoot, 'rev-parse', 'HEAD'], {
   encoding: 'utf8',
 }).trim();
@@ -127,6 +172,7 @@ const out = {
     },
   },
   personas,
+  profileComparison,
 };
 
 const target = resolve('data/sandbox/samples.json');
