@@ -510,8 +510,19 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     if (had) svg.querySelector<SVGGElement>(`[data-key="${CSS.escape(had)}"]`)?.focus();
   }
 
+  /** Mirror focus and call type in the address bar, so the view can be shared as a link. */
+  function syncUrl() {
+    const url = new URL(location.href);
+    if (focus) url.searchParams.set('focus', focus);
+    else url.searchParams.delete('focus');
+    if (mode !== 'all') url.searchParams.set('calls', mode);
+    else url.searchParams.delete('calls');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+
   function setFocus(key: string | null) {
     focus = key;
+    syncUrl();
     select.value = key ?? '';
     reset.disabled = !key;
     tip.hidden = true;
