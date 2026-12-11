@@ -86,62 +86,69 @@ const behind = Object.entries(PLATFORM_CLIENTS)
           </button>
         </div>
       </div>
-      <fieldset class="flows-mode">
-        <legend>Show</legend>
-        {[
-          ['all', 'All calls'],
-          ['payment', 'Payment API calls'],
-          ['account-information', 'Data-sharing API calls'],
-          ['confirmation', 'Payee-check API calls'],
-        ].map(([v, t], i) => (
-          <label>
-            <input type="radio" name="flows-mode" value={v} checked={i === 0} />
-            <span>{t}</span>
-          </label>
-        ))}
-      </fieldset>
-      <fieldset class="flows-mode">
-        <legend>Customer segment</legend>
-        {[
-          ['all', 'All LFI keys'],
-          ['retail', 'Retail keys'],
-          ['business', 'Business keys'],
-          ['unsplit', 'Not split'],
-        ].map(([v, t], i) => (
-          <label>
-            <input type="radio" name="flows-seg" value={v} checked={i === 0} />
-            <span>{t}</span>
-          </label>
-        ))}
-      </fieldset>
-      <details class="mode-note seg-note">
-        <summary>
-          <b>Retail or business?</b>
-          <span>
-            Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
-            {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
-            {segPct(model.segments.unsplit)}. <u>How this is read</u>
-          </span>
-        </summary>
-        <p>
-          A few banks run separate retail and business servers, and the log keys them apart, such as
-          HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged retail or
-          business only where the log shows that split: the key name says so, or the same bank also
-          logs a business key. Every other key, including a bank's only key (ADIB, Mashreq, Emirates
-          NBD) and insurers, is not split and can carry any customer, so its business share is not
-          published. The business figure is therefore a floor, not a measure of business use. A tag
-          is the bank's own label, not a check of the customer: a retail key can still serve sole
-          traders. Some business keys are unconfirmed in our mapping.
-        </p>
-      </details>
-      <div class="mode-note" role="note">
-        <b>API calls, not payments.</b>
-        <span>
-          Each count is a call to an Open Finance API. One payment takes several calls (consent,
-          initiation, status checks), so payment calls are not a count of payments. The log has no
-          payment values or fees, so it cannot show what any pair earns.
-          <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
-        </span>
+      <div class="flows-filters">
+        <div class="flows-switches">
+          <fieldset class="flows-mode">
+            <legend>Show</legend>
+            {[
+              ['all', 'All calls'],
+              ['payment', 'Payment API calls'],
+              ['account-information', 'Data-sharing API calls'],
+              ['confirmation', 'Payee-check API calls'],
+            ].map(([v, t], i) => (
+              <label>
+                <input type="radio" name="flows-mode" value={v} checked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset class="flows-mode">
+            <legend>Customer segment</legend>
+            {[
+              ['all', 'All LFI keys'],
+              ['retail', 'Retail keys'],
+              ['business', 'Business keys'],
+              ['unsplit', 'Not split'],
+            ].map(([v, t], i) => (
+              <label>
+                <input type="radio" name="flows-seg" value={v} checked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <div class="flows-notes">
+          <div class="mode-note" role="note">
+            <b>API calls, not payments.</b>
+            <span>
+              Each count is a call to an Open Finance API. One payment takes several calls (consent,
+              initiation, status checks), so payment calls are not a count of payments. The log has
+              no payment values or fees, so it cannot show what any pair earns.
+              <a href="/observatory/watch/#economics">Why fee estimates are withheld</a>
+            </span>
+          </div>
+          <details class="mode-note seg-note">
+            <summary>
+              <b>Retail or business?</b>
+              <span>
+                Retail keys {segPct(model.segments.retail)} of calls, business keys{' '}
+                {model.segments.business.toLocaleString('en-US')} calls, not split{' '}
+                {segPct(model.segments.unsplit)}. <u>How this is read</u>
+              </span>
+            </summary>
+            <p>
+              A few banks run separate retail and business servers, and the log keys them apart,
+              such as HSBC retail and HSBC wholesale, or FAB and FAB business. A key is tagged
+              retail or business only where the log shows that split: the key name says so, or the
+              same bank also logs a business key. Every other key, including a bank's only key
+              (ADIB, Mashreq, Emirates NBD) and insurers, is not split and can carry any customer,
+              so its business share is not published. The business figure is therefore a floor, not
+              a measure of business use. A tag is the bank's own label, not a check of the customer:
+              a retail key can still serve sole traders. Some business keys are unconfirmed in our
+              mapping.
+            </p>
+          </details>
+        </div>
       </div>
       <div class="flows-grid">
         <div
@@ -721,6 +728,35 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   #flows-reset:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+  .flows-filters {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    margin: 0 0 var(--space-4);
+  }
+  @media (min-width: 64em) {
+    .flows-filters {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      align-items: start;
+    }
+  }
+  .flows-switches .flows-mode:last-child {
+    margin-bottom: 0;
+  }
+  .flows-notes {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .flows-notes .mode-note {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.75rem;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .flows-notes .seg-note summary {
+    flex-direction: column;
+    gap: 2px;
   }
   .flows-mode {
     display: flex;
