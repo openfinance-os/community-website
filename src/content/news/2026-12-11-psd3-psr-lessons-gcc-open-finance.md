@@ -1,6 +1,6 @@
 ---
 title: "PSD3 and the PSR Are Nearly Law: Five Lessons for GCC Open Finance"
-date: 2026-12-08
+date: 2026-12-11
 type: opinion
 region: uae
 country: ["EU", "AE"]
