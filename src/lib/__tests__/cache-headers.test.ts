@@ -75,7 +75,7 @@ describe('Cloudflare Pages cache headers', () => {
 
   it('tells Cloudflare to edge-cache HTML separately from the browser', () => {
     expect(headers).toMatch(
-      /\/\*[\s\S]*?Cache-Control: public, max-age=0, must-revalidate[\s\S]*?Cloudflare-CDN-Cache-Control: public, max-age=1800, stale-while-revalidate=86400/
+      /\/\*[\s\S]*?Cache-Control: public, max-age=0, must-revalidate[\s\S]*?Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=60/
     );
   });
 

@@ -3,7 +3,10 @@
 # every matching rule with a comma, so a later rule does not replace this
 # value. Each rule below detaches both cache headers before setting its own
 # policy. Cloudflare does not cache HTML (or XML/JSON) from Cache-Control
-# alone — see the cache rules documented in the pull request. Hashed /_astro
+# alone — see the cache rules documented in the pull request. Nothing purges
+# the edge on deploy, so the HTML window is kept short: five minutes fresh
+# plus one minute stale. A day of stale-while-revalidate served yesterday's
+# header on rarely visited pages after a navigation change. Hashed /_astro
 # and /fonts files are default-cached extensions, so their headers are enough.
 /*
   X-Frame-Options: DENY
@@ -13,7 +16,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buttondown.com; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
-  Cloudflare-CDN-Cache-Control: public, max-age=1800, stale-while-revalidate=86400
+  Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=60
 
 # Content-hashed build assets. The filename changes when the bytes change.
 /_astro/*
