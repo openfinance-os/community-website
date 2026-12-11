@@ -2,136 +2,401 @@
 import PageLayout from '@layouts/PageLayout.astro';
 import Breadcrumb from '@components/common/Breadcrumb.astro';
 import SandboxExplorer from '@components/sandbox/SandboxExplorer.astro';
-import { formatDay, sampleSource } from '@lib/sandbox-samples';
+import {
+  accountHolder,
+  formatDay,
+  profileExamples,
+  samplePersonas,
+  sampleSource,
+} from '@lib/sandbox-samples';
+import { sandboxIcon, transactionIcon, type SandboxIconName } from '@lib/sandbox-icons';
 
 const SANDBOX_URL = 'https://data-sandbox.openfinance-os.org/';
 const MCP_URL = 'https://mcp.openfinance-os.org/mcp';
 const INTEGRATE_URL = 'https://data-sandbox.openfinance-os.org/src/integrate.html';
+const GUIDE_URL =
+  'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/195788812/API+Hub+Sandbox+User+Guide';
 
-const uses = [
+const TOTAL_PERSONAS = 38;
+const BANKING_ENDPOINTS = 12;
+const INSURANCE_ENDPOINTS = 30;
+
+const stats = [
+  { value: String(TOTAL_PERSONAS), label: 'fictional customers' },
   {
+    value: String(BANKING_ENDPOINTS + INSURANCE_ENDPOINTS),
+    label: 'banking and insurance endpoints',
+  },
+  { value: '3', label: 'data completeness profiles' },
+  { value: '0', label: 'credentials needed' },
+];
+
+// The hero picture is the first sample customer, drawn from the same extract
+// as the explorer below: the balance, four booked transactions and one of them
+// as JSON.
+const lead = samplePersonas[0];
+const leadName = accountHolder(lead);
+const leadInitials = leadName
+  .split(' ')
+  .map((part) => part[0])
+  .join('')
+  .slice(0, 2);
+const leadTransactions = lead.views.find((view) => view.key === 'transactions')!;
+const leadRows = (leadTransactions.rows ?? []).slice(1, 5);
+const leadWire = JSON.parse(leadTransactions.json).Data.Transaction.find(
+  (transaction: { CreditDebitIndicator: string }) => transaction.CreditDebitIndicator === 'Credit'
+);
+const heroJson = JSON.stringify(
+  {
+    CreditDebitIndicator: leadWire.CreditDebitIndicator,
+    Amount: leadWire.Amount,
+    TransactionType: leadWire.TransactionType,
+    Status: leadWire.Status,
+  },
+  null,
+  2
+)
+  .split('\n')
+  .slice(1, -1)
+  .map((line) => line.slice(2));
+
+const steps: { icon: SandboxIconName; title: string; body: string }[] = [
+  {
+    icon: 'user',
+    title: 'Pick a customer',
+    body: 'Salaried expats, cash-heavy shops, families with motor, home and health cover.',
+  },
+  {
+    icon: 'sliders',
+    title: 'Choose how much the bank sends',
+    body: 'Rich, Median or Sparse. The same customer with fewer optional fields filled in.',
+  },
+  {
+    icon: 'braces',
+    title: 'Read what your service receives',
+    body: 'A readable view next to the exact JSON, ready to copy, export or fetch.',
+  },
+];
+
+const uses: { icon: SandboxIconName; who: string; title: string; body: string }[] = [
+  {
+    icon: 'bulb',
+    who: 'Product',
     title: 'Learn the shapes first',
-    body: 'Read what accounts, balances, transactions and policies look like before you start formal onboarding or write a line of integration code.',
+    body: 'Check that a budgeting, lending or insurance idea has the fields it needs before formal onboarding or a line of integration code.',
   },
   {
-    title: 'Plan for missing fields',
-    body: 'Switch between Rich, Median and Sparse profiles to see the same customer with fewer optional fields filled in, and check that your idea still works.',
-  },
-  {
-    title: 'Demo without credentials',
-    body: 'Show a proposition to colleagues or partners using fictional customers. No bank login, no certificate and no customer data involved.',
-  },
-  {
+    icon: 'code',
+    who: 'Engineering',
     title: 'Repeat a test exactly',
     body: 'The same persona, profile and seed always give the same bundle, so a test or a screenshot can be reproduced later.',
   },
+  {
+    icon: 'screen',
+    who: 'Sales and partnerships',
+    title: 'Demo without credentials',
+    body: 'Show a proposition using fictional customers. No bank login, no certificate and no customer data involved.',
+  },
+  {
+    icon: 'gauge',
+    who: 'Risk and data',
+    title: 'Plan for missing fields',
+    body: 'Switch between Rich, Median and Sparse to see the same customer with fewer optional fields, and check that your idea still works.',
+  },
 ];
 
-const coverage = [
-  { value: '38', label: 'fictional customers', note: '29 with banking data, 17 with insurance' },
-  { value: '12', label: 'Bank Data Sharing endpoints', note: 'accounts to statements' },
-  { value: '30', label: 'insurance endpoints', note: 'across seven lines of cover' },
-  { value: '3', label: 'completeness profiles', note: 'Rich, Median and Sparse' },
+const ways: { icon: SandboxIconName; name: string; line: string; note: string; href: string }[] = [
+  {
+    icon: 'window',
+    name: 'Browser explorer',
+    line: 'data-sandbox.openfinance-os.org',
+    note: 'Field cards, profile compare and export.',
+    href: SANDBOX_URL,
+  },
+  {
+    icon: 'file',
+    name: 'Static fixtures',
+    line: '/fixtures/v1/bundles/…/accounts.json',
+    note: 'Plain JSON over HTTPS.',
+    href: INTEGRATE_URL,
+  },
+  {
+    icon: 'server',
+    name: 'Local mock server',
+    line: 'npm run mock',
+    note: 'Custom scenarios and controlled failures.',
+    href: INTEGRATE_URL,
+  },
+  {
+    icon: 'box',
+    name: 'Node and Python package',
+    line: 'loadFixture({ persona, lfi, seed })',
+    note: 'Built from the repository.',
+    href: INTEGRATE_URL,
+  },
+  {
+    icon: 'spark',
+    name: 'AI assistant (MCP)',
+    line: 'mcp.openfinance-os.org/mcp',
+    note: 'Claude, ChatGPT and other MCP clients.',
+    href: '#mcp',
+  },
 ];
 
 const shortCommit = sampleSource.commit.slice(0, 7);
+const comparedAmount = profileExamples[0].amount.replace('− ', '');
 ---
 
 <PageLayout
   title="Explore the Data Sandbox"
   description="Pick a fictional customer and read sample UAE Open Finance accounts, transactions and insurance payloads. Synthetic data, no credentials, nothing to install."
 >
-  <div class="sandbox-page">
-    <div class="container">
-      <Breadcrumb items={[{ label: 'Commons', href: '/commons' }, { label: 'Data Sandbox' }]} />
+  <div class="sb">
+    <section class="hero">
+      <div class="container">
+        <Breadcrumb items={[{ label: 'Commons', href: '/commons' }, { label: 'Data Sandbox' }]} />
+        <div class="hero-grid">
+          <header class="hero-copy">
+            <p class="chip">
+              <span class="dot"></span>Data Sandbox · Synthetic data only
+            </p>
+            <h1>
+              Meet your first Open Finance customer <em>today</em>.
+            </h1>
+            <p class="lede">
+              {TOTAL_PERSONAS} fictional UAE customers with accounts, transactions and insurance
+              policies, shaped like the published standard. Read exactly what a licensed service
+              would receive. No licence, no certificate and no bank needed.
+            </p>
+            <div class="cta">
+              <a class="btn primary" href="#try">
+                Try a customer <span aria-hidden="true">↓</span>
+              </a>
+              <a class="btn" href={SANDBOX_URL} rel="noopener">
+                Open the full sandbox <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <dl class="stats">
+              {stats.map((stat) => (
+                <div>
+                  <dd>{stat.value}</dd>
+                  <dt>{stat.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </header>
 
-      <header class="page-intro sandbox-intro">
-        <p class="eyebrow">Data Sandbox · Synthetic data only</p>
-        <h1>See the data before you build on it.</h1>
-        <p class="lede">
-          Open Finance lets a customer share their financial data with a licensed service. Pick a
-          fictional customer below and read what that service would receive. Nothing here is a real
-          person, a real account or a real bank response.
-        </p>
-      </header>
-
-      <section aria-labelledby="try-title">
-        <div class="section-head">
-          <h2 id="try-title">Pick a customer, then a payload</h2>
-          <p>Three of the 38 personas, on the Median profile.</p>
-        </div>
-        <SandboxExplorer />
-        <p class="fineprint">
-          Sample taken from the Data Sandbox at revision{' '}
-          <a
-            href={`${sampleSource.repository}/tree/${sampleSource.commit}`}
-            rel="noopener noreferrer"
-          >
-            <code>{shortCommit}</code>
-          </a>
-          , corpus {sampleSource.corpusVersion}. Amounts and dates are fixed to the corpus reference
-          date of {formatDay(sampleSource.referenceDate)}, so a balance here is not a live balance.
-          Banking payloads follow standards {sampleSource.spec.banking.version}; insurance follows{' '}
-          {sampleSource.spec.insurance.version}.
-        </p>
-      </section>
-
-      <section aria-labelledby="uses-title">
-        <div class="section-head">
-          <h2 id="uses-title">What it helps with</h2>
-        </div>
-        <ul class="uses">
-          {uses.map((use, index) => (
-            <li>
-              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <h3>{use.title}</h3>
-              <p>{use.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="full" aria-labelledby="full-title">
-        <div class="full-copy">
-          <h2 id="full-title">There is more in the full sandbox</h2>
-          <p>
-            The full explorer runs in your browser. It marks every field as mandatory, optional or
-            conditional straight from the published specification, compares profiles side by side
-            and exports the bundle as JSON or CSV.
-          </p>
-          <div class="actions">
-            <a class="primary" href={SANDBOX_URL} rel="noopener">
-              Open the full sandbox <span aria-hidden="true">↗</span>
-            </a>
-            <a href="/commons/data-sandbox">Read the detailed notes</a>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-persona">
+              <span class="avatar">{leadInitials}</span>
+              <div>
+                <strong>{leadName}</strong>
+                <span>{lead.role.replace(/\s*\(.*\)$/, '')} · fictional</span>
+              </div>
+              <span class="consent">Shares accounts, balances and transactions</span>
+            </div>
+            <svg class="wire" viewBox="0 0 80 60" fill="none">
+              <path
+                d="M40 0v60"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-dasharray="3 6"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <div class="art-stack">
+              <div class="art-json">
+                <div class="bar">
+                  <span>GET</span>
+                  {leadTransactions.path}
+                </div>
+                <pre><code>{heroJson.join('\n')}</code></pre>
+              </div>
+              <div class="art-app">
+                <p class="art-label">{lead.highlight.label} balance</p>
+                <p class="art-balance">{lead.highlight.value}</p>
+                <ul>
+                  {leadRows.map((row) => (
+                    <li>
+                      <span
+                        class:list={['g', row.tone]}
+                        set:html={sandboxIcon(transactionIcon(row.tone, row.cells[2]), 15)}
+                      />
+                      <span class="d">{row.cells[1]}</span>
+                      <span class:list={['amt', row.tone]}>{row.cells[3].replace('AED ', '')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <span class="stamp">Synthetic</span>
+            </div>
           </div>
         </div>
-        <dl class="coverage">
-          {coverage.map((item) => (
-            <div>
-              <dd>{item.value}</dd>
-              <dt>
-                {item.label}
-                <span>{item.note}</span>
-              </dt>
-            </div>
-          ))}
-        </dl>
-      </section>
+      </div>
+    </section>
 
-      <section class="mcp" id="mcp" aria-labelledby="mcp-title">
+    <section class="container steps-wrap" aria-label="How it works">
+      <ol class="steps">
+        {steps.map((step, index) => (
+          <li>
+            <span class="step-ic" set:html={sandboxIcon(step.icon, 22)} />
+            <div>
+              <h2>
+                <span>{index + 1}</span> {step.title}
+              </h2>
+              <p>{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="container" id="try" aria-labelledby="try-title">
+      <div class="head">
+        <p class="kicker">Try it here</p>
+        <h2 id="try-title">Pick a customer, then a payload</h2>
+        <p class="sub">Three of the {TOTAL_PERSONAS} customers, on the Median profile.</p>
+      </div>
+      <SandboxExplorer moreHref={SANDBOX_URL} total={TOTAL_PERSONAS} />
+      <p class="fineprint">
+        Sample taken from the Data Sandbox at revision{' '}
+        <a
+          href={`${sampleSource.repository}/tree/${sampleSource.commit}`}
+          rel="noopener noreferrer"
+        >
+          <code>{shortCommit}</code>
+        </a>
+        , corpus {sampleSource.corpusVersion}. Amounts and dates are fixed to the corpus reference
+        date of {formatDay(sampleSource.referenceDate)}, so a balance here is not a live balance.
+        Banking payloads follow standards {sampleSource.spec.banking.version}; insurance follows{' '}
+        {sampleSource.spec.insurance.version}.
+      </p>
+    </section>
+
+    <section class="profiles-band" aria-labelledby="profiles-title">
+      <div class="container">
+        <div class="head">
+          <p class="kicker">Why it matters</p>
+          <h2 id="profiles-title">One card payment. Three banks. Three different payloads.</h2>
+          <p class="sub wide">
+            Banks must send the mandatory fields. The optional ones vary. This is {lead.shortName}'s
+            {comparedAmount} card payment as three kinds of bank would report it. If your product
+            needs the merchant name, only one of them carries it.
+          </p>
+        </div>
+        <div class="profiles">
+          {profileExamples.map((profile) => (
+            <article class={`prof ${profile.name.toLowerCase()}`}>
+              <header>
+                <h3>{profile.name}</h3>
+                <span class="count">
+                  <b>{profile.fieldCount}</b> transaction fields
+                </span>
+                <span class="meter" style={`--fill:${profile.share}%`} aria-hidden="true">
+                  <i />
+                </span>
+              </header>
+              <div class="receipt">
+                <span class="g" set:html={sandboxIcon('card', 16)} />
+                <span class="d">
+                  {profile.title}
+                  <small>{profile.note}</small>
+                </span>
+                <span class="amt">{profile.amount.replace('AED ', '')}</span>
+              </div>
+              <ul class="fields">
+                {profile.fields.map((field) => (
+                  <li class:list={{ off: field.value === null }}>
+                    <code>{field.key}</code>
+                    <span>{field.value === null ? 'not sent' : `"${field.value}"`}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <p class="fine">
+          Field counts are the distinct transaction fields on {lead.shortName}'s current account in
+          this fixture. Mandatory fields are sent on every profile. Profiles are ecosystem-wide
+          assumptions, not a description of any named bank.
+        </p>
+      </div>
+    </section>
+
+    <section class="container" aria-labelledby="uses-title">
+      <div class="head">
+        <p class="kicker">Who uses it</p>
+        <h2 id="uses-title">What it helps with</h2>
+      </div>
+      <ul class="uses">
+        {uses.map((use) => (
+          <li>
+            <span class="use-ic" set:html={sandboxIcon(use.icon, 22)} />
+            <p class="who">{use.who}</p>
+            <h3>{use.title}</h3>
+            <p>{use.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="container" aria-labelledby="ways-title">
+      <div class="head">
+        <p class="kicker">Get the data</p>
+        <h2 id="ways-title">Five ways in, one set of payloads</h2>
+      </div>
+      <ul class="ways">
+        {ways.map((way) => (
+          <li>
+            <span class="way-ic" set:html={sandboxIcon(way.icon, 20)} />
+            <h3>
+              <a href={way.href} rel={way.href.startsWith('#') ? undefined : 'noopener'}>
+                {way.name}
+              </a>
+            </h3>
+            <code>{way.line}</code>
+            <p>{way.note}</p>
+          </li>
+        ))}
+      </ul>
+      <dl class="coverage">
         <div>
-          <h2 id="mcp-title">Use it from an AI assistant</h2>
+          <dt>
+            <b>{BANKING_ENDPOINTS}</b> Bank Data Sharing endpoints
+          </dt>
+          <dd>accounts to statements</dd>
+        </div>
+        <div>
+          <dt>
+            <b>{INSURANCE_ENDPOINTS}</b> insurance endpoints
+          </dt>
+          <dd>across seven lines of cover</dd>
+        </div>
+        <div>
+          <dt>
+            <b>3</b> completeness profiles
+          </dt>
+          <dd>Rich, Median and Sparse</dd>
+        </div>
+        <div>
+          <dt>
+            <b>MIT</b> code, <b>CC0</b> data
+          </dt>
+          <dd>use it in your own tests and demos</dd>
+        </div>
+      </dl>
+
+      <div class="mcp" id="mcp">
+        <div>
+          <h3>Use it from an AI assistant</h3>
           <p>
             The Data Sandbox also runs as a hosted MCP server, so Claude, ChatGPT or any other MCP
             client can pick a fictional customer and read the same payloads. It needs no sign-in,
             and every response is marked as synthetic.
           </p>
-          <div class="actions">
-            <a href={INTEGRATE_URL} rel="noopener">
-              See all five ways to get the data <span aria-hidden="true">↗</span>
-            </a>
-          </div>
+          <a href={INTEGRATE_URL} rel="noopener">
+            See all five ways to get the data <span aria-hidden="true">↗</span>
+          </a>
         </div>
         <div class="mcp-connect">
           <p class="mcp-label">Server address (Streamable HTTP)</p>
@@ -139,75 +404,677 @@ const shortCommit = sampleSource.commit.slice(0, 7);
           <p class="mcp-label">Claude Code</p>
           <code>claude mcp add --transport http of-data-sandbox {MCP_URL}</code>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <aside class="boundary" aria-labelledby="boundary-title">
-        <h2 id="boundary-title">What this is not</h2>
-        <p>
-          The Data Sandbox is a community tool. It is not the official API Hub sandbox, it does not
-          connect to a bank, and a fixture does not establish conformance or certification. For
-          integration testing, follow the{' '}
-          <a
-            href="https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/195788812/API+Hub+Sandbox+User+Guide"
-            rel="noopener noreferrer"
-          >
-            official API Hub Sandbox User Guide
-          </a>
-          . Code is MIT and the synthetic data is CC0.
-        </p>
-      </aside>
-    </div>
+    <section class="container">
+      <div class="close">
+        <div>
+          <h2>There is more in the full sandbox</h2>
+          <p>
+            The full explorer runs in your browser. It marks every field as mandatory, optional or
+            conditional straight from the published specification, compares profiles side by side
+            and exports the bundle as JSON or CSV.
+          </p>
+          <div class="cta">
+            <a class="btn light" href={SANDBOX_URL} rel="noopener">
+              Open the full sandbox <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn ghost" href="/commons/data-sandbox">
+              Read the detailed notes
+            </a>
+          </div>
+        </div>
+        <aside aria-labelledby="boundary-title">
+          <h3 id="boundary-title">What this is not</h3>
+          <p>
+            The Data Sandbox is a community tool. It is not the official API Hub sandbox, it does
+            not connect to a bank, and a fixture does not establish conformance or certification.
+            For integration testing, follow the{' '}
+            <a href={GUIDE_URL} rel="noopener noreferrer">
+              official API Hub Sandbox User Guide
+            </a>
+            . Code is MIT and the synthetic data is CC0.
+          </p>
+        </aside>
+      </div>
+    </section>
   </div>
 </PageLayout>
 
 <style>
-  .sandbox-page {
-    padding: var(--space-8) 0 var(--space-20);
+  .sb {
+    padding-bottom: var(--space-20);
+    --ink: var(--color-brand-ink);
   }
-  .sandbox-intro {
-    padding: var(--space-8) 0 var(--space-10);
-    margin-bottom: var(--space-10);
+  .sb section {
+    margin-bottom: var(--space-20);
   }
-  .eyebrow {
-    font-size: 0.6875rem;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+    max-width: 22em;
+  }
+  .head {
+    margin-bottom: 28px;
+  }
+  .kicker {
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-accent-700);
+    margin-bottom: 10px;
+  }
+  .sub {
+    color: var(--color-text-secondary);
+    margin-top: 10px;
+    max-width: 44em;
+    line-height: 1.65;
+  }
+  .sub.wide {
+    font-size: 1.0625rem;
+  }
+  .g {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--color-soft);
+    color: var(--ink);
+    flex: none;
+  }
+  .g.credit {
+    background: color-mix(in srgb, var(--color-success) 16%, transparent);
+    color: var(--color-success-text);
+  }
+  .amt {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .amt.credit {
+    color: var(--color-success-text);
+  }
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-weight: 600;
+    color: #fff;
+    flex: none;
+    background: linear-gradient(135deg, #1a6b6b, #0a3d3d);
+  }
+
+  /* HERO */
+  .hero {
+    background:
+      radial-gradient(
+        60% 80% at 85% 20%,
+        color-mix(in srgb, var(--color-accent) 16%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 70% at 70% 90%,
+        color-mix(in srgb, var(--color-primary-300) 22%, transparent),
+        transparent 70%
+      ),
+      var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-16) 0 var(--space-16);
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    margin-bottom: 22px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    margin-bottom: 22px;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--ink);
+    background: linear-gradient(
+      transparent 68%,
+      color-mix(in srgb, var(--color-accent) 55%, transparent) 68%
+    );
+  }
+  .lede {
+    font-size: 1.1875rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+    max-width: 34em;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .btn.primary {
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+    color: #fff;
+  }
+  .btn.light {
+    background: #fff;
+    color: #0a3d3d;
+    border-color: #fff;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.35);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 40px;
+    padding-top: 26px;
+    border-top: 1px solid var(--color-border);
+  }
+  .stats dd {
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    margin: 0;
+  }
+  .stats dt {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  .hero-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .art-persona {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    align-items: center;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 10px 30px -18px rgb(13 79 79 / 0.5);
+    width: min(100%, 360px);
+  }
+  .art-persona div {
+    display: flex;
+    flex-direction: column;
+  }
+  .art-persona div span {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  .consent {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-success-text);
+    background: color-mix(in srgb, var(--color-success) 12%, transparent);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .consent::before {
+    content: '✓ ';
+  }
+  .wire {
+    width: 80px;
+    height: 44px;
+    color: var(--color-primary-300);
+  }
+  .art-stack {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    height: 330px;
+  }
+  .art-json {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 78%;
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: 0 30px 50px -30px rgb(4 25 25 / 0.8);
+  }
+  .art-json .bar {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    padding: 10px 14px;
+    background: rgb(255 255 255 / 0.06);
+    color: #a3cccc;
+  }
+  .art-json .bar span {
+    color: var(--color-accent-light);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .art-json pre {
+    margin: 0;
+    padding: 14px 14px 18px 36%;
+    font-size: 0.6875rem;
+    line-height: 1.75;
+    background: none;
+  }
+  .art-json code {
+    font-family: var(--font-mono);
+    background: none;
+    color: inherit;
+  }
+  .art-app {
+    position: absolute;
+    left: 0;
+    top: 64px;
+    width: 50%;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 30px 60px -28px rgb(13 79 79 / 0.55);
+  }
+  .art-label {
+    font-size: 0.6875rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--color-text-secondary);
-    margin-bottom: 16px;
   }
-  h1 {
-    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
-    line-height: 1.08;
-    max-width: 780px;
-    margin-bottom: 20px;
-  }
-  .lede {
-    font-size: 1.125rem;
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-    max-width: 680px;
-  }
-  section,
-  .boundary {
-    margin-bottom: var(--space-16);
-  }
-  .section-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  h2 {
-    font-size: 1.75rem;
+  .art-balance {
+    font-size: 1.625rem;
     font-weight: 500;
     letter-spacing: -0.03em;
+    margin: 2px 0 12px;
   }
-  .section-head p {
-    color: var(--color-text-secondary);
+  .art-app ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .art-app li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.75rem;
+  }
+  .art-app .d {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stamp {
+    position: absolute;
+    right: 6%;
+    bottom: 26px;
+    transform: rotate(-8deg);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent-700);
+    border: 2px solid var(--color-accent-600);
+    border-radius: 8px;
+    padding: 5px 12px;
+    background: color-mix(in srgb, var(--color-card) 80%, transparent);
+  }
+
+  /* STEPS */
+  .steps-wrap {
+    margin-top: calc(var(--space-10) * -1);
+    position: relative;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 40px -34px rgb(13 79 79 / 0.6);
+  }
+  .steps li {
+    display: flex;
+    gap: 16px;
+    padding: 24px 26px;
+    border-left: 1px solid var(--color-border);
+  }
+  .steps li:first-child {
+    border-left: 0;
+  }
+  .step-ic,
+  .use-ic,
+  .way-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--color-soft);
+    color: var(--ink);
+    flex: none;
+  }
+  .steps p {
     font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  /* PROFILES */
+  .profiles-band {
+    background: var(--color-soft);
+    border-block: 1px solid var(--color-border);
+    padding: var(--space-16) 0;
+  }
+  .profiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .prof {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    padding: 22px;
+  }
+  .prof header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .prof h3 {
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+  .count {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  .count b {
+    font-size: 1.125rem;
+    color: var(--color-text);
+  }
+  .meter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-soft);
+    overflow: hidden;
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    width: var(--fill);
+    border-radius: 999px;
+    background: var(--color-primary-fill);
+  }
+  .median .meter i {
+    background: var(--color-primary-400);
+  }
+  .sparse .meter i {
+    background: var(--color-accent-600);
+  }
+  .receipt {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-size: 0.875rem;
+  }
+  .receipt .d {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .rich .receipt .d {
+    font-size: 1rem;
+  }
+  .fields {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  .fields li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--color-border);
+    font-size: 0.75rem;
+  }
+  .fields code {
+    font-family: var(--font-mono);
+    background: none;
+    padding: 0;
+    color: var(--color-text);
+  }
+  .fields span {
+    font-family: var(--font-mono);
+    color: var(--color-success-text);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .fields .off code {
+    text-decoration: line-through;
+    color: var(--color-text-secondary);
+  }
+  .fields .off span {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-warning-text);
+    background: var(--color-accent-50);
+    padding: 1px 8px;
+    border-radius: 999px;
+  }
+  .pnote {
+    margin-top: 14px;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+  .fine {
+    margin-top: 18px;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    max-width: 60em;
+  }
+
+  /* USES + WAYS */
+  .uses,
+  .ways {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .uses {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ways {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .uses li,
+  .ways li {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .uses h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .uses p,
+  .ways p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  .ways li {
+    padding: 18px;
+  }
+  .ways h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 14px 0 8px;
+  }
+  .ways code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+  }
+  .coverage {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-card);
+  }
+  .coverage div {
+    padding: 16px 20px;
+    font-size: 0.875rem;
+    border-left: 1px solid var(--color-border);
+  }
+  .coverage div:first-child {
+    border-left: 0;
+  }
+  .coverage b {
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+
+  /* CLOSE */
+  .close {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 40px;
+    background: linear-gradient(135deg, #0d4f4f, #072b2b);
+    color: #fff;
+    border-radius: 22px;
+    padding: 44px;
+  }
+  .close h2 {
+    color: #fff;
+  }
+  .close p {
+    color: #d1e5e5;
+    line-height: 1.65;
+    margin-top: 10px;
+    max-width: 36em;
+  }
+  .close aside {
+    border-left: 1px solid rgb(255 255 255 / 0.2);
+    padding-left: 32px;
+  }
+  .close aside h3 {
+    font-size: 0.75rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-accent-light);
+  }
+  .close aside p {
+    font-size: 0.875rem;
+  }
+
+  /* Page-specific additions */
+  .receipt small {
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+  .hero :global(.breadcrumb) {
+    margin-bottom: var(--space-8);
+  }
+  .steps h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .steps h2 span {
+    color: var(--color-accent-700);
+    margin-right: 4px;
   }
   .fineprint {
     margin-top: 14px;
@@ -216,194 +1083,178 @@ const shortCommit = sampleSource.commit.slice(0, 7);
     color: var(--color-text-secondary);
     max-width: 860px;
   }
-  .fineprint a {
+  .fineprint a,
+  .mcp a {
     color: var(--color-brand-ink);
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
-  .uses {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .uses li {
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background: var(--color-card);
-    padding: 22px;
-  }
-  .uses span {
+  .uses .who {
     font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    color: var(--color-text-secondary);
-  }
-  .uses h3 {
-    font-size: 1.125rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
-    margin: 14px 0 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-700);
+    margin: 16px 0 6px;
   }
-  .uses p {
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    color: var(--color-text-secondary);
-  }
-  .full {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: center;
-    padding: 36px;
-    border-radius: 12px;
-    background: var(--color-soft);
-    border: 1px solid var(--color-border);
-  }
-  .full-copy p {
-    margin: 14px 0 22px;
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .actions a {
-    display: inline-flex;
-    gap: 12px;
-    align-items: center;
-    border-radius: 8px;
-    padding: 13px 18px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    background: var(--color-card);
+  .ways h3 a {
+    color: inherit;
     text-decoration: none;
   }
-  .actions a:hover {
-    border-color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-  .actions a.primary {
-    background: var(--color-primary-fill);
-    border-color: var(--color-primary-fill);
-    color: #fff;
-  }
-  .actions a.primary:hover {
-    background: var(--color-primary-fill-strong);
+  .ways h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
   .coverage {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-  }
-  .coverage > div {
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-  }
-  .coverage dd {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    color: var(--color-brand-ink);
+    margin-bottom: 0;
   }
   .coverage dt {
     font-size: 0.875rem;
-    font-weight: 600;
-    margin-top: 4px;
   }
-  .coverage dt span {
-    display: block;
-    font-weight: 400;
-    font-size: 0.8125rem;
+  .coverage dd {
+    margin: 0;
+    font-size: 0.75rem;
     color: var(--color-text-secondary);
-    margin-top: 2px;
   }
   .mcp {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: center;
+    gap: 32px;
+    margin-top: 18px;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-card);
     scroll-margin-top: 96px;
   }
-  .mcp > div > p {
-    margin: 14px 0 22px;
-    line-height: 1.7;
+  .mcp h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .mcp p {
+    font-size: 0.9375rem;
+    line-height: 1.65;
     color: var(--color-text-secondary);
+    margin-bottom: 12px;
   }
   .mcp-connect {
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background: var(--color-card);
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     min-width: 0;
   }
-  .mcp-label {
-    font-size: 0.75rem;
+  .mcp .mcp-label {
+    font-size: 0.6875rem;
     font-weight: 600;
-    color: var(--color-text-secondary);
-    margin: 0 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
   }
   .mcp-connect code {
     display: block;
-    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
-    line-height: 1.6;
-    padding: 10px 12px;
-    border-radius: 6px;
-    background: var(--color-soft);
-    margin-bottom: 16px;
-  }
-  .mcp-connect code:last-child {
-    margin-bottom: 0;
-  }
-  .boundary {
-    border-left: 3px solid var(--color-accent-600);
-    padding: 4px 0 4px 20px;
-    max-width: 780px;
-  }
-  .boundary h2 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
     margin-bottom: 8px;
   }
-  .boundary p {
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-  }
-  .boundary a {
-    color: var(--color-brand-ink);
+  .close aside a {
+    color: #fff;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
-  @media (max-width: 960px) {
-    .uses {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .full {
-      grid-template-columns: 1fr;
-      gap: 28px;
-      padding: 24px;
-    }
+  #try {
+    scroll-margin-top: 96px;
+  }
+  @media (max-width: 1000px) {
     .mcp {
       grid-template-columns: 1fr;
-      gap: 24px;
     }
   }
-  @media (max-width: 560px) {
-    .uses {
+
+  @media (max-width: 1000px) {
+    .hero-grid,
+    .close {
       grid-template-columns: 1fr;
+    }
+    .steps,
+    .profiles {
+      grid-template-columns: 1fr;
+    }
+    .steps li {
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+    }
+    .steps li:first-child {
+      border-top: 0;
+    }
+    .uses,
+    .coverage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .close aside {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.2);
+      padding-top: 24px;
+    }
+    .coverage div:nth-child(3) {
+      border-left: 0;
+    }
+    .coverage div:nth-child(n + 3) {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+  @media (max-width: 600px) {
+    .hero {
+      padding: var(--space-10) 0;
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .uses,
+    .ways,
+    .coverage {
+      grid-template-columns: 1fr;
+    }
+    .coverage div {
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+    }
+    .coverage div:first-child {
+      border-top: 0;
+    }
+    .art-stack {
+      height: 420px;
+    }
+    .art-json {
+      width: 90%;
+    }
+    .art-json pre {
+      padding-left: 16px;
+      padding-bottom: 60px;
+    }
+    .art-app {
+      width: 72%;
+      top: 176px;
+    }
+    .stamp {
+      right: 0;
+      bottom: 84px;
+      font-size: 0.6875rem;
+    }
+    .close {
+      padding: 28px;
+    }
+    .sb section {
+      margin-bottom: var(--space-14);
     }
   }
 </style>
