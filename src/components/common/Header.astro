@@ -1,6 +1,7 @@
 ---
 import SearchDialog from './SearchDialog.astro';
 import BrandMark from './BrandMark.astro';
+import NavIcon from './NavIcon.astro';
 import { SLACK_JOIN_PLACEMENTS, SLACK_JOIN_URL } from '../../lib/newsletter';
 import { activeNavHref, siteNavigation } from '../../lib/site-navigation';
 
@@ -82,6 +83,7 @@ const headingId = (menuId: string, heading: string) =>
                 {item.menu.map((group) => (
                   <div class="nav-menu-group">
                     <p class="nav-menu-heading" id={headingId(item.id, group.heading)}>
+                      <NavIcon name={group.icon} size={14} />
                       {group.heading}
                     </p>
                     <ul aria-labelledby={headingId(item.id, group.heading)}>
@@ -95,12 +97,19 @@ const headingId = (menuId: string, heading: string) =>
                             rel={link.external ? 'noopener noreferrer' : undefined}
                             data-slack-join={link.slack}
                           >
-                            <span class="nav-menu-label">
-                              {link.label}
-                              {link.badge && <span class="nav-menu-badge">{link.badge}</span>}
-                              {link.external && <span class="sr-only"> (opens in a new tab)</span>}
+                            <span class="nav-menu-icon">
+                              <NavIcon name={link.icon} />
                             </span>
-                            <span class="nav-menu-desc">{link.description}</span>
+                            <span class="nav-menu-text">
+                              <span class="nav-menu-label">
+                                {link.label}
+                                {link.badge && <span class="nav-menu-badge">{link.badge}</span>}
+                                {link.external && (
+                                  <span class="sr-only"> (opens in a new tab)</span>
+                                )}
+                              </span>
+                              <span class="nav-menu-desc">{link.description}</span>
+                            </span>
                           </a>
                         </li>
                       ))}
@@ -257,6 +266,7 @@ const headingId = (menuId: string, heading: string) =>
                       rel={link.external ? 'noopener noreferrer' : undefined}
                       data-slack-join={link.slack}
                     >
+                      <NavIcon name={link.icon} />
                       {link.label}
                       {link.badge && <span class="nav-menu-badge">{link.badge}</span>}
                       {link.external && <span class="sr-only"> (opens in a new tab)</span>}
@@ -633,14 +643,16 @@ const headingId = (menuId: string, heading: string) =>
   });
 
   // Track GitHub link click
-  document.querySelectorAll('.github-link, .nav-link-mobile.github').forEach((link) => {
-    link.addEventListener('click', () => {
-      const isMobile = link.classList.contains('nav-link-mobile');
-      trackEvent('github_clicked', {
-        source: isMobile ? 'mobile' : 'header',
+  document
+    .querySelectorAll('.github-link:not(.slack-link), .nav-link-mobile.github')
+    .forEach((link) => {
+      link.addEventListener('click', () => {
+        const isMobile = link.classList.contains('nav-link-mobile');
+        trackEvent('github_clicked', {
+          source: isMobile ? 'mobile' : 'header',
+        });
       });
     });
-  });
 
   // Listen for system theme changes
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
@@ -792,7 +804,12 @@ const headingId = (menuId: string, heading: string) =>
      no Slack or GitHub icons (both are in the footer; Slack is also in the
      Community menu). */
   @media (min-width: 64em) {
-    .logo {
+    /* Nothing in the bar may be squeezed: if it does not fit, the fit test in
+       e2e/navigation.spec.ts should say so. */
+    .logo,
+    .nav-desktop,
+    .header-actions,
+    .header-actions > :global(*) {
       flex-shrink: 0;
     }
     .nav-desktop .nav-link {
@@ -809,6 +826,9 @@ const headingId = (menuId: string, heading: string) =>
     .nav-desktop .nav-link {
       padding-inline: var(--space-2);
     }
+    .nav-desktop .nav-link--menu {
+      padding-right: 2px;
+    }
     .beta-label,
     .header-actions .github-link,
     .header-actions :global(.search-label),
@@ -824,18 +844,26 @@ const headingId = (menuId: string, heading: string) =>
       position: static;
     }
     .nav-desktop .nav-menu-panel {
-      grid-template-columns: repeat(var(--menu-columns, 3), 190px);
+      grid-template-columns: repeat(var(--menu-columns, 3), 212px);
       left: 0;
     }
     .nav-desktop .nav-item--menu:last-child .nav-menu-panel {
       left: auto;
       right: 0;
     }
+    .nav-desktop .nav-item--menu.open::after,
+    .nav-desktop .nav-item--menu.open:last-child::after {
+      left: 0;
+      right: 0;
+    }
   }
   @media (min-width: 80em) {
     .nav-desktop .nav-link {
       font-size: 0.9375rem;
-      padding-inline: var(--space-3);
+      padding-inline: 10px;
+    }
+    .nav-desktop .nav-link--menu {
+      padding-right: 2px;
     }
   }
 
@@ -904,7 +932,6 @@ const headingId = (menuId: string, heading: string) =>
     align-items: center;
     height: 44px;
     padding: 0 var(--space-4);
-    margin-inline: var(--space-1);
     border-radius: var(--radius-lg);
     background: var(--color-brand-ink);
     color: var(--color-surface);
@@ -919,6 +946,10 @@ const headingId = (menuId: string, heading: string) =>
     color: var(--color-surface);
     opacity: 0.88;
     text-decoration: none;
+  }
+
+  .nav-cta[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--color-primary-500);
   }
 
   .nav-cta:focus-visible {
@@ -1313,7 +1344,7 @@ const headingId = (menuId: string, heading: string) =>
     left: -12px;
     z-index: 110;
     display: grid;
-    grid-template-columns: repeat(var(--menu-columns, 3), 214px);
+    grid-template-columns: repeat(var(--menu-columns, 3), 248px);
     width: max-content;
     gap: var(--space-4);
     padding: var(--space-4);
@@ -1337,12 +1368,20 @@ const headingId = (menuId: string, heading: string) =>
     display: none;
   }
 
-  /* Bridge the gap so the pointer can travel from the item into the panel. */
-  .nav-menu-panel::before {
+  /* Bridge the gap so the pointer can travel from the item into the panel. It
+     hangs off the item, not the panel: the panel scrolls, which would clip it. */
+  .nav-item--menu.open::after {
     content: '';
     position: absolute;
-    inset: -12px 0 auto 0;
+    top: 100%;
+    left: -12px;
+    right: -240px;
     height: 12px;
+  }
+
+  .nav-item--menu.open:last-child::after {
+    left: -240px;
+    right: -12px;
   }
 
   :global([data-theme='dark']) .nav-menu-panel {
@@ -1360,6 +1399,9 @@ const headingId = (menuId: string, heading: string) =>
   }
 
   .nav-menu-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0 0 var(--space-2);
     padding: 0 var(--space-3);
     font-size: 0.6875rem;
@@ -1371,8 +1413,8 @@ const headingId = (menuId: string, heading: string) =>
 
   .nav-menu-link {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md);
     text-decoration: none;
@@ -1397,6 +1439,28 @@ const headingId = (menuId: string, heading: string) =>
   :global([data-theme='dark']) .nav-menu-link[aria-current='page'] {
     background-color: rgba(20, 184, 166, 0.15);
     box-shadow: inset 2px 0 0 var(--color-primary-400);
+  }
+
+  .nav-menu-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: var(--color-soft);
+    color: var(--color-brand-ink);
+  }
+
+  .nav-menu-link[aria-current='page'] .nav-menu-icon {
+    background: transparent;
+  }
+
+  .nav-menu-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .nav-menu-label {
@@ -1487,6 +1551,10 @@ const headingId = (menuId: string, heading: string) =>
 
   .nav-mobile-sub[hidden] {
     display: none;
+  }
+
+  .nav-link-mobile-sub :global(.nav-icon) {
+    color: var(--color-text-secondary);
   }
 
   .nav-link-mobile-sub {

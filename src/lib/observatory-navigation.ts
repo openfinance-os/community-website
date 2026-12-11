@@ -1,5 +1,9 @@
+import type { NavIconName } from './nav-icons';
+
 export interface DataMenuLink {
   label: string;
+  /** Shown beside the label for faster scanning; decorative. */
+  icon: NavIconName;
   href: string;
   description: string;
   badge?: string;
@@ -18,11 +22,13 @@ export interface ObservatoryMenuLink extends DataMenuLink {
 
 export interface ObservatoryMenuGroup {
   heading: string;
+  icon: NavIconName;
   links: ObservatoryMenuLink[];
 }
 
 export interface DataMenuGroup {
   heading: string;
+  icon: NavIconName;
   links: DataMenuLink[];
 }
 
@@ -38,15 +44,18 @@ export interface DataMenuGroup {
 export const observatoryMenu: ObservatoryMenuGroup[] = [
   {
     heading: 'Activity',
+    icon: 'pulse',
     links: [
       {
         label: 'Ecosystem Watch',
+        icon: 'eye',
         key: 'watch',
         href: '/observatory/watch/',
         description: 'Standards changes, API traffic and reliability from public sources',
       },
       {
         label: 'Who calls whom',
+        icon: 'exchange',
         key: 'flows',
         href: '/observatory/watch/flows/',
         description:
@@ -55,6 +64,7 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
       },
       {
         label: 'Weekly briefing',
+        icon: 'document',
         key: 'briefing',
         href: '/observatory/briefing/',
         description: 'The latest saved weekly Watch summary, with dates and evidence links',
@@ -63,9 +73,11 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
   },
   {
     heading: 'Directory',
+    icon: 'list',
     links: [
       {
         label: 'Production directory',
+        icon: 'building',
         key: 'production',
         pill: 'Production',
         href: '/observatory',
@@ -73,6 +85,7 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
       },
       {
         label: 'Sandbox directory',
+        icon: 'flask',
         key: 'sandbox',
         pill: 'Sandbox',
         href: '/observatory/sandbox',
@@ -80,6 +93,7 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
       },
       {
         label: 'Compare API coverage',
+        icon: 'compare',
         key: 'coverage',
         pill: 'Compare',
         href: '/observatory/coverage/',
@@ -89,15 +103,18 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
   },
   {
     heading: 'Open data',
+    icon: 'database',
     links: [
       {
         label: 'Datasets',
+        icon: 'download',
         key: 'data',
         href: '/observatory/data',
         description: 'Registry snapshots, daily history and a derived changelog',
       },
       {
         label: 'Methodology',
+        icon: 'sliders',
         key: 'methodology',
         href: '/observatory/methodology',
         description: 'How the directory metrics are calculated, and their limits',

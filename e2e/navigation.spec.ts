@@ -210,6 +210,62 @@ test.describe('Observatory submenu', () => {
     );
   });
 
+  test('desktop: a slow pointer can cross from the link into its panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const link = page.locator('.nav-link--menu').first();
+    const panel = page.locator('#observatory-menu');
+    await link.hover();
+    await expect(panel).toBeVisible();
+    const from = (await link.boundingBox())!;
+    const to = (await panel.boundingBox())!;
+    // Slower than the 180ms close delay at every step across the gap.
+    for (let y = from.y + from.height - 2; y <= to.y + 12; y += 3) {
+      await page.mouse.move(from.x + from.width / 2, y);
+      await page.waitForTimeout(220);
+      await expect(panel).toBeVisible();
+    }
+  });
+
+  test('submenu links and group headings carry decorative icons', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/observatory/');
+    for (const id of ['observatory-menu', 'learn-menu', 'community-menu']) {
+      const counts = await page.locator(`#${id}`).evaluate((panel) => ({
+        links: panel.querySelectorAll('a.nav-menu-link').length,
+        linkIcons: panel.querySelectorAll('a.nav-menu-link svg[aria-hidden="true"]').length,
+        headings: panel.querySelectorAll('.nav-menu-heading').length,
+        headingIcons: panel.querySelectorAll('.nav-menu-heading svg[aria-hidden="true"]').length,
+      }));
+      expect(counts.linkIcons).toBe(counts.links);
+      expect(counts.headingIcons).toBe(counts.headings);
+    }
+    await expect(
+      page.locator('nav[aria-label="Observatory"] .group-label svg[aria-hidden="true"]')
+    ).toHaveCount(3);
+  });
+
+  test('the Slack icon counts as a Slack join, not a GitHub click', async ({ page }) => {
+    await page.addInitScript(() => {
+      const calls: unknown[][] = [];
+      (window as unknown as { __navCaptures: unknown[][] }).__navCaptures = calls;
+      (window as unknown as { posthog: unknown }).posthog = {
+        __loaded: true,
+        capture: (...args: unknown[]) => calls.push(args),
+      };
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const slack = page.locator('.header-actions a[data-slack-join="nav"]');
+    await slack.evaluate((link) => link.addEventListener('click', (e) => e.preventDefault()));
+    await slack.click();
+    const events = await page.evaluate(() =>
+      (window as unknown as { __navCaptures: unknown[][] }).__navCaptures.map((call) => call[0])
+    );
+    expect(events).toContain('slack_join_click');
+    expect(events).not.toContain('github_clicked');
+  });
+
   test('pill row matches the submenu and scrolls in one row on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/observatory/coverage/');

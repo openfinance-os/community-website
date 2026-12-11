@@ -15,19 +15,23 @@ export interface SiteNavItem {
 export const learnMenu: DataMenuGroup[] = [
   {
     heading: 'Start here',
+    icon: 'flag',
     links: [
       {
         label: 'Getting started',
+        icon: 'compass',
         href: '/learn/getting-started',
         description: 'What UAE Open Finance is and who does what',
       },
       {
         label: 'TPP guide',
+        icon: 'code',
         href: '/learn/tpp-guide',
         description: 'For fintechs and other third-party providers',
       },
       {
         label: 'Bank guide',
+        icon: 'vault',
         href: '/learn/bank-guide',
         description: 'For banks and insurers that hold the accounts',
       },
@@ -35,29 +39,35 @@ export const learnMenu: DataMenuGroup[] = [
   },
   {
     heading: 'Reference',
+    icon: 'book',
     links: [
       {
         label: 'API guide',
+        icon: 'braces',
         href: '/learn/api-guide',
         description: 'The API families and how they fit together',
       },
       {
         label: 'V2.2 deadline',
+        icon: 'calendar',
         href: '/learn/uae-open-finance-v2-2-deadline',
         description: 'The 31 Dec 2026 Tier-1 deadline explained',
       },
       {
         label: 'Readiness check',
+        icon: 'checklist',
         href: '/learn/readiness',
         description: 'Work out where your team stands',
       },
       {
         label: 'Glossary',
+        icon: 'book-open',
         href: '/learn/glossary',
         description: 'The terms, in plain English',
       },
       {
         label: 'FAQ',
+        icon: 'question',
         href: '/learn/faq',
         description: 'Common questions, answered',
       },
@@ -65,14 +75,17 @@ export const learnMenu: DataMenuGroup[] = [
   },
   {
     heading: 'Wider view',
+    icon: 'expand',
     links: [
       {
         label: 'Global perspective',
+        icon: 'globe',
         href: '/global',
         description: 'UK, EU and GCC frameworks beside the UAE',
       },
       {
         label: 'Back office',
+        icon: 'briefcase',
         href: '/learn/back-office',
         description: 'What running Open Finance takes after go-live',
       },
@@ -83,9 +96,11 @@ export const learnMenu: DataMenuGroup[] = [
 export const communityMenu: DataMenuGroup[] = [
   {
     heading: 'Take part',
+    icon: 'people',
     links: [
       {
         label: 'Join Slack',
+        icon: 'chat',
         href: SLACK_JOIN_URL,
         description: 'Where practitioners talk day to day',
         external: true,
@@ -93,6 +108,7 @@ export const communityMenu: DataMenuGroup[] = [
       },
       {
         label: 'Contribute',
+        icon: 'plus',
         href: '/commons/contribute',
         description: 'Share a tool, template or write-up',
       },
@@ -100,14 +116,17 @@ export const communityMenu: DataMenuGroup[] = [
   },
   {
     heading: 'Shared work',
+    icon: 'box',
     links: [
       {
         label: 'Commons',
+        icon: 'grid',
         href: '/commons',
         description: 'Tools, references and write-ups from the community',
       },
       {
         label: 'About',
+        icon: 'info',
         href: '/about',
         description: 'Who runs this, how it is governed and what it is not',
       },
