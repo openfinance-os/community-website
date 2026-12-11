@@ -8,6 +8,7 @@ import PageLayout from '@layouts/PageLayout.astro';
 import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
 import { buildFlowModel } from '@lib/tpp-lfi-flows';
 import { longDate } from '@lib/observatory-visuals';
+import { PLATFORM_CLIENTS, clientLogos } from '@lib/tpp-clients';
 
 const model = buildFlowModel();
 const [from, to] = model.window.split(' to ');
@@ -15,6 +16,14 @@ const unkeyed = model.tpps.reduce((a, t) => a + (t.unkeyed ?? 0), 0);
 const tppLabel = new Map(model.tpps.map((t) => [t.id, t.label]));
 const lfiLabel = new Map(model.lfis.map((l) => [l.id, l.label]));
 const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
+const behind = Object.entries(PLATFORM_CLIENTS)
+  .filter(([id]) => tppLabel.has(id))
+  .map(([id, b]) => ({
+    id,
+    ...b,
+    logos: clientLogos(b),
+    calls: model.tpps.find((t) => t.id === id)!.calls,
+  }));
 ---
 
 <PageLayout
@@ -94,7 +103,12 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         </span>
       </div>
       <div class="flows-grid">
-        <div class="flows-chart" id="flows-chart" data-model={JSON.stringify(model)}>
+        <div
+          class="flows-chart"
+          id="flows-chart"
+          data-model={JSON.stringify(model)}
+          data-behind={JSON.stringify(Object.fromEntries(behind.map((b) => [b.id, b.logos])))}
+        >
           <div class="col-heads" aria-hidden="true">
             <span>TPPs</span>
             <span>LFIs</span>
@@ -118,6 +132,45 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         rebuilt each week by the Ecosystem Watch, snapshot of{' '}
         <time datetime={model.asOf}>{longDate(model.asOf)}</time>.
       </p>
+      {behind.map((b) => (
+        <section class="behind" id={`behind-${b.id}`} aria-labelledby={`behind-${b.id}-h`}>
+          <h2 id={`behind-${b.id}-h`}>Who is behind {b.tpp}?</h2>
+          <p>
+            {b.tpp} is a platform: it calls bank APIs for its own business clients, and the log
+            names only {b.tpp}. These are the clients it has named in public. An announcement does
+            not say how many of the {b.calls.toLocaleString('en-US')} calls a client makes, and
+            other clients may be unnamed.
+          </p>
+          <ul class="logo-row" aria-label={`Clients ${b.tpp} has named`}>
+            {b.logos.map((l) => (
+              <li>
+                <img src={l.logo} alt={l.name} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+          <ul class="behind-list">
+            {b.clients.map((c) => (
+              <li>
+                <b>{c.name}</b> <span>{c.what}</span>{' '}
+                <a href={c.url} rel="noopener">
+                  {c.source}, <time datetime={c.date}>{longDate(c.date)}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {b.other && (
+            <p class="behind-other">
+              {b.other.text}{' '}
+              <a href={b.other.url} rel="noopener">
+                {b.other.source}, <time datetime={b.other.date}>{longDate(b.other.date)}</time>
+              </a>
+            </p>
+          )}
+          <p class="behind-checked">
+            Public announcements checked <time datetime={b.checked}>{longDate(b.checked)}</time>.
+          </p>
+        </section>
+      ))}
       <details class="flows-table">
         <summary>All {model.links.length} pairs as a table</summary>
         <div class="table-scroll" tabindex="0">
@@ -183,6 +236,9 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
   const select = document.getElementById('flows-select') as HTMLSelectElement;
   const reset = document.getElementById('flows-reset') as HTMLButtonElement;
   const model: Model = JSON.parse(host.dataset.model!);
+  const behind: Record<string, { name: string; logo: string }[]> = JSON.parse(
+    host.dataset.behind ?? '{}'
+  );
   const NS = 'http://www.w3.org/2000/svg';
   const fmt = (n: number) => n.toLocaleString('en-US');
   const compact = (n: number) =>
@@ -428,6 +484,7 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
         ${n.fullName !== n.label ? `<p class="meta">${esc(n.fullName)}</p>` : ''}
         <p class="big">${fmt(n.calls)} <small>${MODE_LABEL[mode]} ${isTpp ? 'from this TPP' : 'to this LFI key'}</small></p>
         <p class="meta">${isTpp ? `To ${rows.length} LFI key${rows.length === 1 ? '' : 's'}` : `From ${rows.length} TPP${rows.length === 1 ? '' : 's'}`}${isTpp && n.unkeyed ? ` · ${fmt(n.unkeyed)} calls with no LFI key` : ''}</p>
+        ${isTpp && behind[n.id] ? `<div class="behind-link"><p>${esc(n.label)} calls for its business clients, and the log does not name them. <a href="#behind-${esc(n.id)}">Clients it has named in public</a></p><ul class="logo-row small">${behind[n.id].map((l) => `<li><img src="${esc(l.logo)}" alt="${esc(l.name)}" /></li>`).join('')}</ul></div>` : ''}
         <h3>${isTpp ? 'LFIs called' : 'TPPs calling'}</h3>
         <ol class="rank">${rows
           .map(
@@ -842,6 +899,88 @@ const tableRows = [...model.links].sort((a, b) => b.calls - a.calls);
     font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--color-text-secondary);
+  }
+  .flows-panel :global(.behind-link) {
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--color-primary-500);
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .flows-panel :global(.behind-link p) {
+    margin: 0;
+  }
+  .logo-row,
+  .flows-panel :global(.logo-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logo-row li,
+  .flows-panel :global(.logo-row li) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin: 0;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+  }
+  .logo-row img,
+  .flows-panel :global(.logo-row img) {
+    display: block;
+    height: 20px;
+    width: auto;
+  }
+  .flows-panel :global(.logo-row.small) {
+    margin: var(--space-2) 0 0;
+  }
+  .flows-panel :global(.logo-row.small li) {
+    height: 32px;
+    padding: 0 var(--space-3);
+  }
+  .flows-panel :global(.logo-row.small img) {
+    height: 14px;
+  }
+  .behind {
+    margin-top: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    scroll-margin-top: 6rem;
+  }
+  .behind h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.125rem;
+  }
+  .behind p,
+  .behind li {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .behind-list {
+    margin: var(--space-3) 0;
+    padding-left: 1.1rem;
+  }
+  .behind li {
+    margin-bottom: var(--space-2);
+  }
+  .behind li b {
+    color: var(--color-text);
+  }
+  .behind-other,
+  .behind-checked {
+    margin: var(--space-2) 0 0;
+  }
+  .behind-checked {
+    font-size: 0.75rem !important;
   }
   .flows-table {
     margin-top: var(--space-4);
