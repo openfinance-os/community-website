@@ -26,7 +26,7 @@ export interface PlatformClients {
   tpp: string;
   clients: PlatformClient[];
   /** Named users whose announcement does not say they run on Open Finance APIs. */
-  other?: { text: string; date: string; source: string; url: string };
+  other?: { text: string; date: string; source: string; url: string }[];
   checked: string;
 }
 
@@ -69,12 +69,20 @@ export const PLATFORM_CLIENTS: Record<string, PlatformClients> = {
         url: 'https://www2.leantech.me/blog/lean-and-moneyhash-partner-to-bring-instant-bank-payments-to-uae-merchants',
       },
     ],
-    other: {
-      text: 'Lean also names e&, Careem, DAMAC and OKX among the firms it has enabled account-to-account payments for since 2022, without saying whether those run on Open Finance APIs.',
-      date: '2026-05-07',
-      source: 'Open Banking Expo',
-      url: 'https://www.openbankingexpo.com/news/lean-technologies-scales-pay-by-bank-in-the-uae-as-open-finance-payments-go-live/',
-    },
+    other: [
+      {
+        text: 'Lean also names e&, Careem, DAMAC and OKX among the firms it has enabled account-to-account payments for since 2022, without saying whether those run on Open Finance APIs.',
+        date: '2026-05-07',
+        source: 'Open Banking Expo',
+        url: 'https://www.openbankingexpo.com/news/lean-technologies-scales-pay-by-bank-in-the-uae-as-open-finance-payments-go-live/',
+      },
+      {
+        text: "e& money, e&'s wallet, tops up from customers' bank accounts with Lean Pay by Bank deposits, according to a Lean case study. It predates the UAE's first live Open Finance payment (January 2026) and does not mention the Open Finance framework, so it may run on Lean's earlier connections.",
+        date: '2025-02-17',
+        source: 'Lean case study',
+        url: 'https://leantech.me/uae/en/blog/revolutionizing-the-way-e-and-money-users-make-payments-through-the-power-of-pay-by-bank',
+      },
+    ],
   },
 };
 
