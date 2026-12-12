@@ -1,0 +1,710 @@
+---
+/**
+ * Standards changes by role and version. Every entry, title and summary comes
+ * from Nebras's registers (data/watch/standards-changes.json, built by
+ * scripts/build-standards-changes.ts). The page renders every entry at build
+ * time, so it works without JavaScript; the script below only hides entries
+ * and mirrors the choices in the URL. Nothing is stored in the browser.
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
+import ObservatoryBand from '@components/observatory/ObservatoryBand.astro';
+import { longDate } from '@lib/observatory-visuals';
+import { FAMILIES, FAMILY_LABEL } from '@lib/standards-families';
+import type { Entry, Kind, StandardsChanges } from '@lib/standards-changes';
+import data from '../../../../data/watch/standards-changes.json';
+import roadmap from '../../../../data/watch/references/of-roadmap.json';
+
+const doc = data as StandardsChanges;
+const ROADMAP_URL = roadmap.source.url;
+const v22Rows = roadmap.rows.filter(
+  (r) => /V2\.2/i.test(r.standards) && (r.industry === 'Banking' || r.industry === 'Insurance')
+);
+const v22Due = (industry: string, tier: string) =>
+  v22Rows.find((r) => r.industry === industry && r.tier === tier)?.deadline ?? null;
+const due = {
+  bank1: v22Due('Banking', 'Tier 1'),
+  bank2: v22Due('Banking', 'Tier 2'),
+  ins1: v22Due('Insurance', 'Tier 1'),
+  ins2: v22Due('Insurance', 'Tier 2'),
+};
+
+const BASELINE_LABEL: Record<string, string> = {
+  'v2.1-final': 'v2.1-final, no errata',
+};
+const baselineLabel = (v: string, i: number) =>
+  BASELINE_LABEL[v] ??
+  (v.includes('errata')
+    ? `v2.1 + ${v.replace('v2.1-', '')}${i === doc.baselines.filter((b) => b.includes('errata')).length ? ' (current)' : ''}`
+    : `Built against ${v}`);
+
+const SECTIONS: { kind: Kind; title: string; sub: string }[] = [
+  {
+    kind: 'hub',
+    title: 'Live in the API Hub',
+    sub: 'Release notes, in force from the effective date',
+  },
+  { kind: 'errata', title: 'v2.1 errata', sub: 'Corrections to the current Standards' },
+  {
+    kind: 'v22',
+    title: 'Coming with V2.2',
+    sub: 'The v2.1 → v2.2 changelog, by release candidate',
+  },
+];
+
+const byKind = (k: Kind) => doc.entries.filter((e) => e.kind === k);
+const roleLabel = { tpp: 'TPP', lfi: 'LFI' } as const;
+const versionLabel = (e: Entry) =>
+  e.kind === 'hub'
+    ? `API Hub ${e.version}`
+    : e.kind === 'errata'
+      ? e.version
+      : `first in ${e.version}`;
+const dateLabel = (e: Entry) =>
+  !e.date
+    ? ''
+    : e.kind === 'hub'
+      ? `effective ${longDate(e.date)}`
+      : `in api-specs ${longDate(e.date)}`;
+
+/** Nebras's text with `code` spans; everything else stays plain text. */
+const parts = (s: string) =>
+  s
+    .split(/(`[^`]+`)/g)
+    .map((p) =>
+      p.startsWith('`') && p.endsWith('`') && p.length > 2 ? { code: p.slice(1, -1) } : { text: p }
+    );
+
+const noChangeCount = doc.entries.filter((e) => e.noChangeFor.length).length;
+const registerDate = doc.source.committed;
+---
+
+<PageLayout
+  title="UAE Open Finance standards changes, by role and version — Ecosystem Watch"
+  description="What changed in the UAE Open Finance Standards and the API Hub since the version you build on, filtered for banks and insurers or TPPs, from Nebras's published registers."
+>
+  <ObservatoryNav current="changes" />
+  <div class="changes-band">
+    <ObservatoryBand
+      art="archive"
+      compact
+      eyebrow="Ecosystem Watch · Standards changes"
+      title="What changed since your version, and who has to act."
+      lede="Every entry comes from Nebras's published registers: API Hub release notes, v2.1 errata and the v2.1 → v2.2 changelog. Titles, summaries and impact text are Nebras's own words."
+    />
+  </div>
+
+  <main class="changes-page" id="changes">
+    <form class="bar" aria-label="Filter the changes" onsubmit="return false">
+      <fieldset class="field">
+        <legend>I build for</legend>
+        <div class="seg">
+          <label>
+            <input type="radio" name="role" value="all" checked />
+            <span>Both sides</span>
+          </label>
+          <label>
+            <input type="radio" name="role" value="lfi" />
+            <span>Banks &amp; insurers</span>
+          </label>
+          <label>
+            <input type="radio" name="role" value="tpp" />
+            <span>TPPs</span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span class="legend">Our Standards version today</span>
+        <select id="from">
+          {doc.baselines.map((b, i) => (
+            <option value={b}>{baselineLabel(b, i)}</option>
+          ))}
+        </select>
+      </label>
+      <label class="field">
+        <span class="legend">Last API Hub release we checked</span>
+        <select id="hub">
+          <option value="">None, show all</option>
+          {doc.hubReleases.map((r) => (
+            <option value={r.release}>
+              {r.release}
+              {r.date ? ` (${longDate(r.date)})` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset class="field">
+        <legend>
+          <span class="nb">Nebras</span> says “no change required”
+        </legend>
+        <div class="seg">
+          <label>
+            <input type="radio" name="nochange" value="show" checked />
+            <span>Show</span>
+          </label>
+          <label>
+            <input type="radio" name="nochange" value="hide" />
+            <span>
+              Hide <span id="nochange-n">({noChangeCount})</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <fieldset class="fams">
+      <legend>API family</legend>
+      <label>
+        <input type="radio" name="family" value="" checked />
+        <span>All</span>
+      </label>
+      {FAMILIES.map((f) => (
+        <label>
+          <input type="radio" name="family" value={f.key} />
+          <span>
+            {f.label} <small data-count={f.key} />
+          </span>
+        </label>
+      ))}
+    </fieldset>
+
+    <p class="summary" id="summary" aria-live="polite">
+      <b>{doc.entries.length} changes</b> across API Hub releases, v2.1 errata and the V2.2
+      changelog.
+    </p>
+
+    {SECTIONS.map((s) => (
+      <section class="grp" data-grp={s.kind} aria-labelledby={`h-${s.kind}`}>
+        {s.kind === 'v22' && (
+          <div class="note">
+            <b>V2.2 Final is not yet published.</b> These entries come from release candidates and
+            may change. On the public <a href={ROADMAP_URL}>OF Roadmap</a>, the CBUAE LFI release
+            deadline for the V2.2 Final uplift is {due.bank1 && longDate(due.bank1)} for Tier 1
+            banks and insurers
+            {due.bank2 && <>, {longDate(due.bank2)} for Tier 2 banks</>}
+            {due.ins2 && <> and {longDate(due.ins2)} for Tier 2 insurers</>}. Nebras's publication
+            date is TBC.{' '}
+            <a href="/learn/uae-open-finance-v2-2-deadline/">What the deadline means</a>
+          </div>
+        )}
+        <h2 id={`h-${s.kind}`}>
+          {s.title} <small>{s.sub}</small>{' '}
+          <span class="n" data-n={s.kind}>
+            {byKind(s.kind).length} shown
+          </span>
+        </h2>
+        <ul>
+          {byKind(s.kind).map((e) => (
+            <li
+              class="item"
+              id={e.id}
+              data-kind={e.kind}
+              data-version={e.version}
+              data-aud={e.audience.join(' ')}
+              data-src={e.audienceSource}
+              data-nochange={e.noChangeFor.join(' ')}
+              data-fam={e.families.join(' ')}
+            >
+              <div class="l1">
+                {e.audience.map((r) => (
+                  <span class={`aud ${r}`}>{roleLabel[r]}</span>
+                ))}
+                {e.families.map((f) => (
+                  <span class="fam">{FAMILY_LABEL[f]}</span>
+                ))}
+                <span class="ver">
+                  {versionLabel(e)}
+                  {e.date && <> · {dateLabel(e)}</>}
+                </span>
+                {e.category && <span class="tag">{e.category}</span>}
+                {e.noChangeFor.length > 0 && (
+                  <span class="tag ok">
+                    <span class="nb">Nebras</span> no change required
+                    {e.noChangeFor.length < e.audience.length &&
+                      ` (${e.noChangeFor.map((r) => roleLabel[r]).join(', ')})`}
+                  </span>
+                )}
+                {e.sandboxOnly && <span class="tag">Sandbox only</span>}
+              </div>
+              <h3>{parts(e.title).map((p) => ('code' in p ? <code>{p.code}</code> : p.text))}</h3>
+              <p class="q">
+                <span class="k">{e.textLabel}, as published</span>
+                {parts(e.text).map((p) => ('code' in p ? <code>{p.code}</code> : p.text))}
+              </p>
+              <div class="l3">
+                {e.endpoints.slice(0, 3).map((x) => (
+                  <span class="ep">{x}</span>
+                ))}
+                {e.endpoints.length > 3 && <span class="more">+{e.endpoints.length - 3} more</span>}
+                <span class="sp" />
+                <span class:list={['asrc', { inf: e.audienceSource === 'specs' }]}>
+                  {e.audienceSource === 'nebras'
+                    ? 'Audience set by Nebras'
+                    : 'Audience inferred by us from the specs touched'}
+                </span>
+                <a class="src" href={e.url}>
+                  Read on Nebras<span class="sr-only">: {e.title}</span> ↗
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="empty" hidden>
+          Nothing here for this role and starting point.
+        </p>
+      </section>
+    ))}
+
+    <p class="foot">
+      Source: <a href={doc.source.repo}>Nebras-Open-Finance/community-standards</a> registers at
+      commit{' '}
+      <a href={`${doc.source.repo}/commit/${doc.source.sha}`}>
+        <code>{doc.source.sha.slice(0, 7)}</code>
+      </a>{' '}
+      (<time datetime={registerDate}>{longDate(registerDate)}</time>), checked daily. Published on{' '}
+      <a href="https://nebras-open-finance.com/tech/release-notes-and-erratas/">
+        nebras-open-finance.com
+      </a>
+      . API families and the audience of errata are our grouping. Schema-level breaking changes are
+      on the <a href="/observatory/watch/#standards">Ecosystem Watch</a>. This page is an
+      independent reading aid, not guidance from Nebras or the CBUAE.
+    </p>
+  </main>
+</PageLayout>
+
+<script>
+  import {
+    isNoChange,
+    isVisible,
+    inScope,
+    parseState,
+    stateToQuery,
+    type Entry,
+    type FilterState,
+  } from '@lib/standards-changes';
+  import { FAMILY_LABEL, type FamilyKey, type Role } from '@lib/standards-families';
+
+  const form = document.querySelector<HTMLFormElement>('.bar')!;
+  const fromSel = document.getElementById('from') as HTMLSelectElement;
+  const hubSel = document.getElementById('hub') as HTMLSelectElement;
+  const baselines = [...fromSel.options].map((o) => o.value);
+  const hubReleases = [...hubSel.options]
+    .filter((o) => o.value)
+    .map((o) => ({ release: o.value, date: null }));
+  const items = [...document.querySelectorAll<HTMLLIElement>('li.item')].map((li) => ({
+    li,
+    e: {
+      kind: li.dataset.kind,
+      version: li.dataset.version,
+      audience: (li.dataset.aud ?? '').split(' ') as Role[],
+      audienceSource: li.dataset.src,
+      noChangeFor: (li.dataset.nochange ?? '').split(' ').filter(Boolean) as Role[],
+      families: (li.dataset.fam ?? '').split(' ') as FamilyKey[],
+    } as Entry,
+  }));
+  const radios = (name: string) => [
+    ...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`),
+  ];
+  const checked = (name: string) => radios(name).find((r) => r.checked)?.value ?? '';
+  const check = (name: string, value: string) =>
+    radios(name).forEach((r) => (r.checked = r.value === value));
+
+  let state: FilterState = parseState(location.search, { baselines, hubReleases });
+
+  function read(): FilterState {
+    return {
+      role: checked('role') as FilterState['role'],
+      from: Math.max(0, fromSel.selectedIndex),
+      hub: hubSel.value,
+      family: checked('family') as FilterState['family'],
+      hideNoChange: checked('nochange') === 'hide',
+    };
+  }
+
+  function write(s: FilterState) {
+    check('role', s.role);
+    fromSel.selectedIndex = s.from;
+    hubSel.value = s.hub;
+    check('family', s.family);
+    check('nochange', s.hideNoChange ? 'hide' : 'show');
+  }
+
+  function apply() {
+    const counts: Record<string, number> = {};
+    let noChange = 0;
+    let total = 0;
+    const shown: Record<string, number> = {};
+    for (const { li, e } of items) {
+      const scoped = inScope(e, state, baselines);
+      const nc = scoped && isNoChange(e, state.role);
+      if (nc) noChange++;
+      if (scoped && !(state.hideNoChange && nc))
+        for (const f of e.families) counts[f] = (counts[f] ?? 0) + 1;
+      const vis = isVisible(e, state, baselines);
+      li.hidden = !vis;
+      if (vis) {
+        total++;
+        shown[e.kind] = (shown[e.kind] ?? 0) + 1;
+      }
+    }
+    for (const g of document.querySelectorAll<HTMLElement>('.grp')) {
+      const n = shown[g.dataset.grp!] ?? 0;
+      g.querySelector('ul')!.hidden = n === 0;
+      (g.querySelector('.empty') as HTMLElement).hidden = n > 0;
+      g.querySelector('[data-n]')!.textContent = `${n} shown`;
+    }
+    for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) {
+      const c = counts[el.dataset.count!] ?? 0;
+      el.textContent = String(c);
+      el.closest('label')!.classList.toggle('zero', c === 0);
+    }
+    document.getElementById('nochange-n')!.textContent = `(${noChange})`;
+    const who = { all: 'either side', lfi: 'banks and insurers', tpp: 'TPPs' }[state.role];
+    const since = baselines[state.from].replace(/^v2\.1-(errata\d+)$/, 'v2.1 + $1');
+    const parts = [
+      `<b>${total} ${total === 1 ? 'change' : 'changes'}</b> for ${who} since ${since}`,
+    ];
+    if (state.hub) parts.push(` and API Hub ${state.hub}`);
+    if (state.family) parts.push(` in ${FAMILY_LABEL[state.family]}`);
+    let text = parts.join('') + '.';
+    if (state.hideNoChange && noChange)
+      text += ` ${noChange} hidden that Nebras marks “no change required”.`;
+    document.getElementById('summary')!.innerHTML = text;
+    const url = new URL(location.href);
+    url.search = stateToQuery(state, baselines);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+
+  write(state);
+  apply();
+  form.addEventListener('change', () => {
+    state = read();
+    apply();
+  });
+  document.querySelector('.fams')!.addEventListener('change', () => {
+    state = read();
+    apply();
+  });
+</script>
+
+<style>
+  .changes-band,
+  .changes-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+    color: var(--color-text);
+  }
+  .changes-band {
+    margin-bottom: var(--space-5);
+  }
+  .changes-page {
+    padding-bottom: var(--space-16);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    align-items: end;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-4);
+  }
+  .field {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .field legend,
+  .field .legend,
+  .fams legend {
+    display: block;
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .seg {
+    display: flex;
+    background: var(--color-soft);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .seg label,
+  .fams label {
+    position: relative;
+    cursor: pointer;
+  }
+  .seg input,
+  .fams input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .seg span {
+    display: block;
+    font-size: 0.875rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .seg span span {
+    display: inline;
+    padding: 0;
+  }
+  .seg input:checked + span {
+    background: var(--color-primary-fill);
+    color: #fff;
+  }
+  .seg input:focus-visible + span,
+  .fams input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  select {
+    font: inherit;
+    font-size: 0.875rem;
+    width: 100%;
+    padding: 7px 10px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+  }
+  .nb {
+    display: inline-block;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0 4px;
+    margin-right: 4px;
+    line-height: 1.5;
+  }
+  .fams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    border: 0;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+  }
+  .fams legend {
+    float: left;
+    margin: 0 var(--space-2) 0 0;
+  }
+  .fams span {
+    display: block;
+    font-size: 0.8125rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+  .fams input:checked + span {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+    font-weight: 600;
+  }
+  .fams small {
+    color: var(--color-text-secondary);
+    font-weight: 400;
+  }
+  .fams label.zero {
+    opacity: 0.5;
+  }
+  .summary {
+    font-size: 0.9375rem;
+    margin: var(--space-4) 0 0;
+  }
+  .note {
+    background: var(--color-card);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius-lg, 12px);
+    padding: var(--space-3) var(--space-4);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin: var(--space-6) 0 0;
+  }
+  h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: var(--space-6) 0 var(--space-2);
+  }
+  h2 small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+  }
+  h2 .n {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-secondary);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+  .item {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+  .item:first-child {
+    border-top: 0;
+  }
+  .item[hidden],
+  ul[hidden] {
+    display: none;
+  }
+  .l1,
+  .l3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.8125rem;
+  }
+  .aud {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border-radius: 5px;
+    padding: 1px 7px;
+    color: var(--color-text);
+  }
+  .aud.tpp {
+    background: var(--color-primary-fill);
+    color: #fff;
+  }
+  .aud.lfi {
+    background: #f5c989;
+    color: #132c2b;
+  }
+  .fam {
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    padding: 0 7px;
+  }
+  .ver,
+  .asrc,
+  .more {
+    color: var(--color-text-secondary);
+  }
+  .tag {
+    font-size: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0 8px;
+    color: var(--color-text-secondary);
+  }
+  .tag.ok {
+    border-color: var(--color-success);
+    color: var(--color-success-text);
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: var(--space-2) 0 4px;
+  }
+  code {
+    font-size: 0.9em;
+    background: var(--color-soft);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+  .q {
+    margin: 0 0 var(--space-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    border-left: 3px solid var(--color-primary);
+    padding-left: var(--space-3);
+  }
+  .q .k {
+    display: block;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .ep {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.71875rem;
+    background: var(--color-soft);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  .sp {
+    flex: 1;
+  }
+  .asrc.inf {
+    font-style: italic;
+  }
+  .src {
+    white-space: nowrap;
+  }
+  .empty {
+    background: var(--color-card);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  .foot {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    margin: var(--space-8) 0 0;
+    max-width: 860px;
+  }
+  @media (max-width: 1100px) {
+    .bar {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .bar {
+      grid-template-columns: 1fr;
+    }
+    .seg label {
+      flex: 1;
+      text-align: center;
+    }
+    .seg span {
+      padding: 6px 6px;
+    }
+    .sp {
+      display: none;
+    }
+  }
+</style>

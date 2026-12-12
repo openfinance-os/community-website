@@ -273,6 +273,7 @@ test.describe('Observatory submenu', () => {
     await expect(pills).toHaveText([
       'Ecosystem Watch',
       'Who calls whom',
+      'Changes',
       'Weekly briefing',
       'Production',
       'Sandbox',
