@@ -58,19 +58,19 @@ export function renderWatchSummary(payload: WatchSummaryPayload): string {
     }
   });
   const summary = (payload.summary ?? []).map(
-    (row) => `<article><h2>${escape(row.area)}</h2><p>${escape(row.text)}</p></article>`
+    (row) => `<article><h4>${escape(row.area)}</h4><p>${escape(row.text)}</p></article>`
   );
   return `<section id="watch-summary" class="watch-fallback" aria-labelledby="watch-summary-title">
-    <h1 id="watch-summary-title">Saved Ecosystem Watch briefing</h1>
+    <h2 id="watch-summary-title">Saved Ecosystem Watch briefing</h2>
     <p>Independent weekly summary · <a href="/observatory/briefing/">Read the integrated briefing</a></p>
     <div class="fresh"><span>Latest data run ${date(payload.runDate)}</span>
       <span>Data as of ${date(payload.asOfData)}</span>
       <span>Last checked ${date(payload.checked?.date)}</span></div>
-    <h2>This week</h2>${summary.join('') || '<p>No summary recorded for this run.</p>'}
+    <h3>This week</h3>${summary.join('') || '<p>No summary recorded for this run.</p>'}
     <p class="note">Directory metadata and public logs without environment labels do not independently verify
       production API availability. Data can lag the publication or check date; absence of traffic
       does not prove an institution is not certified.</p>
-    <h2>Sources</h2><ul>${sourceLinks.join('')}</ul>
+    <h3>Sources</h3><ul>${sourceLinks.join('')}</ul>
     <p class="note">JavaScript adds the interactive dashboard below. This dated summary remains
       available when JavaScript is disabled or the dashboard cannot load.</p>
   </section>`;

@@ -237,9 +237,10 @@ def test_reliability():
         row("2026-11-03", "uae-a", None, "4xx", 500),           # unattributed: excluded
         row("2026-11-05", "uae-b", "T1", "2xx", 999, 999),      # under the 1,000 floor
         row("2026-12-01", "uae-a", "T1", "5xx", 999),           # partial month ignored
+        row("2026-11-04", "uae-ins", "T1", "5xx", 5000),        # insurer: not a bank row
     ]
     c = m.compute(api, [], [{"date": "2026-11-01", "status": "Rejected", "amount": 1, "count": 1}],
-                  kinds={}, names={"uae-a": "Bank A"})
+                  kinds={"uae-ins": "insurer"}, names={"uae-a": "Bank A"})
     r = c["reliability"]
     eq("rel.month", r["month"], "2026-11")
     eq("rel.days", r["days"], 30)
@@ -249,8 +250,7 @@ def test_reliability():
     eq("rel.calls (attributed only)", a["calls"], 1240)
     eq("rel.errors5xx", a["errors5xx"], 70)
     eq("rel.p5", a["p5"], round(100 * 70 / 1240, 1))
-    # timed calls 1040, total ms 534000 -> 513 ms; the untimed 200 calls are left out
-    eq("rel.meanMs", a["meanMs"], round(534000 / 1040))
+    eq("rel.no response time published", "meanMs" in a, False)
     eq("rel.badDays (day 2 too thin to count)", a["badDays"], 1)
     eq("rel.daily[0]", a["daily"][0], [1000, 60])
     eq("rel.daily[29]", a["daily"][29], [200, 0])

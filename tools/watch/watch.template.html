@@ -80,6 +80,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .colw.peak .bar2{background:linear-gradient(180deg,#56d364,#2ea043)}
 .colw.part .bar2{background:repeating-linear-gradient(45deg,#1f6feb,#1f6feb 4px,#15448f 4px,#15448f 8px);opacity:.8}
 .colw .bl{max-width:100%;overflow-wrap:anywhere;font-size:10px;color:var(--mut);margin-top:5px}
+@media(max-width:560px){.chart{gap:3px}.colw .bv{visibility:hidden}.colw.peak .bv,.colw:last-child .bv{visibility:visible;overflow-wrap:normal;white-space:nowrap}.colw .bl{overflow-wrap:normal;white-space:nowrap;font-size:9px}.colw:nth-child(even):not(:last-child) .bl{visibility:hidden}.colw:last-child .bv{align-self:flex-end;max-width:none}}
 .movers{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
 .mv{background:var(--panel2);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:11.5px}
 .mv b{color:var(--tx)}.mv .p{font-weight:700}
@@ -153,7 +154,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .funnel{display:flex;flex-direction:column;gap:7px}
 .fstep .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
 .fstep .fb{height:9px;border-radius:5px;background:linear-gradient(90deg,#1f6feb,#56d364);margin-top:3px;min-width:2px}
-.orrow{display:grid;grid-template-columns:180px minmax(0,1fr) 58px 48px 70px 126px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.orrow{display:grid;grid-template-columns:180px minmax(0,1fr) 58px 48px 126px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}
 .orrow .num{text-align:right;font-variant-numeric:tabular-nums}
 .orrow .mut{color:var(--mut)}
 .orrow .prevc{white-space:nowrap}
@@ -170,7 +171,9 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .onp{margin-top:10px;padding:9px 11px;border:1px dashed var(--bd);border-radius:8px;font-size:12px;color:var(--mut)}
 .onp b{color:var(--tx)}
 .ortbl{font-size:12px}
-@media(max-width:780px){.orrow{grid-template-columns:minmax(0,1fr) 50px 40px 60px;gap:4px 8px}.orrow .ostrip{grid-column:1/-1;grid-row:2}.orrow>.prevc{display:none}.orrow.orhd .ostrip{display:none}.orrow.orhd>.hst{display:none}}
+.ortbl tbody th{text-align:left;font-weight:600;text-transform:none;letter-spacing:normal;font-size:12px;color:var(--tx)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:780px){.orrow{grid-template-columns:minmax(0,1fr) 58px 48px;gap:4px 8px}.orrow .ostrip{grid-column:1/-1;grid-row:2}.orrow>.prevc{display:none}.orrow.orhd .ostrip{display:none}.orrow.orhd>.hst{display:none}}
 .nav{top:var(--wnav-top,0)}
 .nav a[aria-current="true"]{color:var(--tx);background:var(--panel);border-color:var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .tabbed .week[hidden]{display:none!important}
@@ -525,17 +528,18 @@ o+='<div class="num">'+r[1].toLocaleString()+'</div><div class="ep">'+esc(err)+'
 o+='<div class="tg"><span class="dtag '+tag[0]+'">'+tag[1]+'</span>'+(low?'<span class="dtag lv" title="Fewer than '+LOWV.toLocaleString()+' calls in the full months — thin evidence">Low volume</span>':'')+'</div></div>';});
 o+='</div>';
 o+='<div class="lgd"><span><span class="sw" style="background:var(--green)"></span>2xx success</span><span><span class="sw" style="background:var(--amber)"></span>4xx consent/client</span><span><span class="sw" style="background:var(--red)"></span>5xx backend</span></div>';
-o+='<div class="note">Bar length shows call volume over the '+nFull+' full months on a log scale (each gridline is 10× the one before); colours show the response mix. <i>Low volume</i> marks keys with fewer than '+LOWV.toLocaleString()+' calls, where an error rate rests on little evidence. HTTP groups do not establish root cause or incident ownership. Day-by-day 5xx and response times are in the next card.</div></div>';
+o+='<div class="note">Bar length shows call volume over the '+nFull+' full months on a log scale (each gridline is 10× the one before); colours show the response mix. <i>Low volume</i> marks keys with fewer than '+LOWV.toLocaleString()+' calls, where an error rate rests on little evidence. HTTP groups do not establish root cause or incident ownership. Day-by-day 5xx shares are in the next card.</div></div>';
 /* observed reliability: daily 5xx share per key, last full month */
 if(D.reliability&&D.reliability.rows&&D.reliability.rows.length){var R=D.reliability,RN=R.days,yr=R.month.slice(0,4);
+function rng(a){if(!a.length)return '—';var o=[],i=0;while(i<a.length){var j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+'–'+a[j]:''+a[i]);i=j+1;}return o.join(', ');}
 function qa(t){return esc(t).replace(/"/g,'&quot;');}
 function qb(c,e){if(c<R.minDayCalls)return 'qna';var p=100*e/c;return p<1?'q0':p<5?'q1':p<20?'q2':'q3';}
 var qlab={q0:'under 1%',q1:'1–5%',q2:'5–20%',q3:'20% or more',qna:'under '+R.minDayCalls+' calls, no reading'};
 var cols='grid-template-columns:repeat('+RN+',minmax(0,1fr))';
-o+='<div class="card obsrel" id="observed-reliability" style="margin-top:12px"><h3>Daily server errors by bank · '+esc(R.label)+' '+esc(yr)+inf('Share of TPP calls the API Hub logged as HTTP 5xx, per bank and day, with the Hub-observed mean response time. Taken from the Nebras public metrics logs. The logs are daily totals with no environment label and no split between bank and Hub, so this is not an uptime measure.')+'</h3>';
+o+='<div class="card obsrel" id="observed-reliability" style="margin-top:12px"><h3>Daily server errors by bank · '+esc(R.label)+' '+esc(yr)+inf('Share of TPP calls the API Hub logged as HTTP 5xx, per bank and day. Taken from the Nebras public metrics logs. The logs are daily totals with no environment label and no split between bank and Hub, so this is not an uptime measure.')+'</h3>';
 o+='<div class="note" style="margin:0 0 8px">What TPP calls actually met in the last full month. Read it as a pattern of good and bad days, not as uptime: a bank only shows on days TPPs called it, and a 5xx can come from the bank or from the Hub.</div>';
 var hd='';for(var di=1;di<=RN;di++)hd+='<i>'+([1,8,15,22,29].indexOf(di)>=0?di:'')+'</i>';
-o+='<div class="orrow orhd"><div>Bank</div><div class="ostrip oday" style="'+cols+'" aria-hidden="true">'+hd+'</div><div class="num">5xx share</div><div class="num">Days ≥'+R.badDayPct+'%</div><div class="num">Mean response</div><div class="num hst prevc">Earlier months</div></div>';
+o+='<div class="orrow orhd"><div>Bank</div><div class="ostrip oday" style="'+cols+'" aria-hidden="true">'+hd+'</div><div class="num">5xx share</div><div class="num" title="Days with at least '+R.minDayCalls+' calls where 5xx was '+R.badDayPct+'% or more">Days ≥'+R.badDayPct+'%</div><div class="num hst prevc">Earlier months</div></div>';
 R.rows.forEach(function(r){var cells='',worst=null;
 r.daily.forEach(function(d,i){var q=qb(d[0],d[1]),p=d[0]?100*d[1]/d[0]:0;
 if(d[0]>=R.minDayCalls&&(!worst||p>worst[1]))worst=[i+1,p];
@@ -544,13 +548,13 @@ cells+='<i class="'+q+'" title="'+qa(t)+'"></i>';});
 r._worst=worst;
 var al=r.name+': '+r.p5+'% of '+r.calls.toLocaleString()+' calls returned 5xx in '+R.label+'; '+r.badDays+' of '+RN+' days at or above '+R.badDayPct+'%.';
 var pv=(r.prev||[]).map(function(x){return esc(x[0])+' '+(x[1]==null?'—':x[1]+'%');}).join(' · ');
-o+='<div class="orrow"><div class="nm" title="'+qa(r.name)+'">'+esc(r.name)+'</div><div class="ostrip" style="'+cols+'" role="img" aria-label="'+qa(al)+'">'+cells+'</div><div class="num">'+esc(r.p5)+'%</div><div class="num">'+r.badDays+'</div><div class="num mut">'+(r.meanMs==null?'—':r.meanMs.toLocaleString()+' ms')+'</div><div class="num mut prevc">'+pv+'</div></div>';});
+o+='<div class="orrow"><div class="nm" title="'+qa(r.name)+'">'+esc(r.name)+'</div><div class="ostrip" style="'+cols+'" role="img" aria-label="'+qa(al)+'">'+cells+'</div><div class="num">'+esc(r.p5)+'%</div><div class="num">'+r.badDays+'</div><div class="num mut prevc">'+pv+'</div></div>';});
 o+='<div class="olgd" aria-hidden="true"><span>Share of the day’s calls returning 5xx:</span>'+['q0','q1','q2','q3','qna'].map(function(q){return '<span><i class="'+q+'"></i>'+qlab[q]+'</span>';}).join('')+'</div>';
-o+='<details class="more"><summary>Show as a table</summary><table class="ortbl"><thead><tr><th>Bank</th><th class="num">Calls</th><th class="num">5xx share</th><th class="num">Days ≥'+R.badDayPct+'% 5xx</th><th class="num">Worst day</th><th class="num">Mean response</th>'+(R.rows[0].prev||[]).map(function(x){return '<th class="num">'+esc(x[0])+' 5xx</th>';}).join('')+'</tr></thead><tbody>';
-R.rows.forEach(function(r){var w=r._worst;o+='<tr><td>'+esc(r.name)+'</td><td class="num">'+r.calls.toLocaleString()+'</td><td class="num">'+esc(r.p5)+'%</td><td class="num">'+r.badDays+'</td><td class="num">'+(w?w[0]+' '+esc(R.label)+' · '+w[1].toFixed(1)+'%':'—')+'</td><td class="num">'+(r.meanMs==null?'—':r.meanMs.toLocaleString()+' ms')+'</td>'+(r.prev||[]).map(function(x){return '<td class="num">'+(x[1]==null?'—':x[1]+'%')+'</td>';}).join('')+'</tr>';});
-o+='</tbody></table></details>';
-o+='<div class="note">Banks with at least '+R.minCalls.toLocaleString()+' calls in '+esc(R.label)+' (another '+R.smallKeys+' had '+R.smallCalls.toLocaleString()+' calls between them). Calls with no TPP named are left out ('+R.unattributedExcluded.toLocaleString()+'). Mean response is total execution time divided by calls, measured at the API Hub, so it includes Hub time and depends on the endpoint mix: compare a bank with itself, not with other banks. The policy target of 500 ms is a p95, so the two are not comparable. Source: '+lk('https://nebras-open-finance.com/api/api-log-index.json','Nebras public API log')+'.</div>';
-o+='<div class="onp"><b>Not published:</b> uptime % against the 99.5% monthly target ('+lk('https://nebras-open-finance.com/policy/ozone-connect-availability','availability policy')+'), p95 response time against 500 ms ('+lk('https://nebras-open-finance.com/policy/api-response-time','response-time policy')+'), incidents and maintenance windows, and whether a failure sat with the bank or the Hub. Nebras measures availability from the Hub’s own logs and reviews it with each bank privately. We do not estimate these, and we do not probe bank or Hub systems.</div></div>';}
+o+='<details class="more"><summary>Show as a table</summary><div class="xs"><table class="ortbl"><caption class="sr">Daily server errors by bank, '+esc(R.label)+' '+esc(yr)+'</caption><thead><tr><th scope="col">Bank</th><th scope="col" class="num">Calls</th><th scope="col" class="num">5xx share</th><th scope="col" class="num">Days ≥'+R.badDayPct+'% 5xx</th><th scope="col">Which days</th><th scope="col" class="num">Worst day</th>'+(R.rows[0].prev||[]).map(function(x){return '<th scope="col" class="num">'+esc(x[0])+' 5xx</th>';}).join('')+'</tr></thead><tbody>';
+R.rows.forEach(function(r){var w=r._worst,bd=[];r.daily.forEach(function(d,i){if(d[0]>=R.minDayCalls&&100*d[1]/d[0]>=R.badDayPct)bd.push(i+1);});o+='<tr><th scope="row">'+esc(r.name)+'</th><td class="num">'+r.calls.toLocaleString()+'</td><td class="num">'+esc(r.p5)+'%</td><td class="num">'+r.badDays+'</td><td>'+rng(bd)+'</td><td class="num">'+(w?w[0]+' '+esc(R.label)+' · '+w[1].toFixed(1)+'%':'—')+'</td>'+(r.prev||[]).map(function(x){return '<td class="num">'+(x[1]==null?'—':x[1]+'%')+'</td>';}).join('')+'</tr>';});
+o+='</tbody></table></div></details>';
+o+='<div class="note">Banks with at least '+R.minCalls.toLocaleString()+' calls in '+esc(R.label)+' (another '+R.smallKeys+' had '+R.smallCalls.toLocaleString()+' calls between them). Calls with no TPP named are left out ('+R.unattributedExcluded.toLocaleString()+'). A day needs at least '+R.minDayCalls+' calls to get a reading. Response times are not shown: no public source publishes them. Source: '+lk('https://nebras-open-finance.com/api/api-log-index.json','Nebras public API log')+'.</div>';
+o+='<div class="onp"><b>Not published:</b> uptime % against the 99.5% monthly target ('+lk('https://nebras-open-finance.com/policy/ozone-connect-availability','availability policy')+'), response times against the 500 ms p95 target ('+lk('https://nebras-open-finance.com/policy/api-response-time','response-time policy')+'), incidents and maintenance windows, and whether a failure sat with the bank or the Hub. Nebras measures availability from the Hub’s own logs and reviews it with each bank privately. We do not estimate these, and we do not probe bank or Hub systems.</div></div>';}
 /* 4xx vs 5xx split */
 o+='<div class="grid g2" style="margin-top:12px">';
 var by4=D.lfi.slice().filter(function(r){return r[3]>0;}).sort(function(a,b){return b[3]-a[3];});
@@ -658,8 +662,8 @@ if(target===undefined)return;
 if(el){el.scrollIntoView({block:'start'});}
 if(focus&&el){var f=el;if(!top&&f.id===tab){f=el.querySelector('h2')||el;}if(!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(f.tagName)){f.classList.add('tabhd');f.setAttribute('tabindex','-1');}f.focus({preventScroll:true});}}
 function go(id,e,focus){var t=tabOf(id);if(!t)return;if(e)e.preventDefault();if(location.hash!=='#'+id)history.pushState(null,'','#'+id);show(t,id,focus);}
-tabs.forEach(function(a){a.addEventListener('click',function(e){e.stopImmediatePropagation();go(a.getAttribute('href').slice(1),e,true);},true);});
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.closest('header')||tabs.indexOf(a)>=0)return;if(e.defaultPrevented)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||!tabOf(id))return;e.stopImmediatePropagation();go(id,e,true);},true);
+tabs.forEach(function(a){a.addEventListener('click',function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.stopImmediatePropagation();go(a.getAttribute('href').slice(1),e,true);},true);});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.closest('header')||tabs.indexOf(a)>=0)return;if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||!tabOf(id))return;e.stopImmediatePropagation();go(id,e,true);},true);
 document.querySelectorAll('section[data-tab]').forEach(function(sec){sec.addEventListener('beforematch',function(){var t=sec.getAttribute('data-tab');history.replaceState(null,'','#'+t);show(t);});});
 window.addEventListener('popstate',function(){var h=decodeURIComponent(location.hash.slice(1));show(tabOf(h)||'overview',h||undefined);});
 var h0=decodeURIComponent(location.hash.slice(1));var t0=tabOf(h0);

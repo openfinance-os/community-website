@@ -132,6 +132,7 @@ test('homepage briefing, coverage and the Watch remain readable without JavaScri
   );
   await page.goto('/observatory/watch/');
   await expect(page.getByRole('heading', { name: 'Saved Ecosystem Watch briefing' })).toBeVisible();
+  await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Public API metrics' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Observatory' })).toBeVisible();
   await context.close();
@@ -197,6 +198,17 @@ test('Watch shows observed reliability from the public log, labelled as not upti
   );
   await expect(card).toContainText('not as uptime');
   await expect(card.locator('.onp')).toContainText('Not published');
+  await expect(card).not.toContainText('Mean response');
   await card.getByText('Show as a table').click();
   await expect(card.locator('table tbody tr')).toHaveCount(rel.rows.length);
+});
+
+test('the reliability table opens on a phone without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/observatory/watch/#observed-reliability');
+  await page.locator('#observed-reliability').getByText('Show as a table').click();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });

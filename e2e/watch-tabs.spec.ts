@@ -131,3 +131,17 @@ test('hidden tabs stay findable with the browser find-in-page', async ({ page })
   await expect(page.locator('#operations')).toBeVisible();
   await expect(page).toHaveURL(/#operations$/);
 });
+
+test('a modified click on a tab is left to the browser', async ({ page }) => {
+  await page.goto('/observatory/watch/');
+  const prevented = await page.evaluate(() => {
+    const a = document.querySelector('.nav a[href="#operations"]') as HTMLAnchorElement;
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    a.addEventListener('click', (ev) => ev.preventDefault(), { once: true });
+    const before = location.hash;
+    a.dispatchEvent(e);
+    return { hash: location.hash, before };
+  });
+  expect(prevented.hash).toBe(prevented.before);
+  await expect(page.locator('#operations')).toBeHidden();
+});
