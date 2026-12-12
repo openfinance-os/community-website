@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-06T15:15:43.331Z",
+  "timestamp": "2026-12-11T22:53:24.905Z",
   "source": "https://data.directory.openfinance.ae",
   "version": "2.1.0",
   "environment": "production",
   "summary": {
-    "totalParticipants": 31,
+    "totalParticipants": 32,
     "byStatus": {
-      "Active": 31
+      "Active": 32
     },
     "byRole": {
-      "BDSP": 17,
-      "BSIP": 16,
-      "LFI": 23,
+      "BDSP": 18,
+      "BSIP": 17,
+      "LFI": 24,
       "ISP": 8,
       "API Read_Write": 3,
       "Cert_Management": 1,
@@ -19,8 +19,8 @@
       "pki-test-harness": 1
     },
     "byCity": {
+      "Unknown": 18,
       "Abu Dhabi": 6,
-      "Unknown": 17,
       "Dubai": 8
     },
     "apiFamilies": [
@@ -33,7 +33,7 @@
     ],
     "liveInProduction": 14,
     "shariahCompliantCount": 1,
-    "multiRoleCount": 27,
+    "multiRoleCount": 28,
     "tppCount": 0,
     "byAuthCapabilities": {
       "ciba": 0,
@@ -41,15 +41,40 @@
       "redirect": 0
     },
     "byCertificationStatus": {
-      "Self-Certified": 57
+      "Self-Certified": 60
     },
     "byApiVersion": {
-      "2.1": 47,
+      "2.1": 52,
       "1.2": 7,
-      "2.0": 3
+      "2.0": 1
     }
   },
   "participants": [
+    {
+      "id": "521e38cb-a400-4114-9591-40d282d608fe",
+      "name": "—",
+      "legalName": "—",
+      "shortName": "—",
+      "status": "Active",
+      "roles": [
+        "BDSP",
+        "BSIP",
+        "LFI"
+      ],
+      "city": "Unknown",
+      "registrationNumber": "01.01.01.032.1976.06",
+      "apiFamilies": [],
+      "hasAuthServer": false,
+      "isShariahCompliant": false,
+      "authCapabilities": {
+        "supportsCiba": false,
+        "supportsDCR": false,
+        "supportsRedirect": false
+      },
+      "apiResources": [],
+      "authServerCount": 0,
+      "isLive": false
+    },
     {
       "id": "36b067c3-8017-4144-bb7e-49cf794089c9",
       "name": "ADCB",
@@ -724,16 +749,16 @@
           "familyComplete": false
         },
         {
-          "family": "payments",
-          "rawFamily": "payment",
-          "version": "2.0",
+          "family": "accounts",
+          "rawFamily": "account-information",
+          "version": "2.1",
           "certificationStatus": "Self-Certified",
           "familyComplete": false
         },
         {
-          "family": "accounts",
-          "rawFamily": "account-information",
-          "version": "2.0",
+          "family": "payments",
+          "rawFamily": "payment",
+          "version": "2.1",
           "certificationStatus": "Self-Certified",
           "familyComplete": false
         }
@@ -853,9 +878,30 @@
           "version": "2.1",
           "certificationStatus": "Self-Certified",
           "familyComplete": false
+        },
+        {
+          "family": "payments",
+          "rawFamily": "payment",
+          "version": "2.1",
+          "certificationStatus": "Self-Certified",
+          "familyComplete": false
+        },
+        {
+          "family": "accounts",
+          "rawFamily": "account-information",
+          "version": "2.1",
+          "certificationStatus": "Self-Certified",
+          "familyComplete": false
+        },
+        {
+          "family": "cop",
+          "rawFamily": "confirmation",
+          "version": "2.1",
+          "certificationStatus": "Self-Certified",
+          "familyComplete": false
         }
       ],
-      "authServerCount": 1,
+      "authServerCount": 2,
       "isLive": true
     },
     {
@@ -1217,6 +1263,13 @@
           "familyComplete": true
         },
         {
+          "family": "payments",
+          "rawFamily": "payment",
+          "version": "2.1",
+          "certificationStatus": "Self-Certified",
+          "familyComplete": false
+        },
+        {
           "family": "cop",
           "rawFamily": "confirmation",
           "version": "2.1",
@@ -1233,13 +1286,6 @@
         {
           "family": "accounts",
           "rawFamily": "account-information",
-          "version": "2.1",
-          "certificationStatus": "Self-Certified",
-          "familyComplete": true
-        },
-        {
-          "family": "payments",
-          "rawFamily": "payment",
           "version": "2.1",
           "certificationStatus": "Self-Certified",
           "familyComplete": true

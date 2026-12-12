@@ -1,24 +1,63 @@
 ---
 import { samplePersonas } from '@lib/sandbox-samples';
+import { sandboxIcon, transactionIcon } from '@lib/sandbox-icons';
+
+interface Props {
+  /** Where the "more customers" card goes. */
+  moreHref: string;
+  /** Customers in the full sandbox, for the "more" card. */
+  total: number;
+}
+
+const { moreHref, total } = Astro.props;
+const remaining = total - samplePersonas.length;
+
+/** Transactions are the most telling view, so they open first where a persona has them. */
+const openView = (persona: (typeof samplePersonas)[number]) =>
+  persona.views.find((view) => view.key === 'transactions')?.key ?? persona.views[0].key;
 ---
 
 <div class="sbx" data-sandbox-explorer>
-  <div class="sbx-personas" role="tablist" aria-label="Synthetic persona">
-    {samplePersonas.map((persona, index) => (
-      <button
-        type="button"
-        role="tab"
-        id={`sbx-tab-${persona.id}`}
-        aria-controls={`sbx-panel-${persona.id}`}
-        aria-selected={index === 0 ? 'true' : 'false'}
-        tabindex={index === 0 ? 0 : -1}
-      >
-        <strong>{persona.shortName}</strong>
-        <span>
-          {persona.segment} · {persona.domain}
+  <div class="sbx-gallery">
+    <div class="sbx-personas" role="tablist" aria-label="Synthetic customer">
+      {samplePersonas.map((persona, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`sbx-tab-${persona.id}`}
+          aria-controls={`sbx-panel-${persona.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          <span class={`sbx-avatar tone-${index + 1}`} aria-hidden="true">
+            {persona.shortName.slice(0, 1)}
+          </span>
+          <span class="sbx-who">
+            <strong>{persona.shortName}</strong>
+            <span class="sbx-who-role">{persona.role.replace(/\s*\(.*\)$/, '')}</span>
+            <span class="sbx-who-tag">
+              {persona.segment} · {persona.domain}
+            </span>
+          </span>
+          <span class="sbx-stat">
+            <span>{persona.highlight.label}</span>
+            {persona.highlight.value}
+          </span>
+        </button>
+      ))}
+    </div>
+    <a class="sbx-more" href={moreHref} rel="noopener">
+      <span class="sbx-avatar tone-more" aria-hidden="true">
+        +
+      </span>
+      <span class="sbx-who">
+        <strong>{remaining} more customers</strong>
+        <span class="sbx-who-role">SMEs, families, retirees and insurance holders</span>
+        <span class="sbx-who-tag">
+          Open the full sandbox <span aria-hidden="true">↗</span>
         </span>
-      </button>
-    ))}
+      </span>
+    </a>
   </div>
 
   {samplePersonas.map((persona, index) => (
@@ -51,72 +90,102 @@ import { samplePersonas } from '@lib/sandbox-samples';
       </div>
 
       <div class="sbx-views" role="tablist" aria-label={`Payloads for ${persona.shortName}`}>
-        {persona.views.map((view, viewIndex) => (
+        {persona.views.map((view) => (
           <button
             type="button"
             role="tab"
             id={`sbx-tab-${persona.id}-${view.key}`}
             aria-controls={`sbx-view-${persona.id}-${view.key}`}
-            aria-selected={viewIndex === 0 ? 'true' : 'false'}
-            tabindex={viewIndex === 0 ? 0 : -1}
+            aria-selected={view.key === openView(persona) ? 'true' : 'false'}
+            tabindex={view.key === openView(persona) ? 0 : -1}
           >
             {view.label}
           </button>
         ))}
       </div>
 
-      {persona.views.map((view, viewIndex) => (
+      {persona.views.map((view) => (
         <div
           class="sbx-view"
           role="tabpanel"
           id={`sbx-view-${persona.id}-${view.key}`}
           aria-labelledby={`sbx-tab-${persona.id}-${view.key}`}
-          hidden={viewIndex !== 0}
+          hidden={view.key !== openView(persona)}
         >
-          <p class="sbx-path">
-            <span>GET</span> {view.path}
-          </p>
+          <div class="sbx-split">
+            <div class="sbx-pane sbx-human">
+              <p class="sbx-pane-label">What the customer shared</p>
 
-          {view.rows && view.columns && (
-            <div class="sbx-scroll" tabindex="0" role="region" aria-label={`${view.label} table`}>
-              <table>
-                <thead>
-                  <tr>
-                    {view.columns.map((column) => (
-                      <th scope="col">{column}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
+              {view.key === 'transactions' && view.rows && (
+                <ul class="sbx-tx">
                   {view.rows.map((row) => (
-                    <tr class:list={[row.tone]}>
-                      {row.cells.map((cell) => (
-                        <td>{cell}</td>
-                      ))}
-                    </tr>
+                    <li>
+                      <span
+                        class:list={['sbx-glyph', row.tone]}
+                        set:html={sandboxIcon(transactionIcon(row.tone, row.cells[2]), 16)}
+                      />
+                      <span class="sbx-tx-text">
+                        <span class="sbx-tx-desc">{row.cells[1]}</span>
+                        <span class="sbx-tx-meta">
+                          {row.cells[0]} · {row.cells[2]}
+                        </span>
+                      </span>
+                      <span class:list={['sbx-tx-amount', row.tone]}>{row.cells[3]}</span>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                </ul>
+              )}
 
-          {view.facts && (
-            <dl class="sbx-facts">
-              {view.facts.map((fact) => (
-                <div>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
+              {view.key !== 'transactions' && view.rows && view.columns && (
+                <div
+                  class="sbx-scroll"
+                  tabindex="0"
+                  role="region"
+                  aria-label={`${view.label} table`}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        {view.columns.map((column) => (
+                          <th scope="col">{column}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {view.rows.map((row) => (
+                        <tr class:list={[row.tone]}>
+                          {row.cells.map((cell) => (
+                            <td>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              ))}
-            </dl>
-          )}
+              )}
 
-          {view.excerpt && <p class="sbx-excerpt">{view.excerpt}</p>}
+              {view.facts && (
+                <dl class="sbx-facts">
+                  {view.facts.map((fact) => (
+                    <div>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
 
-          <details class="sbx-raw">
-            <summary>Show the JSON a service would receive</summary>
-            <pre tabindex="0"><code>{view.json}</code></pre>
-          </details>
+              {view.excerpt && <p class="sbx-excerpt">{view.excerpt}</p>}
+            </div>
+
+            <div class="sbx-pane sbx-machine">
+              <p class="sbx-pane-label">What your service receives</p>
+              <p class="sbx-path">
+                <span>GET</span> {view.path}
+              </p>
+              <pre tabindex="0" aria-label={`${view.label} JSON`}><code>{view.json}</code></pre>
+            </div>
+          </div>
 
           <p class="sbx-watermark">{view.watermark}</p>
         </div>
@@ -135,62 +204,128 @@ import { samplePersonas } from '@lib/sandbox-samples';
 </script>
 
 <style>
-  .sbx {
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-card);
-    overflow: hidden;
+  .sbx-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
   }
   .sbx-personas {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-soft);
+    gap: 14px;
   }
-  .sbx-personas button {
+  .sbx-personas button,
+  .sbx-more {
     appearance: none;
-    border: 0;
-    border-right: 1px solid var(--color-border);
-    background: transparent;
-    color: var(--color-text-secondary);
-    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
     text-align: left;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-text);
     font: inherit;
+    text-decoration: none;
     cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
     min-width: 0;
   }
-  .sbx-personas button:last-child {
-    border-right: 0;
+  .sbx-more {
+    background: transparent;
+    border-style: dashed;
   }
-  .sbx-personas strong {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-  .sbx-personas span {
-    font-size: 0.75rem;
+  .sbx-personas button:hover,
+  .sbx-more:hover {
+    border-color: var(--color-primary-300);
   }
   .sbx-personas button[aria-selected='true'] {
-    background: var(--color-card);
-    box-shadow: inset 0 -2px 0 var(--color-brand-ink);
+    border-color: var(--color-brand-ink);
+    box-shadow:
+      0 0 0 1px var(--color-brand-ink),
+      0 18px 30px -24px rgb(13 79 79 / 0.7);
   }
   .sbx-personas button:focus-visible,
-  .sbx-views button:focus-visible {
+  .sbx-views button:focus-visible,
+  .sbx-more:focus-visible {
     outline: 2px solid var(--color-brand-ink);
-    outline-offset: -2px;
+    outline-offset: 2px;
   }
+  .sbx-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-weight: 600;
+    color: #fff;
+  }
+  .tone-1 {
+    background: linear-gradient(135deg, #1a6b6b, #0a3d3d);
+  }
+  .tone-2 {
+    background: linear-gradient(135deg, #b5762f, #7c4c1c);
+  }
+  .tone-3 {
+    background: linear-gradient(135deg, #4f7198, #2f4a6b);
+  }
+  .tone-more {
+    background: var(--color-soft);
+    color: var(--color-brand-ink);
+    border: 1px dashed var(--color-primary-300);
+  }
+  .sbx-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sbx-who strong {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .sbx-who-role {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+  .sbx-who-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-ink);
+    margin-top: 6px;
+  }
+  .sbx-stat {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sbx-stat span {
+    display: block;
+    font-weight: 400;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--color-text-secondary);
+  }
+
   .sbx-panel {
-    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-card);
+    padding: 22px;
   }
   .sbx-summary {
     display: flex;
     justify-content: space-between;
     gap: 24px;
     align-items: flex-start;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .sbx-role {
     font-size: 1.125rem;
@@ -232,9 +367,9 @@ import { samplePersonas } from '@lib/sandbox-samples';
   .sbx-views button {
     appearance: none;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
     border: 1px solid var(--color-border);
     background: transparent;
@@ -246,17 +381,122 @@ import { samplePersonas } from '@lib/sandbox-samples';
     border-color: var(--color-primary-fill);
     color: #fff;
   }
+
+  .sbx-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .sbx-pane {
+    padding: 18px 20px;
+    min-width: 0;
+  }
+  .sbx-pane-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 12px;
+  }
+  .sbx-machine {
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
+  }
+  .sbx-machine .sbx-pane-label {
+    color: #a3cccc;
+  }
   .sbx-path {
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    color: #d1e5e5;
+    background: rgb(255 255 255 / 0.07);
+    border-radius: 8px;
+    padding: 7px 10px;
     margin-bottom: 12px;
     overflow-wrap: anywhere;
   }
   .sbx-path span {
-    color: var(--color-success-text);
-    font-weight: 600;
+    color: var(--color-accent-light);
+    font-weight: 700;
+    margin-right: 4px;
   }
+  .sbx-machine pre {
+    margin: 0;
+    padding: 0;
+    max-height: 380px;
+    overflow: auto;
+    background: none;
+    color: inherit;
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+  .sbx-machine pre:focus-visible {
+    outline: 2px solid var(--color-accent-light);
+    outline-offset: 4px;
+  }
+  .sbx-machine code {
+    font-family: var(--font-mono);
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  .sbx-tx {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sbx-tx li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.875rem;
+  }
+  .sbx-tx li:last-child {
+    border-bottom: 0;
+  }
+  .sbx-glyph {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--color-soft);
+    color: var(--color-brand-ink);
+    flex: none;
+  }
+  .sbx-glyph.credit {
+    background: color-mix(in srgb, var(--color-success) 16%, transparent);
+    color: var(--color-success-text);
+  }
+  .sbx-tx-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sbx-tx-desc {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .sbx-tx-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+  .sbx-tx-amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sbx-tx-amount.credit {
+    color: var(--color-success-text);
+  }
+
   .sbx-scroll {
     overflow-x: auto;
     border: 1px solid var(--color-border);
@@ -272,6 +512,9 @@ import { samplePersonas } from '@lib/sandbox-samples';
     text-align: left;
     padding: 10px 14px;
     border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+  }
+  th {
     white-space: nowrap;
   }
   th {
@@ -289,18 +532,9 @@ import { samplePersonas } from '@lib/sandbox-samples';
   th:last-child {
     text-align: right;
   }
-  tr.credit td:last-child {
-    color: var(--color-success-text);
-    font-weight: 600;
-  }
-  tr.credit td:nth-child(2),
-  tr.debit td:nth-child(2) {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-  }
   .sbx-facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
     margin: 0;
     border: 1px solid var(--color-border);
@@ -318,65 +552,67 @@ import { samplePersonas } from '@lib/sandbox-samples';
     font-weight: 600;
   }
   .sbx-excerpt {
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 0.8125rem;
     color: var(--color-text-secondary);
   }
-  .sbx-raw {
-    margin-top: 16px;
-  }
-  .sbx-raw summary {
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-brand-ink);
-  }
-  .sbx-raw pre {
-    margin-top: 12px;
-    max-height: 360px;
-    overflow: auto;
-    background: var(--color-code-surface);
-    color: var(--color-code-text);
-    border-radius: 8px;
-    padding: 16px;
-    font-size: 0.75rem;
-    line-height: 1.6;
-  }
   .sbx-watermark {
-    margin-top: 16px;
+    margin-top: 14px;
     padding: 10px 12px;
-    border: 1px dashed var(--color-border);
     border-radius: 8px;
+    background: var(--color-accent-50);
+    color: var(--color-warning-text);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1.6;
-    color: var(--color-text-secondary);
     overflow-wrap: anywhere;
   }
   .sbx-open {
     display: inline-flex;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 18px;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-brand-ink);
   }
-  @media (max-width: 760px) {
-    .sbx-panel {
-      padding: 16px;
+
+  @media (max-width: 1000px) {
+    .sbx-gallery {
+      grid-template-columns: 1fr;
+    }
+    .sbx-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .sbx-personas {
+      gap: 8px;
     }
     .sbx-personas button {
-      padding: 12px;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      padding: 12px 6px;
+      gap: 8px;
     }
-    .sbx-personas span {
+    .sbx-personas .sbx-who-role,
+    .sbx-personas .sbx-who-tag,
+    .sbx-stat {
       display: none;
+    }
+    .sbx-avatar {
+      width: 40px;
+      height: 40px;
+    }
+    .sbx-panel {
+      padding: 16px;
     }
     .sbx-summary {
       flex-direction: column;
       gap: 14px;
     }
-    .sbx-facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .sbx-pane {
+      padding: 16px;
     }
   }
 </style>

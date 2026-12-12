@@ -14,6 +14,7 @@ import FamilyCoverage from './FamilyCoverage.astro';
 import RankedBars from './RankedBars.astro';
 import EvidenceBand from './EvidenceBand.astro';
 import EcosystemPulse from './EcosystemPulse.astro';
+import FlowsTeaser from './FlowsTeaser.astro';
 import { participantUrl } from '@lib/participant-identity';
 import { calculateCityDistribution, findProfile } from '@lib/city-utils';
 import type { ProfilesMap } from '@lib/types';
@@ -177,6 +178,7 @@ const milestones = (historyData.milestones || []).filter((m: any) =>
 
 {environment === 'production' && (
   <>
+    <FlowsTeaser />
     <EcosystemPulse />
     <div class="directory-head">
       <span class="eyebrow">Production directory</span>

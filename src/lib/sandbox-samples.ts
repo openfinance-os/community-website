@@ -267,3 +267,78 @@ export const samplePersonas: SamplePersona[] = samples.personas.map((persona) =>
     highlight: highlightFor(rawViews),
   };
 });
+
+export interface ProfileField {
+  /** Leaf field name as it appears on the wire. */
+  key: string;
+  /** The value this profile sends, or null when the field is not sent. */
+  value: string | null;
+}
+
+export interface ProfileExample {
+  name: string;
+  fieldCount: number;
+  /** Share of the richest profile's fields this profile populates, 0 to 100. */
+  share: number;
+  title: string;
+  note: string;
+  amount: string;
+  fields: ProfileField[];
+}
+
+const PROFILE_NAMES: Record<string, string> = { rich: 'Rich', median: 'Median', sparse: 'Sparse' };
+
+function readPath(source: Loose, path: string): string | null {
+  const value = path.split('.').reduce<unknown>((node, key) => (node as Loose)?.[key], source);
+  return typeof value === 'string' ? value : null;
+}
+
+/**
+ * One booked card payment as each completeness profile reports it. The fields
+ * shown are the ones at least one profile leaves out, plus the description
+ * every profile sends, so nothing in the comparison is hand-picked per profile.
+ */
+export const profileExamples: ProfileExample[] = (() => {
+  const { profiles } = samples.profileComparison;
+  const richest = profiles[0];
+  const leanest = profiles[profiles.length - 1];
+  // Fields some profile leaves out, limited to the ones this transaction
+  // carries: the account's field list also covers transfers, whose
+  // CreditorAccount a card payment never has.
+  const varying = richest.fields.filter(
+    (field) =>
+      !leanest.fields.includes(field) && readPath(richest.transaction as Loose, field) !== null
+  );
+  const shown = [...varying, 'TransactionInformation'];
+
+  return profiles.map((profile) => {
+    const transaction = profile.transaction as Loose;
+    const fields = shown.map((path) => ({
+      key: path.split('.').pop() as string,
+      value: profile.fields.includes(path) ? readPath(transaction, path) : null,
+    }));
+    const missing = fields.filter((field) => field.value === null).length;
+    return {
+      name: PROFILE_NAMES[profile.lfi] ?? humanise(profile.lfi),
+      fieldCount: profile.fieldCount,
+      share: Math.round((profile.fieldCount / richest.fieldCount) * 100),
+      title:
+        transaction.MerchantDetails?.MerchantName ??
+        transaction.TransactionInformation ??
+        'Not provided',
+      note:
+        missing === 0
+          ? 'Every optional field shown here is sent.'
+          : `${missing} of these ${fields.length} fields ${missing === 1 ? 'is' : 'are'} not sent.`,
+      amount: `− ${formatMoney(transaction.Amount)}`,
+      fields,
+    };
+  });
+})();
+
+/** Account holder of the first sample persona, read from the accounts payload. */
+export function accountHolder(persona: SamplePersona): string {
+  const accounts = persona.views.find((view) => view.key === 'accounts');
+  if (!accounts) return persona.shortName;
+  return JSON.parse(accounts.json).Data.Account[0].AccountHolderName ?? persona.shortName;
+}

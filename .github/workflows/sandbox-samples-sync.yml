@@ -1,0 +1,71 @@
+name: Data Sandbox Samples Sync
+
+# The /data-sandbox page shows a committed extract of the live sandbox's
+# fixtures (data/sandbox/samples.json). Rebuild it from the live fixtures each
+# day so the balances and counts on the page match what the sandbox serves.
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check only (no commit)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Sync samples from the live sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Check against the live sandbox
+        id: check
+        run: |
+          if node scripts/build-sandbox-samples.mjs --live --check; then
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild and test
+        if: steps.check.outputs.changes == 'true'
+        run: |
+          node scripts/build-sandbox-samples.mjs --live
+          npx vitest run src/lib/__tests__/sandbox-samples.test.ts
+
+      - name: Commit and push changes
+        if: steps.check.outputs.changes == 'true' && inputs.dry_run != true
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sandbox/samples.json
+          git commit -m "chore(sandbox): sync samples with the live sandbox $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Log result
+        run: |
+          echo "### Data Sandbox samples" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.check.outputs.changes }}" = "true" ]; then
+            echo "Samples rebuilt from the live sandbox." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Samples already match the live sandbox." >> "$GITHUB_STEP_SUMMARY"
+          fi

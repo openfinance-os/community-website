@@ -1,20 +1,20 @@
 {
-  "timestamp": "2026-12-06T15:15:44.964Z",
+  "timestamp": "2026-12-11T22:53:26.699Z",
   "version": "2.1.0",
   "production": {
-    "timestamp": "2026-12-06T15:15:43.331Z",
+    "timestamp": "2026-12-11T22:53:24.905Z",
     "source": "https://data.directory.openfinance.ae",
     "version": "2.1.0",
     "environment": "production",
     "summary": {
-      "totalParticipants": 31,
+      "totalParticipants": 32,
       "byStatus": {
-        "Active": 31
+        "Active": 32
       },
       "byRole": {
-        "BDSP": 17,
-        "BSIP": 16,
-        "LFI": 23,
+        "BDSP": 18,
+        "BSIP": 17,
+        "LFI": 24,
         "ISP": 8,
         "API Read_Write": 3,
         "Cert_Management": 1,
@@ -22,8 +22,8 @@
         "pki-test-harness": 1
       },
       "byCity": {
+        "Unknown": 18,
         "Abu Dhabi": 6,
-        "Unknown": 17,
         "Dubai": 8
       },
       "apiFamilies": [
@@ -36,7 +36,7 @@
       ],
       "liveInProduction": 14,
       "shariahCompliantCount": 1,
-      "multiRoleCount": 27,
+      "multiRoleCount": 28,
       "tppCount": 0,
       "byAuthCapabilities": {
         "ciba": 0,
@@ -44,15 +44,40 @@
         "redirect": 0
       },
       "byCertificationStatus": {
-        "Self-Certified": 57
+        "Self-Certified": 60
       },
       "byApiVersion": {
-        "2.1": 47,
+        "2.1": 52,
         "1.2": 7,
-        "2.0": 3
+        "2.0": 1
       }
     },
     "participants": [
+      {
+        "id": "521e38cb-a400-4114-9591-40d282d608fe",
+        "name": "—",
+        "legalName": "—",
+        "shortName": "—",
+        "status": "Active",
+        "roles": [
+          "BDSP",
+          "BSIP",
+          "LFI"
+        ],
+        "city": "Unknown",
+        "registrationNumber": "01.01.01.032.1976.06",
+        "apiFamilies": [],
+        "hasAuthServer": false,
+        "isShariahCompliant": false,
+        "authCapabilities": {
+          "supportsCiba": false,
+          "supportsDCR": false,
+          "supportsRedirect": false
+        },
+        "apiResources": [],
+        "authServerCount": 0,
+        "isLive": false
+      },
       {
         "id": "36b067c3-8017-4144-bb7e-49cf794089c9",
         "name": "ADCB",
@@ -727,16 +752,16 @@
             "familyComplete": false
           },
           {
-            "family": "payments",
-            "rawFamily": "payment",
-            "version": "2.0",
+            "family": "accounts",
+            "rawFamily": "account-information",
+            "version": "2.1",
             "certificationStatus": "Self-Certified",
             "familyComplete": false
           },
           {
-            "family": "accounts",
-            "rawFamily": "account-information",
-            "version": "2.0",
+            "family": "payments",
+            "rawFamily": "payment",
+            "version": "2.1",
             "certificationStatus": "Self-Certified",
             "familyComplete": false
           }
@@ -856,9 +881,30 @@
             "version": "2.1",
             "certificationStatus": "Self-Certified",
             "familyComplete": false
+          },
+          {
+            "family": "payments",
+            "rawFamily": "payment",
+            "version": "2.1",
+            "certificationStatus": "Self-Certified",
+            "familyComplete": false
+          },
+          {
+            "family": "accounts",
+            "rawFamily": "account-information",
+            "version": "2.1",
+            "certificationStatus": "Self-Certified",
+            "familyComplete": false
+          },
+          {
+            "family": "cop",
+            "rawFamily": "confirmation",
+            "version": "2.1",
+            "certificationStatus": "Self-Certified",
+            "familyComplete": false
           }
         ],
-        "authServerCount": 1,
+        "authServerCount": 2,
         "isLive": true
       },
       {
@@ -1220,6 +1266,13 @@
             "familyComplete": true
           },
           {
+            "family": "payments",
+            "rawFamily": "payment",
+            "version": "2.1",
+            "certificationStatus": "Self-Certified",
+            "familyComplete": false
+          },
+          {
             "family": "cop",
             "rawFamily": "confirmation",
             "version": "2.1",
@@ -1236,13 +1289,6 @@
           {
             "family": "accounts",
             "rawFamily": "account-information",
-            "version": "2.1",
-            "certificationStatus": "Self-Certified",
-            "familyComplete": true
-          },
-          {
-            "family": "payments",
-            "rawFamily": "payment",
             "version": "2.1",
             "certificationStatus": "Self-Certified",
             "familyComplete": true
@@ -1284,7 +1330,7 @@
     }
   },
   "sandbox": {
-    "timestamp": "2026-12-06T15:15:44.958Z",
+    "timestamp": "2026-12-11T22:53:26.692Z",
     "source": "https://data.sandbox.directory.openfinance.ae",
     "version": "2.1.0",
     "environment": "sandbox",
@@ -2974,15 +3020,15 @@
             "familyComplete": false
           },
           {
-            "family": "accounts",
-            "rawFamily": "account-information",
-            "version": "2.1",
-            "certificationStatus": "Self-Certified",
-            "familyComplete": true
-          },
-          {
             "family": "payments",
             "rawFamily": "payment",
+            "version": "2.1",
+            "certificationStatus": "Self-Certified",
+            "familyComplete": false
+          },
+          {
+            "family": "accounts",
+            "rawFamily": "account-information",
             "version": "2.1",
             "certificationStatus": "Self-Certified",
             "familyComplete": false
@@ -4165,6 +4211,7 @@
   },
   "crossEnvironment": {
     "inBothEnvironments": [
+      "521e38cb-a400-4114-9591-40d282d608fe",
       "36b067c3-8017-4144-bb7e-49cf794089c9",
       "1b4f7317-8b67-4179-bdfb-8054f74c25d0",
       "b1b75d1a-648e-4e88-8d1f-a2a3cf43de5c",
@@ -4246,7 +4293,6 @@
       "1e74e695-42a4-4591-b4b2-13b0c893cf35",
       "4bdd53d6-b93c-4a2d-aedb-ef04aa6a8281",
       "f2a91ec1-83bc-4048-838d-6e307d3a29be",
-      "521e38cb-a400-4114-9591-40d282d608fe",
       "6bed8f06-6ae1-44e5-9059-ab0b9e91ff30",
       "18c1db8f-a463-4158-84ca-cd0d2bf1682e",
       "8e924742-96c7-45c3-961f-09a80ce1d991",
