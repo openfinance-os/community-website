@@ -13,7 +13,7 @@ GOOD = {
     "summary": [{"area": a, "status": "nochange", "text": "No change."} for a in AREAS],
     "alerts": [{"status": "standing", "since": "2026-09-01", "text": "Corporate mandate passed.", "url": "https://x"}],
     "changeLog": [{"title": "Specs", "layer": "standards", "status": "nochange", "since": "2026-08-24", "text": "No change."}],
-    "board": [{"rel": "Retail R1", "ref": "openBanking: Retail Payments & Data – R1", "t1Due": "2025-09", "t2Due": "2026-09", "note": "8/8 live."}],
+    "board": [{"rel": "Retail R1", "ref": "banking:individual:consent-management", "t1Due": "2025-09", "t2Due": "2026-09", "note": "8/8 live."}],
     "history": [{"runDate": "2026-09-21", "totalFull": 1, "errPct": 1.0}],
     "eco": {"top1": "TPP A", "top1share": 86.0},
     "economics": {"head": {"topTpp": {"name": "TPP A"}, "topLfis": []}},
@@ -61,9 +61,9 @@ def main():
     p = copy.deepcopy(GOOD); p["board"][0]["t1Due"] = "Sep-2025"
     expect("non-ISO due month rejected", p, "not YYYY-MM")
     p = copy.deepcopy(GOOD); p["board"][0]["t2Due"] = "2026-10"
-    expect("due date that disagrees with the CBUAE Annexure rejected", p, "differ from the Annexure")
+    expect("due date that disagrees with the OF Roadmap rejected", p, "differ from the OF Roadmap")
     p = copy.deepcopy(GOOD); p["board"][0]["ref"] = "made up"
-    expect("board row without an Annexure line rejected", p, "does not name a line")
+    expect("board row without a Roadmap row rejected", p, "does not name a row")
     print("\nall of_watch_payload tests passed")
 
 
