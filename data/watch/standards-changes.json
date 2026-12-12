@@ -1,0 +1,2055 @@
+{
+  "source": {
+    "repo": "https://github.com/Nebras-Open-Finance/community-standards",
+    "sha": "1fa53d716be6d5dfb6059ab141d88d6cc65fb09d",
+    "committed": "2026-12-08"
+  },
+  "baselines": [
+    "v2.1-final",
+    "v2.1-errata1",
+    "v2.1-errata2",
+    "v2.1-errata3",
+    "v2.2-rc1",
+    "v2.2-rc2"
+  ],
+  "hubReleases": [
+    {
+      "release": "2026.22.0",
+      "date": "2026-07-06"
+    },
+    {
+      "release": "2026.19.0",
+      "date": "2026-06-09"
+    },
+    {
+      "release": "2026.13.1",
+      "date": "2026-04-20"
+    },
+    {
+      "release": "2026.07.0",
+      "date": "2026-03-11"
+    }
+  ],
+  "entries": [
+    {
+      "id": "release-2026-22-0-1",
+      "kind": "hub",
+      "version": "2026.22.0",
+      "date": "2026-07-06",
+      "title": "Mandatory paymentId field restored on Consent Manager GET /payment-log responses",
+      "text": "Applications consuming GET /payment-log can once again rely on paymentId being present, and may remove any workaround introduced for the missing field. Applies to Consent Manager v6, v7, and v8.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /payment-log"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-22-0-1"
+    },
+    {
+      "id": "release-2026-22-0-2",
+      "kind": "hub",
+      "version": "2026.22.0",
+      "date": "2026-07-06",
+      "title": "Consent revocation in non-revocable states now returns HTTP 400",
+      "text": "Consumers that treated HTTP 204 as confirmation of revocation MUST now handle an HTTP 400 business rule error when a consent cannot be revoked in its current state. Applies to Consent Manager v6, v7, and v8.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /consents/{ConsentId}/action/revoke",
+        "POST /consent-groups/{ConsentGroupId}/consents/action/revoke"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-22-0-2"
+    },
+    {
+      "id": "release-2026-22-0-3",
+      "kind": "hub",
+      "version": "2026.22.0",
+      "date": "2026-07-06",
+      "title": "Resolved HTTP 500 on PATCH /consents in Consent Manager v2025.47",
+      "text": "Consent update requests on Consent Manager v2025.47 are now processed successfully. No consumer changes are required. Applies to Consent Manager v6, v7, and v8.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "PATCH /consents/{ConsentId}"
+      ],
+      "noChangeFor": [
+        "tpp",
+        "lfi"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-22-0-3"
+    },
+    {
+      "id": "release-2026-22-0-4",
+      "kind": "hub",
+      "version": "2026.22.0",
+      "date": "2026-07-06",
+      "title": "OAuth token endpoint error responses aligned with RFC 6749",
+      "text": "TPPs and conformance suites parsing token endpoint errors receive RFC 6749-compliant error_description values. No TPP changes are required. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /token"
+      ],
+      "noChangeFor": [
+        "tpp"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-22-0-4"
+    },
+    {
+      "id": "release-2026-19-0-1",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Mandatory x-fapi-customer-ip-address header on Product API endpoints",
+      "text": "TPPs calling GET /products or POST /leads MUST send the x-fapi-customer-ip-address header. Calls that previously omitted it will be rejected with HTTP 400. Applies to the Sandbox and TPP Interface, v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "prod"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /products",
+        "POST /leads"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-1"
+    },
+    {
+      "id": "release-2026-19-0-2",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Corrected Model Bank transaction payloads for GET /transactions",
+      "text": "TPPs testing Account Information flows in the Sandbox receive spec-compliant transaction payloads. Applies to the Sandbox, v2.1. Production behaviour is unchanged.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /accounts/{AccountId}/transactions"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": true,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-2"
+    },
+    {
+      "id": "release-2026-19-0-3",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Resolved 500 error for corporate Confirmation of Payee requests",
+      "text": "TPPs running corporate Confirmation of Payee checks are no longer affected by the 500 error. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "cop"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /customers/action/cop-query"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-3"
+    },
+    {
+      "id": "release-2026-19-0-4",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "60-second authorisation code expiry for FAPI 2.0 profiles",
+      "text": "TPPs MUST ensure their token exchange completes within 60 seconds of receiving the authorisation code. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /token"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-4"
+    },
+    {
+      "id": "release-2026-19-0-5",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Meta object support added to Statements API responses",
+      "text": "TPPs consuming Statements responses can rely on the Meta object for pagination and date-range information. No TPP changes are required. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /accounts/{AccountId}/statements"
+      ],
+      "noChangeFor": [
+        "tpp"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-5"
+    },
+    {
+      "id": "release-2026-19-0-6",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Resolved consent expiry status update failures",
+      "text": "Consents now transition to expired status reliably. No TPP or LFI action is required. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [],
+      "noChangeFor": [
+        "tpp",
+        "lfi"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-6"
+    },
+    {
+      "id": "release-2026-19-0-7",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Improved Sandbox data consistency across Account Information APIs",
+      "text": "TPPs running UAT against the Sandbox Account Information APIs see more consistent and reliable responses. Applies to the Sandbox across v1.2, v2.0, and v2.1. Production behaviour is unchanged.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": true,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-7"
+    },
+    {
+      "id": "release-2026-19-0-8",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "idToken handling removed from Admin and Hub Portal flows",
+      "text": "Participants relying on the previous portal token handling logic may need to adjust. Applies to the Admin Portal.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-8"
+    },
+    {
+      "id": "release-2026-19-0-9",
+      "kind": "hub",
+      "version": "2026.19.0",
+      "date": "2026-06-09",
+      "title": "Resolved 500 error in Confirmation of Payee name masking",
+      "text": "TPPs running Confirmation of Payee checks against names that include initials are no longer affected by the 500 error. Applies to the Sandbox and TPP Interface across v1.2, v2.0, and v2.1.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "cop"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /customers/action/cop-query"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-19-0-9"
+    },
+    {
+      "id": "release-2026-13-1-1",
+      "kind": "hub",
+      "version": "2026.13.1",
+      "date": "2026-04-20",
+      "title": "Refresh token support for multi-authorization on Single Instant Payments",
+      "text": "TPPs intending to use Single Instant Payments under multi-authorization consents must implement refresh token handling. TPPs that only use single-authorizer SIP are unaffected.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "POST /token",
+        "POST /payments"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-13-1-1"
+    },
+    {
+      "id": "release-2026-13-1-2",
+      "kind": "hub",
+      "version": "2026.13.1",
+      "date": "2026-04-20",
+      "title": "Corrected response mapping for GET /beneficiaries",
+      "text": "TPPs now receive the complete AEBeneficiary record — including CreditorAccount, AccountHolderName, AccountHolderShortName, Reference, CreditorAgent, and SupplementaryData — as defined in the spec. No TPP changes are required to consume the additional fields.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /accounts/{AccountId}/beneficiaries"
+      ],
+      "noChangeFor": [
+        "tpp"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-13-1-2"
+    },
+    {
+      "id": "release-2026-13-1-3",
+      "kind": "hub",
+      "version": "2026.13.1",
+      "date": "2026-04-20",
+      "title": "Corrected response mapping for GET /standing-orders",
+      "text": "TPPs now receive CreditorAccount, AccountHolderName, and the other standing order fields as defined in the spec. No TPP changes are required to consume the additional fields.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /accounts/{AccountId}/standing-orders"
+      ],
+      "noChangeFor": [
+        "tpp"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-13-1-3"
+    },
+    {
+      "id": "release-2026-13-1-4",
+      "kind": "hub",
+      "version": "2026.13.1",
+      "date": "2026-04-20",
+      "title": "Corrected Sandbox Model Bank behaviour for pre-populated Debtor Account",
+      "text": "TPPs testing pre-populated DebtorAccount flows in the Sandbox can now exercise both Single Instant Payment and Multi Payment journeys end-to-end. Production behaviour is unchanged.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay"
+      ],
+      "specs": [],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": true,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-13-1-4"
+    },
+    {
+      "id": "release-2026-13-1-5",
+      "kind": "hub",
+      "version": "2026.13.1",
+      "date": "2026-04-20",
+      "title": "Account Information v2.1 consent response schema tightening",
+      "text": "No real-world impact — this is a validation tightening on a malformed structure that was technically possible to send before. Functional behaviour and the documented schema are unchanged.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "GET /account-access-consents",
+        "GET /account-access-consents/{ConsentId}"
+      ],
+      "noChangeFor": [
+        "tpp"
+      ],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-13-1-5"
+    },
+    {
+      "id": "release-2026-07-0-1",
+      "kind": "hub",
+      "version": "2026.07.0",
+      "date": "2026-03-11",
+      "title": "V2.1 Banking API families enabled end-to-end",
+      "text": "TPPs can begin integrating against any v2.1 Banking endpoint through the API Hub. LFIs can implement, deploy, and certify their Ozone Connect endpoints against the live Hub.",
+      "textLabel": "Impact",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "cop",
+        "prod",
+        "atm"
+      ],
+      "specs": [],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/release-notes/api-hub/2026#release-2026-07-0-1"
+    },
+    {
+      "id": "v2.1-errata3-section-1",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-07-08",
+      "title": "Service Initiation — International Creditor restructured into Individual and Organization variants (SWIFT SR2026)",
+      "text": "The international Creditor on the Bank Service Initiation RAR is now a oneOf of an Individual and an Organization variant, discriminated by IdentityType, carrying the structured beneficiary attributes required for cross-border payments. Domestic Creditor schemas are unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-1"
+    },
+    {
+      "id": "v2.1-errata3-section-2",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-07-08",
+      "title": "Service Initiation — International Creditor Agent address aligned onto shared AEInternationalAddress (TownName required, max 70)",
+      "text": "The international Creditor Agent PostalAddress now references the shared AEInternationalAddress used by the Creditor, which makes TownName required and tightens its maxLength from 140 to 70. The Creditor Agent address itself remains optional.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-2"
+    },
+    {
+      "id": "v2.1-errata3-section-3",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-08-21",
+      "title": "Service Initiation — Debtor and Creditor References constrained to the ISO 20022 / SWIFT \"x\" character set (OFP-003)",
+      "text": "Adopted from proposal OFP-003. The free-text Debtor and Creditor References now carry a character-set pattern — letters, digits, space and / ? : ( ) . , ' + - . Length and free-text-first behaviour are unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "POST /payments"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-3"
+    },
+    {
+      "id": "v2.1-errata3-section-4",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-08-21",
+      "title": "Service Initiation — idempotency-key query response corrected to the signed envelope",
+      "text": "The 200 response to the idempotency-key query on GET /payments is now declared as AEIdempotencyKeyQuerySigned — the standard AEJwt envelope with the payload under message — matching what the API Hub has always returned.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi"
+      ],
+      "endpoints": [
+        "GET /payments (idempotency key query)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-4"
+    },
+    {
+      "id": "v2.1-errata3-section-5",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-08-21",
+      "title": "Ozone Connect — ReadStatements and ReadProductFinanceRates added to the Consent Events and CAAP Operations permission sets (extends v2.1-errata2 §14)",
+      "text": "Extends v2.1-errata2 §14. The two permission codes added to the API Hub Consent Manager are now also declared on the Ozone Connect permission enums, so a consent carrying either code can be forwarded to the LFI.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-caap-operations-openapi"
+      ],
+      "endpoints": [
+        "POST /consents/actions/validate",
+        "POST /consents/actions/event-op",
+        "POST /consents/actions/validate (CAAP)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-5"
+    },
+    {
+      "id": "v2.1-errata2-section-1",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Account Information — Permissions array flattening",
+      "text": "The Permissions field on consent responses is now a flat array of strings (previously a nested array of arrays).",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi"
+      ],
+      "endpoints": [
+        "GET /account-access-consents",
+        "GET /account-access-consents/{ConsentId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-1"
+    },
+    {
+      "id": "v2.1-errata2-section-10",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Ozone Connect Bank Data Sharing — meta block added to GET /accounts/{AccountId}/statements",
+      "text": "The GET /accounts/{AccountId}/statements response now carries an optional meta block with firstAvailableDateTime and lastAvailableDateTime, letting LFIs advertise the date range of available statement data on the account.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/statements"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-10"
+    },
+    {
+      "id": "v2.1-errata2-section-11",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "Risk object — nested schemas tightened to match the Standards definition",
+      "text": "The Risk object on the payment-initiation surfaces now rejects undeclared properties throughout its nested objects; the SupplementaryData blocks remain open extension points and AddressLine items are bounded.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-11"
+    },
+    {
+      "id": "v2.1-errata2-section-12",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "Risk object — AccountType enum corrected to Retail / SME / Corporate",
+      "text": "The AccountType enum on the Risk object’s Creditor indicators is now Retail / SME / Corporate, replacing a divergent product-category enum; the Ozone Connect AEAccountTypeCode gains SME.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-12"
+    },
+    {
+      "id": "v2.1-errata2-section-13",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "Account Information — AESupplementaryData opened as an extension point",
+      "text": "The AESupplementaryData schema on Bank Data Sharing responses is now an open object, so LFIs may carry implementation-specific fields that strict validation previously rejected.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/transactions",
+        "GET /accounts/{AccountId}/beneficiaries",
+        "GET /accounts/{AccountId}/standing-orders"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-13"
+    },
+    {
+      "id": "v2.1-errata2-section-14",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "API Hub Consent Manager — ReadStatements and ReadProductFinanceRates added to the permission set",
+      "text": "The AEAccountAccessConsentPermissionCodes enum in the Consent Manager now includes ReadStatements and ReadProductFinanceRates, matching the v2.1 Standards Bank Data Sharing permission set.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "POST /consents",
+        "PATCH /consents/{consentId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-14"
+    },
+    {
+      "id": "v2.1-errata2-section-15",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "API Hub Consent Manager — consent-update schemas closed to unknown properties",
+      "text": "The three per-consent-type schemas behind the PATCH /consents/{consentId} request body now set additionalProperties: false, enforcing the field separation between consent types.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "PATCH /consents/{consentId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-15"
+    },
+    {
+      "id": "v2.1-errata2-section-16",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "API Hub Consent Manager — payment-log reject reason code casing reverted",
+      "text": "The payment-log reject reason code reverts to lower-case — rejectReasonCode at the top level and code / message inside CbuaePaymentLogRejectReasonCode — matching the v2.0.x Consent Manager contract.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "GET /payment-log",
+        "PATCH /payment-log/{id}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-16"
+    },
+    {
+      "id": "v2.1-errata2-section-17",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-05-22",
+      "title": "Ozone Connect Bank Data Sharing — GET /accounts/{accountId}/products scoped to the account",
+      "text": "The GET /accounts/{accountId}/products description now states the endpoint returns the products linked to the account in the path, not every product at the financial institution.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/products"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-17"
+    },
+    {
+      "id": "v2.1-errata2-section-2",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Account Information — TrustFrameworkCode enum corrected to FI",
+      "text": "The TrustFrameworkCode enum on party responses now declares FI (previously the unemittable Undefined).",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi"
+      ],
+      "endpoints": [
+        "GET /parties",
+        "GET /accounts/{AccountId}/parties"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-2"
+    },
+    {
+      "id": "v2.1-errata2-section-3",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Authorization Endpoints — POST /token restructured as oneOf; client_credentials grant added; client_id optional",
+      "text": "POST /token response is now a oneOf across grant types, client_credentials is documented, and client_id is optional to reflect mTLS client authentication.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi"
+      ],
+      "endpoints": [
+        "POST /token"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-3"
+    },
+    {
+      "id": "v2.1-errata2-section-4",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Confirmation of Payee — 204 response description corrected",
+      "text": "The 204 response description on POST /confirmation now reads \"IBAN is not recognised\" rather than the previous opt-out wording.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "cop"
+      ],
+      "specs": [
+        "uae-confirmation-of-payee-openapi"
+      ],
+      "endpoints": [
+        "POST /confirmation"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-4"
+    },
+    {
+      "id": "v2.1-errata2-section-5",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Confirmation of Payee — aud claim tightened from array to single string",
+      "text": "The aud claim on every *BodySigned JWT payload on CoP is now a single string (previously an array of strings).",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "cop"
+      ],
+      "specs": [
+        "uae-confirmation-of-payee-openapi"
+      ],
+      "endpoints": [
+        "POST /confirmation",
+        "POST /discovery"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-5"
+    },
+    {
+      "id": "v2.1-errata2-section-6",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Over-escaped regex patterns — doubled-backslash defect corrected across affected schemas",
+      "text": "Regex patterns published with doubled-backslash YAML escapes — the monetary Amount pattern across five specs, and the rarType and CoP response patterns on Ozone Connect User Operations — have been corrected to their canonical single-backslash form.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "fx",
+        "consent"
+      ],
+      "specs": [
+        "uae-fx-service-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-user-operations-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-6"
+    },
+    {
+      "id": "v2.1-errata2-section-7",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Webhook Template — Permissions array flattening",
+      "text": "The Permissions field on consent webhook payloads is now a flat array of strings, matching §1.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "hook"
+      ],
+      "specs": [
+        "uae-webhook-template-openapi"
+      ],
+      "endpoints": [
+        "Consent Status Webhook",
+        "Payment Status Webhook"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-7"
+    },
+    {
+      "id": "v2.1-errata2-section-8",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "API Hub Consent Manager — unused AERiskExternalAccountIdentificationCode schema removed",
+      "text": "The unused namespaced AERiskExternalAccountIdentificationCode schema has been removed from the Consent Manager spec.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-8"
+    },
+    {
+      "id": "v2.1-errata2-section-9",
+      "kind": "errata",
+      "version": "v2.1-errata2",
+      "date": "2026-04-28",
+      "title": "Ozone Connect Health Check — echo-cert clientCertificate described as mTLS client cert, not server cert",
+      "text": "The clientCertificate.subject description and example on GET /echo-cert now describe the caller’s mTLS client certificate; the issuer example has been refreshed to the Sandbox Trust Framework issuing CA.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "xcut"
+      ],
+      "specs": [
+        "uae-ozone-connect-health-check-openapi"
+      ],
+      "endpoints": [
+        "GET /echo-cert"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata2-section-9"
+    },
+    {
+      "id": "v2.1-errata1-section-1",
+      "kind": "errata",
+      "version": "v2.1-errata1",
+      "date": "2026-04-10",
+      "title": "Insurance — Quote read responses restructured as a per-status discriminated oneOf",
+      "text": "The GET quote-by-id response on every insurance line is now a discriminator-driven oneOf keyed on QuoteStatus, so each status declares only the fields valid for it; the flat AEInsuranceQuoteStatusCodes enum has been removed.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "ins"
+      ],
+      "specs": [
+        "uae-insurance-openapi"
+      ],
+      "endpoints": [
+        "GET /employment-insurance-quotes/{QuoteId}",
+        "GET /health-insurance-quotes/{QuoteId}",
+        "GET /home-insurance-quotes/{QuoteId}",
+        "GET /life-insurance-quotes/{QuoteId}",
+        "GET /motor-insurance-quotes/{QuoteId}",
+        "GET /renters-insurance-quotes/{QuoteId}",
+        "GET /travel-insurance-quotes/{QuoteId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata1-section-1"
+    },
+    {
+      "id": "v2.1-to-v2.2-a-504-gateway-timeout-response-is-declared-across-the-standa",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "A `504 Gateway Timeout` response is declared across the Standards, API Hub and Ozone Connect",
+      "text": "The API Hub has a 30-second limit and returns a `504` when a request takes longer. v2.2 declares that response on every resource operation in the Standards and every Consent Manager operation except `GET /hello-mtls`, so the specifications reflect how the API behaves, and on every Ozone Connect operation, so an LFI can communicate a timeout itself. No response body is defined.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "cop",
+        "prod",
+        "ins",
+        "consent",
+        "atm"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-atm-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-confirmation-of-payee-openapi",
+        "uae-insurance-openapi",
+        "uae-product-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-open-data-openapi",
+        "uae-ozone-connect-bank-products-data-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-insurance-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-18"
+    },
+    {
+      "id": "v2.1-to-v2.2-a-readpartyidentity-permission-gives-access-to-identity-clai",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "A `ReadPartyIdentity` permission gives access to identity claims only",
+      "text": "Bank Data Sharing and Bank Service Initiation consents can carry a new permission, `ReadPartyIdentity`, which gives access to the User's identity claims only — name and Emirates ID for a Person, business name and trade licence for a Business — on `GET /parties` and `GET /accounts/{AccountId}/parties`.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-authorization-endpoints-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "GET /parties",
+        "GET /accounts/{AccountId}/parties"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-20"
+    },
+    {
+      "id": "v2.1-to-v2.2-a-single-payment-can-require-settlement-over-uaefts-usefts",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "A single payment can require settlement over UAEFTS — `UseFTS`",
+      "text": "An optional `UseFTS` flag on the `POST /payments` request, passed through by the API Hub to the LFI. When `true` on a domestic payment, the LFI MUST settle it over UAEFTS and MUST reject it rather than fall back to AANI.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi"
+      ],
+      "endpoints": [
+        "POST /payments (TPP)",
+        "POST /payments (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-14"
+    },
+    {
+      "id": "v2.1-to-v2.2-bulk-and-batch-payments-sent-as-a-json-array-optional-for-lf",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Bulk and Batch Payments — sent as a JSON array, optional for LFIs",
+      "text": "A TPP sends every payment in a batch as a JSON `Instructions` array on `POST /bulk-payments`, in place of the v2.1 file upload, which no LFI built. Delivering Bulk and Batch Payments is optional for LFIs in v2.2.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi"
+      ],
+      "endpoints": [
+        "POST /bulk-payments",
+        "POST /bulk-payments (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-24"
+    },
+    {
+      "id": "v2.1-to-v2.2-business-identity-claims-carry-tradelicenceexpirydate",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Business identity claims carry `TradeLicenceExpiryDate`",
+      "text": "An optional `TradeLicenceExpiryDate` (a date) is added to the Business identity claims returned by `GET /parties` and `GET /accounts/{AccountId}/parties`. Ozone Connect carries it as `tradeLicenceExpiryDate` on `CustomerCorporateClaims`, so the API Hub can return it to the TPP.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /parties",
+        "GET /accounts/{AccountId}/parties",
+        "GET /customer (Ozone Connect)",
+        "GET /accounts/{accountId}/customer (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-19"
+    },
+    {
+      "id": "v2.1-to-v2.2-confirmation-of-payee-discovery-returns-every-api-hub-tenant",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Confirmation of Payee — discovery returns every API Hub tenant of the LFI, filterable by `AccountType`",
+      "text": "`POST /discovery` returns `Data.ConfirmationSource`, an array of one or more confirmation sources, in place of a single `DiscoveryEndpointUrl` and `ResourceServerUrl`. Some LFIs expose Confirmation of Payee segment by segment, and the IBAN does not identify the segment, so the API Hub returns every API Hub tenant of the LFI. A TPP that knows the account type supplies the new optional `AccountType` to receive only the tenant for that type.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "cop"
+      ],
+      "specs": [
+        "uae-confirmation-of-payee-openapi"
+      ],
+      "endpoints": [
+        "POST /discovery"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-25"
+    },
+    {
+      "id": "v2.1-to-v2.2-confirmation-of-payee-the-confirmation-response-carries-the-",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Confirmation of Payee — the confirmation response carries the account status",
+      "text": "`POST /confirmation` returns a required `AccountStatus` alongside `NameMatchIndicator`, using the statuses that apply to current and savings accounts — so a TPP learns that a matched account is closed, dormant or suspended before a payment is initiated to it. An account blocked from receiving payments is now reported through `AccountStatus` rather than the `403` v2.1 returned.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "cop"
+      ],
+      "specs": [
+        "uae-confirmation-of-payee-openapi"
+      ],
+      "endpoints": [
+        "POST /confirmation"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-13"
+    },
+    {
+      "id": "v2.1-to-v2.2-confirmation-of-payee-the-lfi-sees-only-the-iban-and-answers",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Confirmation of Payee — the LFI sees only the IBAN, and answers with a name",
+      "text": "The Ozone Connect CoP request carries the IBAN alone, and the response carries the account holder's name and the account status directly. The submitted name, the `verifiedClaims` / `verification` identity-assurance envelope, and the wider customer data it wrapped are all removed from the operation.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "POST /customers/action/cop-query"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-7"
+    },
+    {
+      "id": "v2.1-to-v2.2-consents-by-end-user-the-status-filter-accepts-multiple-stat",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Consents by end user — the `status` filter accepts multiple statuses",
+      "text": "The `status` query parameter on `GET /psu/{userId}/consents` takes a comma-separated list of consent statuses instead of a single value, and is constrained to the `AEConsentStatus` enum.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "GET /psu/{userId}/consents"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-2"
+    },
+    {
+      "id": "v2.1-to-v2.2-credit-accounts-report-arrears-default-and-write-off-inarrea",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Credit accounts report arrears, default and write-off — `InArrears`, `Defaulted` and `WrittenOff`",
+      "text": "Three values are added to the account `Status` on `GET /accounts` and `GET /accounts/{AccountId}`. Each is defined in the standard, and an LFI MUST return one of them, in place of `Active`, when its definition applies.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "consent"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-caap-operations-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{AccountId}",
+        "GET /accounts (Ozone Connect)",
+        "GET /accounts/{accountId} (Ozone Connect)",
+        "GET /accounts (CAAP Operations)",
+        "GET /accounts/{accountId} (CAAP Operations)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-22"
+    },
+    {
+      "id": "v2.1-to-v2.2-credit-cards-finance-and-mortgages-must-return-defined-balan",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Credit cards, finance and mortgages MUST return defined balance types",
+      "text": "Credit card, finance and mortgage accounts MUST return `PreviouslyClosedBooked` and `InterimBooked`, and credit cards MUST also return `InterimAvailable` — the lending counterpart of the `InterimAvailable` rule that already applies to current and savings accounts.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/balances (TPP)",
+        "GET /accounts/{accountId}/balances (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-15"
+    },
+    {
+      "id": "v2.1-to-v2.2-data-sharing-consents-carry-authorizationexpirationdatetime",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Data sharing consents carry `AuthorizationExpirationDateTime`",
+      "text": "`AuthorizationExpirationDateTime` — the deadline by which a consent in `AwaitingAuthorization` must be authorized — is added to the Bank Data Sharing and Insurance Data Sharing consents. In v2.1 it exists on payment consents only.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "ins",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-insurance-openapi",
+        "uae-authorization-endpoints-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "GET /bank-data-sharing-consents/{ConsentId}",
+        "GET /insurance-consents/{ConsentId}",
+        "GET /consents/{consentId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-12"
+    },
+    {
+      "id": "v2.1-to-v2.2-date-time-semantics-are-stated-once-in-a-shared-aedatetime-c",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Date-time semantics are stated once, in a shared `AEDateTime` component",
+      "text": "Every date-time field in the standards references one `AEDateTime` schema, which states that the value identifies an instant, that the offset is part of it, and that recipients MUST apply it. A `pattern` makes the offset mandatory and forbids `-00:00`.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "prod",
+        "ins",
+        "consent",
+        "hook",
+        "atm"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-atm-openapi",
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-insurance-openapi",
+        "uae-product-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-open-data-openapi",
+        "uae-ozone-connect-bank-products-data-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-insurance-openapi"
+      ],
+      "endpoints": [],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-10"
+    },
+    {
+      "id": "v2.1-to-v2.2-lead-submission-is-constrained-by-pattern",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Lead submission is constrained by pattern",
+      "text": "`POST /leads` constrains the personal data it accepts: Emirates ID, the lead's name, the business name, and each address line now carry regular expressions on both the TPP-facing and the Ozone Connect surface. Field lengths are unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "prod"
+      ],
+      "specs": [
+        "uae-product-openapi",
+        "uae-ozone-connect-bank-products-data-openapi"
+      ],
+      "endpoints": [
+        "POST /leads (TPP)",
+        "POST /leads (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-9"
+    },
+    {
+      "id": "v2.1-to-v2.2-party-and-customer-identity-data-is-constrained-by-pattern",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Party and customer identity data is constrained by pattern",
+      "text": "Emirates ID, personal name and business name fields on the party and customer claims gain regular expressions on both the TPP-facing and the Ozone Connect surface. Field lengths are unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /parties (TPP)",
+        "GET /accounts/{AccountId}/parties (TPP)",
+        "GET /customer (Ozone Connect)",
+        "GET /accounts/{accountId}/customer (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-8"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-consents-carry-onbehalfof",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment consents carry `OnBehalfOf`",
+      "text": "`OnBehalfOf` — `TradingName`, `LegalName`, `IdentifierType`, `Identifier` — is added to the Bank Service Initiation consent, on the rich authorization request and on the consent status response. In v2.1 the object appears on data sharing consents only.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-authorization-endpoints-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "GET /bank-service-initiation-consents/{ConsentId}",
+        "GET /consents/{consentId}"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-11"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-log-is-paginated",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment log is paginated",
+      "text": "`GET /payment-log` returns one page of payments instead of every payment under the consent, taking the same `page` and `pageSize` parameters as the consent list operations.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "GET /payment-log"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-5"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-log-the-acceptedsettlementcompleted-patch-on-submiss",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment log — the `AcceptedSettlementCompleted` PATCH on submission to the rail becomes mandatory",
+      "text": "On AANI and UAEFTS the LFI MUST immediately PATCH `AcceptedSettlementCompleted` to the payment log when it submits a domestic payment to the rail, within 3 seconds of returning the `201` to `POST /payments`. In v2.1 this PATCH is recommended (SHOULD); in v2.2 it is mandatory, so a TPP always sees the hand-off within seconds instead of waiting on the rail.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [],
+      "endpoints": [
+        "PATCH /payment-log/{id}",
+        "POST /payments (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-17"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-log-the-rail-the-lfi-settled-on-selects-the-patch-co",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment log — the rail the LFI settled on selects the patch contract",
+      "text": "`paymentResponse.paymentRail` — `AANI`, `FTS`, or `LFI` for an on-us transfer — is required on every `PATCH /payment-log/{id}` and selects one of three per-rail request bodies. Each rail has its own status set, its own reject reason code namespace, and its own rule on `paymentTransactionId`. `GET /payment-log` reads the payment back in the same shape.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi"
+      ],
+      "endpoints": [
+        "PATCH /payment-log/{id}",
+        "GET /payment-log"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-3"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-rail-is-reported-to-the-tpp-on-the-payment-record-an",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment rail is reported to the TPP on the payment record and the payment status event",
+      "text": "The payment and file payment records return `Data.PaymentRail`, and the payment status event carries the same field, so a TPP learns which rail settled a payment instead of inferring it from a reject reason code.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "hook"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-webhook-template-openapi"
+      ],
+      "endpoints": [
+        "POST /payments",
+        "GET /payments/{PaymentId}",
+        "Payment status event"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-4"
+    },
+    {
+      "id": "v2.1-to-v2.2-payment-risk-carries-emiratesid-retail-or-tradelicencenumber",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Payment `Risk` carries `EmiratesId` (Retail) or `TradeLicenceNumber` (SME and Corporate)",
+      "text": "Two optional fields are added to `DebtorIndicators` in the payment `Risk` object. `EmiratesId` holds the Emirates ID number of a Retail User initiating the payment. `TradeLicenceNumber` holds the Trade Licence number of the business on whose behalf an SME or Corporate User is initiating the payment. For payments made under a long-lived consent, the LFI can use them to confirm that each payment is being made for the same User who authorized the consent, or for the same business on whose behalf it was authorized. Under a long-lived consent, the TPP MUST capture the Emirates ID of a Retail User, or the Trade Licence number of the business for an SME or Corporate User, and send it on every `POST /payments`.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "POST /payments",
+        "POST /payments (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-21"
+    },
+    {
+      "id": "v2.1-to-v2.2-refund-account-details-carry-the-account-status",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Refund account details carry the account status",
+      "text": "`GET /payment-consents/{ConsentId}/refund` returns a required `AccountStatus` alongside `RefundAccount`, using the statuses that apply to current and savings accounts — the same code set as the Confirmation of Payee `AccountStatus` (§13). An account blocked from receiving payments is now reported through `AccountStatus` rather than the `403` v2.1 returned.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi"
+      ],
+      "endpoints": [
+        "GET /payment-consents/{ConsentId}/refund",
+        "GET /payment-consents/{consentId}/refund (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-23"
+    },
+    {
+      "id": "v2.1-to-v2.2-specification-tidy-up",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Specification tidy-up",
+      "text": "Six corrections across the v2.2-rc2 specifications. Items 1–3, 5 and 6 document what the API Hub already does; item 4 sets one format for five Data Sharing fields on both surfaces, per OFP-021.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "cop",
+        "ins",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-api-hub-consent-manager-openapi",
+        "uae-api-hub-authorisation-server-openapi",
+        "uae-authorization-endpoints-openapi",
+        "uae-account-information-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-insurance-openapi",
+        "uae-webhook-template-openapi",
+        "uae-confirmation-of-payee-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-insurance-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-caap-operations-openapi"
+      ],
+      "endpoints": [
+        "GET /consent-groups/{consentGroupId}/consents",
+        "POST /auth/{interactionId}/doConfirm",
+        "POST /auth/{interactionId}/doFail",
+        "POST /discovery",
+        "GET /accounts/{AccountId}/transactions",
+        "GET /parties",
+        "GET /accounts/{AccountId}/parties",
+        "GET /customer (Ozone Connect)",
+        "GET /accounts/{accountId}/customer (Ozone Connect)",
+        "GET /accounts/{accountId}/transactions (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-16"
+    },
+    {
+      "id": "v2.1-to-v2.2-transaction-narrative-is-required",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Transaction narrative is required",
+      "text": "Every transaction returned by the transactions endpoint MUST carry a narrative. `TransactionInformation` moves from optional to required on both the TPP-facing and the Ozone Connect transaction schema.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/transactions (TPP)",
+        "GET /accounts/{AccountId}/transactions (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-6"
+    },
+    {
+      "id": "v2.1-to-v2.2-transactions-and-statements-are-returned-newest-first",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Transactions and statements are returned newest first",
+      "text": "Transactions MUST be returned in descending `BookingDateTime` order and statements in descending `OpeningDate` order, with a stable tiebreak on the record identifier. Ordering is applied to the filtered result set before pagination, and no sort control is offered to the TPP.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/transactions (TPP)",
+        "GET /accounts/{AccountId}/statements (TPP)",
+        "GET /accounts/{accountId}/transactions (Ozone Connect)",
+        "GET /accounts/{accountId}/statements (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-1"
+    },
+    {
+      "id": "v2.1-to-v2.2-balance-components-transaction-allocations-and-statement-bal",
+      "kind": "v22",
+      "version": "v2.2-rc1",
+      "date": null,
+      "title": "Balance components, transaction allocations and statement balances carry a Shari'ah description",
+      "text": "`AEAmountWithCategorization` gains `BalanceDescription`, so a categorised balance component, transaction allocation or statement balance can name the specific Shari'ah-compliant charge, payment or reward it represents.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/balances (TPP)",
+        "GET /accounts/{AccountId}/transactions (TPP)",
+        "GET /accounts/{AccountId}/statements (TPP)",
+        "GET /accounts/{accountId}/balances (Ozone Connect)",
+        "GET /accounts/{accountId}/transactions (Ozone Connect)",
+        "GET /accounts/{accountId}/statements (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-29"
+    },
+    {
+      "id": "v2.1-to-v2.2-data-deletion-confirmation-attestations-sub-resource",
+      "kind": "v22",
+      "version": "v2.2-rc1",
+      "date": null,
+      "title": "Data deletion confirmation — attestations sub-resource",
+      "text": "A TPP confirms it has deleted (or lawfully retained) the data held under a consent, by posting an Attestation Event once that consent reaches a terminal status.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "pay",
+        "ins"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-insurance-openapi"
+      ],
+      "endpoints": [
+        "POST /account-access-consents/{ConsentId}/attestations",
+        "GET /account-access-consents/{ConsentId}/attestations",
+        "POST /payment-consents/{ConsentId}/attestations",
+        "GET /payment-consents/{ConsentId}/attestations",
+        "POST /insurance-consents/{ConsentId}/attestations",
+        "GET /insurance-consents/{ConsentId}/attestations"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-26"
+    },
+    {
+      "id": "v2.1-to-v2.2-interest-and-profit-calculation-methods-are-separate-fields",
+      "kind": "v22",
+      "version": "v2.2-rc1",
+      "date": null,
+      "title": "Interest and profit calculation methods are separate fields",
+      "text": "Charge and reward calculation gains a `ProfitCalculationMethod` field. `InterestCalculationMethod` keeps its three values but narrows in meaning to interest alone, so an Islamic calculation basis moves to the new field.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "prod"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-product-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-products-data-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/product (TPP)",
+        "GET /products (TPP)",
+        "GET /accounts/{accountId}/products (Ozone Connect)",
+        "GET /products (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-28"
+    },
+    {
+      "id": "v2.1-to-v2.2-sharia-compliant-product-data-expected-profit-rates-finance-",
+      "kind": "v22",
+      "version": "v2.2-rc1",
+      "date": null,
+      "title": "Sharia-compliant product data — expected profit rates, finance rates, and Takaful",
+      "text": "Product data gains a Sharia-compliant parallel to its interest-based rate structures: `ExpectedProfitRates`, `ShariaFinanceRates`, and two Takaful fields, on the account-scoped product endpoint and the public products catalogue alike.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "data",
+        "prod"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-product-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-products-data-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}/product (TPP)",
+        "GET /products (TPP)",
+        "GET /accounts/{accountId}/products (Ozone Connect)",
+        "GET /products (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "New capability",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-27"
+    }
+  ]
+}

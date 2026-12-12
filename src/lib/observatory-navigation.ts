@@ -63,6 +63,16 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
         badge: 'New',
       },
       {
+        label: 'Standards changes',
+        icon: 'checklist',
+        key: 'changes',
+        pill: 'Changes',
+        href: '/observatory/watch/changes/',
+        description:
+          'What changed since your Standards version, for banks and insurers or TPPs, from Nebras registers',
+        badge: 'New',
+      },
+      {
         label: 'Weekly briefing',
         icon: 'document',
         key: 'briefing',

@@ -1,0 +1,118 @@
+name: Standards Changes Sync
+
+# /observatory/watch/changes/ shows a committed extract of Nebras's registers
+# (data/watch/standards-changes.json), built from the community-standards
+# repository's src/data. Rebuild it each day.
+#
+# Building the registers runs upstream TypeScript, so that job has a
+# read-only token and hands over only the JSON. The commit job never runs
+# upstream code: it validates the JSON's shape and links, runs the tests and
+# the site build, then commits.
+
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check only (no commit)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build from the Nebras registers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changes: ${{ steps.check.outputs.changes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Build into a scratch file
+        run: npx tsx scripts/build-standards-changes.ts --out "$RUNNER_TEMP/standards-changes.json"
+
+      - name: Compare with the committed file
+        id: check
+        run: |
+          cp "$RUNNER_TEMP/standards-changes.json" /tmp/new.json
+          if node -e '
+            const fs = require("fs");
+            const strip = (f) => JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), source: null });
+            process.exit(strip("data/watch/standards-changes.json") === strip("/tmp/new.json") ? 0 : 1);
+          '; then
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Hand over the JSON
+        if: steps.check.outputs.changes == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: standards-changes
+          path: ${{ runner.temp }}/standards-changes.json
+          retention-days: 3
+
+  commit:
+    name: Validate, test and commit
+    needs: build
+    if: needs.build.outputs.changes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Take the built JSON
+        uses: actions/download-artifact@v8
+        with:
+          name: standards-changes
+          path: ${{ runner.temp }}/incoming
+
+      - name: Validate shape and links
+        run: |
+          npx tsx scripts/build-standards-changes.ts --validate "$RUNNER_TEMP/incoming/standards-changes.json"
+          cp "$RUNNER_TEMP/incoming/standards-changes.json" data/watch/standards-changes.json
+
+      - name: Test and build
+        run: |
+          npx vitest run
+          npm run build
+
+      - name: Commit and push changes
+        if: inputs.dry_run != true
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/watch/standards-changes.json
+          git commit -m "chore(watch): sync standards changes with the Nebras registers $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            sleep 5
+          done
+
+      - name: Log result
+        run: |
+          echo "### Standards changes" >> "$GITHUB_STEP_SUMMARY"
+          echo "Rebuilt from the Nebras registers." >> "$GITHUB_STEP_SUMMARY"

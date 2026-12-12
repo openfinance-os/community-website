@@ -392,7 +392,7 @@ if(movedRepos.length){o+='<table><tbody>';movedRepos.forEach(function(r){o+='<tr
 if(quietRepos.length){o+='<div class="note">No change: '+quietRepos.map(function(r){var href=String(r[3]||'');var home=href.match(/^(https?:\/\/github\.com\/[^/\s]+\/[^/\s?#]+)/i);if(home)href=home[1].replace(/\.git$/i,'');return href?lk(href,r[0]||'repo'):esc(r[0]||'');}).join(', ')+'</div>';}
 var nComm=(D.commits||[]).length;
 if(nComm){o+='<details class="more"><summary>Show '+nComm+' commit'+(nComm===1?'':'s')+'</summary><div class="note">';D.commits.forEach(function(c){o+='• <b>'+esc(c[0])+'</b> — '+esc(c[1])+' ('+esc(c[2])+') '+lk(c[3],'↗')+'<br>';});o+='</div></details>';}
-o+='<div class="note">Standards: '+lk(D.links.standards,'release notes')+' · '+lk(D.links.errata,'errata')+' · '+lk(D.links.specBranch,'website spec branch')+'</div></div>';
+o+='<div class="note">Standards: '+lk(D.links.standards,'release notes')+' · '+lk(D.links.errata,'errata')+' · '+lk(D.links.specBranch,'website spec branch')+' · <a href="/observatory/watch/changes/">changes by role and by the version you build on</a></div></div>';
 o+='</div></section>';
 
 /* ===== SECTION 2 — COMPLIANCE ===== */
