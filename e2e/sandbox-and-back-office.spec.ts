@@ -98,7 +98,7 @@ test('back-office page offers a walkthrough by email, collecting nothing on the 
   page,
 }) => {
   await page.goto('/back-office/');
-  const links = page.getByRole('link', { name: 'Ask for a walkthrough', exact: true });
+  const links = page.locator('a[data-enquiry]');
   await expect(links).toHaveCount(2);
   for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))) {
     expect(href).toMatch(/^mailto:contact@middleleap\.com\?subject=/);
@@ -107,4 +107,17 @@ test('back-office page offers a walkthrough by email, collecting nothing on the 
   await expect(
     page.getByRole('navigation').getByRole('link', { name: 'Back Office' }).first()
   ).toHaveAttribute('href', '/back-office');
+});
+
+test('back-office page shows screens from the working demo, each with alt text', async ({
+  page,
+}) => {
+  await page.goto('/back-office/');
+  const shots = page.locator('.bo-screens img');
+  await expect(shots).toHaveCount(3);
+  for (const img of await shots.all()) {
+    await expect(img).toHaveAttribute('alt', /.{40,}/);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1600);
+  }
 });

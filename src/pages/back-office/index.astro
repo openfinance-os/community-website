@@ -3,6 +3,7 @@ import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import Breadcrumb from '@components/common/Breadcrumb.astro';
 import BackOfficeEnquiry from '@components/back-office/BackOfficeEnquiry.astro';
+import BackOfficeScreens from '@components/back-office/BackOfficeScreens.astro';
 import { areas, controls, sources, thread, SOURCES_CHECKED } from '@lib/back-office';
 
 const sourceList = Object.values(sources);
@@ -43,6 +44,8 @@ const sourceList = Object.values(sources);
         </dl>
         <BackOfficeEnquiry variant="inline" />
       </header>
+
+      <BackOfficeScreens />
 
       <section aria-labelledby="areas-title">
         <div class="section-head">
