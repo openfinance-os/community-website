@@ -272,6 +272,13 @@ const registerDate = doc.source.committed;
       </section>
     ))}
 
+    <p class="feeds">
+      Follow new changes in a feed reader:{' '}
+      <a href="/observatory/watch/standards-changes-banks.xml">banks &amp; insurers</a>,{' '}
+      <a href="/observatory/watch/standards-changes-tpps.xml">TPPs</a> or{' '}
+      <a href="/observatory/watch/standards-changes.xml">everything</a> (RSS).
+    </p>
+
     <p class="foot">
       Source: <a href={doc.source.repo}>Nebras-Open-Finance/community-standards</a> registers at
       commit{' '}
@@ -691,6 +698,10 @@ const registerDate = doc.source.committed;
     padding: var(--space-3) var(--space-4);
     color: var(--color-text-secondary);
     margin: 0;
+  }
+  .feeds {
+    margin: var(--space-8) 0 0;
+    font-size: 0.9375rem;
   }
   .foot {
     font-size: 0.8125rem;
