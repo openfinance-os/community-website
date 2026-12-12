@@ -64,6 +64,12 @@ export const learnMenu: DataMenuGroup[] = [
         description: 'Work out where your team stands',
       },
       {
+        label: 'Use cases',
+        icon: 'grid',
+        href: '/learn/use-cases',
+        description: 'What people can do, by journey type',
+      },
+      {
         label: 'Glossary',
         icon: 'book-open',
         href: '/learn/glossary',
