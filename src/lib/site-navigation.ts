@@ -1,9 +1,13 @@
 import { SLACK_JOIN_PLACEMENTS, SLACK_JOIN_URL } from './newsletter';
 import { observatoryMenu, type DataMenuGroup } from './observatory-navigation';
+import type { NavIconName } from './nav-icons';
 
 export interface SiteNavItem {
   label: string;
-  href: string;
+  /** Section landing page. A menu-only item (Tools) has none: its label opens the menu. */
+  href?: string;
+  /** Shown beside the label in the phone menu. */
+  icon: NavIconName;
   /** Used for element ids: `${id}-menu` and `${id}-menu-mobile`. */
   id: string;
   /** Path prefixes, besides `href`, that mark this item as the current section. */
@@ -87,6 +91,28 @@ export const learnMenu: DataMenuGroup[] = [
   },
 ];
 
+/** Tools submenu: the hands-on products, grouped so the bar keeps five items. */
+export const toolsMenu: DataMenuGroup[] = [
+  {
+    heading: 'Try it',
+    icon: 'wrench',
+    links: [
+      {
+        label: 'Data Sandbox',
+        icon: 'database',
+        href: '/data-sandbox',
+        description: 'Sample accounts, transactions and insurance payloads for fictional customers',
+      },
+      {
+        label: 'Back Office',
+        icon: 'briefcase',
+        href: '/back-office',
+        description: 'Consents, disputes, reconciliation and reporting after go-live',
+      },
+    ],
+  },
+];
+
 export const communityMenu: DataMenuGroup[] = [
   {
     heading: 'Take part',
@@ -129,32 +155,57 @@ export const communityMenu: DataMenuGroup[] = [
 ];
 
 /**
- * The header's primary links. Six, so they fit at a readable size; everything
- * else sits in a submenu, the Subscribe button, the icon links or the footer.
+ * The header's primary links. Five, in reading order: what is happening
+ * (Observatory, News), what you can use (Tools), what you can read (Learn) and
+ * who is involved (Community). Everything else sits in a submenu, the Subscribe
+ * button, the icon links or the footer.
  */
 export const siteNavigation: SiteNavItem[] = [
-  { label: 'Observatory', href: '/observatory', id: 'observatory', menu: observatoryMenu },
-  { label: 'Learn', href: '/learn', id: 'learn', sections: ['/global'], menu: learnMenu },
-  { label: 'Data Sandbox', href: '/data-sandbox', id: 'data-sandbox' },
-  { label: 'Back Office', href: '/back-office', id: 'back-office' },
-  { label: 'News', href: '/updates', id: 'news', sections: ['/news'] },
+  {
+    label: 'Observatory',
+    href: '/observatory',
+    id: 'observatory',
+    icon: 'pulse',
+    menu: observatoryMenu,
+  },
+  { label: 'News', href: '/updates', id: 'news', icon: 'newspaper', sections: ['/news'] },
+  {
+    label: 'Tools',
+    id: 'tools',
+    icon: 'wrench',
+    sections: ['/data-sandbox', '/back-office'],
+    menu: toolsMenu,
+  },
+  {
+    label: 'Learn',
+    href: '/learn',
+    id: 'learn',
+    icon: 'book-open',
+    sections: ['/global'],
+    menu: learnMenu,
+  },
   {
     label: 'Community',
     href: '/community',
     id: 'community',
+    icon: 'people',
     sections: ['/commons', '/about'],
     menu: communityMenu,
   },
 ];
 
-/** The item whose section contains `path`; the longest matching prefix wins. */
-export function activeNavHref(
+/** The id of the item whose section contains `path`; the longest matching prefix wins. */
+export function activeNavId(
   path: string,
   items: SiteNavItem[] = siteNavigation
 ): string | undefined {
   const inSection = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
   return items
-    .flatMap((item) => [item.href, ...(item.sections ?? [])].map((prefix) => ({ item, prefix })))
+    .flatMap((item) =>
+      [item.href, ...(item.sections ?? [])]
+        .filter((prefix): prefix is string => Boolean(prefix))
+        .map((prefix) => ({ item, prefix }))
+    )
     .filter(({ prefix }) => inSection(prefix))
-    .sort((a, b) => b.prefix.length - a.prefix.length)[0]?.item.href;
+    .sort((a, b) => b.prefix.length - a.prefix.length)[0]?.item.id;
 }

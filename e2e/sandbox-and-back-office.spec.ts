@@ -104,9 +104,8 @@ test('back-office page offers a walkthrough by email, collecting nothing on the 
     expect(href).toMatch(/^mailto:contact@middleleap\.com\?subject=/);
   }
   await expect(page.locator('#walkthrough form')).toHaveCount(0);
-  await expect(
-    page.getByRole('navigation').getByRole('link', { name: 'Back Office' }).first()
-  ).toHaveAttribute('href', '/back-office');
+  // Reachable from the header's Tools menu.
+  await expect(page.locator('#tools-menu a[href="/back-office"]')).toHaveText(/Back Office/);
 });
 
 test('back-office page shows screens from the working demo, each with alt text', async ({

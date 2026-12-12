@@ -166,8 +166,8 @@ test.describe('Observatory submenu', () => {
       });
       expect(fits).toEqual({ noOverflow: true, noOverlap: true, logo: 34 });
 
-      for (const name of ['Observatory', 'Learn', 'Community']) {
-        await page.getByRole('button', { name: `${name} pages` }).click();
+      for (const name of ['Observatory', 'Tools', 'Learn', 'Community']) {
+        await page.locator(`.nav-desktop [aria-controls="${name.toLowerCase()}-menu"]`).click();
         const panel = page.locator(`#${name.toLowerCase()}-menu`);
         await expect(panel).toBeVisible();
         const box = (await panel.boundingBox())!;
@@ -178,17 +178,16 @@ test.describe('Observatory submenu', () => {
     });
   }
 
-  test('desktop: six primary links, a Subscribe button and one open menu at a time', async ({
+  test('desktop: five primary items, a Subscribe button and one open menu at a time', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('.nav-desktop .nav-list > li > a.nav-link')).toHaveText([
+    await expect(page.locator('.nav-desktop .nav-list > li > .nav-link')).toHaveText([
       'Observatory',
-      'Learn',
-      'Data Sandbox',
-      'Back Office',
       'News',
+      'Tools',
+      'Learn',
       'Community',
     ]);
     await expect(page.locator('.header-actions a.nav-cta')).toHaveAttribute('href', '/newsletter');
@@ -209,6 +208,32 @@ test.describe('Observatory submenu', () => {
       'aria-current',
       'page'
     );
+  });
+
+  test('Tools groups the Data Sandbox and Back Office, on desktop and phone', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/back-office/');
+    const tools = page.locator('.nav-desktop button[aria-controls="tools-menu"]');
+    await expect(tools).toHaveClass(/active/);
+    await tools.click();
+    const panel = page.locator('#tools-menu');
+    expect(
+      await panel.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+    ).toEqual(['/data-sandbox', '/back-office']);
+    await expect(panel.locator('a[href="/back-office"]')).toHaveAttribute('aria-current', 'page');
+    await panel.locator('a[href="/data-sandbox"]').click();
+    await expect(page).toHaveURL(/\/data-sandbox\/?$/);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    const row = page.locator('.nav-mobile-row-toggle[aria-controls="tools-menu-mobile"]');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await row.click();
+    // Opening the sub-list keeps the menu open.
+    await expect(page.locator('.nav-mobile')).toBeVisible();
+    await page.locator('#tools-menu-mobile').getByRole('link', { name: 'Back Office' }).click();
+    await expect(page).toHaveURL(/\/back-office\/?$/);
   });
 
   test('desktop: a slow pointer can cross from the link into its panel', async ({ page }) => {
