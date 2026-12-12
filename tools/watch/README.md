@@ -57,7 +57,7 @@ the instruction set pasted into the scheduled Claude Code routine
 | --- | --- |
 | `watch.template.html` | Self-contained dashboard template; consumes the payload via `var D=__DATA__` |
 | `build_watch_page.py` | Standalone preview builder (the site build uses the Astro page instead) |
-| `of_watch_metrics.py` | Deterministic recompute of the log-derived metrics (money in integer fils) + `verify` (source-fidelity self-check) + `guard` (early-exit when data hasn't advanced). Transparently decodes the sharded `api-log-index.json` format the feed moved to in Sep 2026 (see "API log format" below) |
+| `of_watch_metrics.py` | Deterministic recompute of the log-derived metrics (money in integer fils; includes the `reliability` block: per-bank daily 5xx share and Hub-observed mean response time for the last full month, rendered as Operations › Daily server errors by bank. It is an observation from the public log, not uptime) + `verify` (source-fidelity self-check) + `guard` (early-exit when data hasn't advanced). Transparently decodes the sharded `api-log-index.json` format the feed moved to in Sep 2026 (see "API log format" below) |
 | `of_watch_specdiff.py` | Field-level OpenAPI diff of the tracked spec surface via `raw.githubusercontent.com` — works with no GitHub API (see "Degraded GitHub scope") |
 | `test_of_watch_*.py` | No-network unit tests (`for t in tools/watch/test_of_watch_*.py; do python3 $t; done`) |
 | `of_watch_breaking.py` | Builds the `breaking` payload block from the api-specs breaking-changes registers; auto-routes registers on a not-yet-final standards line (rc/draft/beta, or simply newer than `--current-version`) into `pending` instead of requiring hand-classification |

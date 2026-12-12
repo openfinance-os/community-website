@@ -181,3 +181,22 @@ test('direct briefing preserves saved dates and full-Watch evidence links withou
     await context.close();
   }
 });
+
+test('Watch shows observed reliability from the public log, labelled as not uptime', async ({
+  page,
+}) => {
+  const rel = watchPayload.reliability;
+  await page.goto('/observatory/watch/');
+  const card = page.locator('#observed-reliability');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.ostrip[role="img"]')).toHaveCount(rel.rows.length);
+  await expect(card.locator('.ostrip[role="img"]').first().locator('i')).toHaveCount(rel.days);
+  await expect(card.locator('.ostrip[role="img"]').first()).toHaveAttribute(
+    'aria-label',
+    new RegExp(`^${rel.rows[0].name.replace(/[()]/g, '\\$&')}: ${rel.rows[0].p5}% of`)
+  );
+  await expect(card).toContainText('not as uptime');
+  await expect(card.locator('.onp')).toContainText('Not published');
+  await card.getByText('Show as a table').click();
+  await expect(card.locator('table tbody tr')).toHaveCount(rel.rows.length);
+});
