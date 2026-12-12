@@ -171,6 +171,12 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .onp b{color:var(--tx)}
 .ortbl{font-size:12px}
 @media(max-width:780px){.orrow{grid-template-columns:minmax(0,1fr) 50px 40px 60px;gap:4px 8px}.orrow .ostrip{grid-column:1/-1;grid-row:2}.orrow>.prevc{display:none}.orrow.orhd .ostrip{display:none}.orrow.orhd>.hst{display:none}}
+.nav{top:var(--wnav-top,0)}
+.nav a[aria-current="true"]{color:var(--tx);background:var(--panel);border-color:var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tabbed .week[hidden]{display:none!important}
+.tabbed [id]{scroll-margin-top:calc(var(--wnav-top,0px) + var(--wnav-h,44px) + 12px)}
+.tabhd:focus{outline:none}.tabhd:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media print{.tabbed section[data-tab][hidden],.tabbed .week[hidden]{display:block!important;content-visibility:visible!important}.nav{position:static}}
 @media(max-width:780px){.relrow{grid-template-columns:96px 1fr 52px 40px;gap:2px 7px}.relrow:not(.low)>div:nth-child(5){display:none}.relrow.low>div:nth-child(5){grid-column:1/-1;justify-content:flex-start;padding-left:15px}.relrow.low .dtag:not(.lv){display:none}.axis span:nth-child(odd){display:none}}
 .xs{overflow-x:auto}
 .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.45}
@@ -275,8 +281,8 @@ o+='</div>';
 
 /* header + freshness: what the page shows, and when the watch last looked */
 var ckAge=daysSince(CK.date||D.runDate);
-o+='<div class="head"><h1>UAE Open Finance — Ecosystem Watch <span class="wkly">Weekly</span></h1>';
-o+='<div class="fresh"><span>Latest data run <b>'+esc(fmtDay(D.runDate))+'</b></span><span>Logs through <b>'+esc(fmtDay(D.asOfData))+'</b></span>';
+o+='<div class="head">';
+o+='<div class="fresh">';
 if(CK.date){o+='<span>Last checked <b>'+esc(fmtDay(CK.date))+'</b> ('+esc(CK.result||'')+')</span>';}
 o+='<span>Countdowns as of <b>'+esc(fmtDay(todayIso()))+'</b></span></div>';
 if(ckAge!=null&&ckAge>8){o+='<div class="fresh stale">⚠ No check recorded in '+ckAge+' days; the weekly job may not have run. Figures below are from '+esc(fmtDay(CK.date||D.runDate))+'.</div>';}
@@ -625,7 +631,39 @@ o+='<div class="foot">Tiers &amp; deadlines per the '+lk('https://openfinanceuae
 return o;}
 document.write(H());
 (function(){var box=document.getElementById('relrows');if(!box)return;var bs=document.querySelectorAll('[data-relsort]');for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){var key=this.getAttribute('data-relsort');for(var j=0;j<bs.length;j++)bs[j].setAttribute('aria-pressed',String(bs[j]===this));var rows=Array.prototype.slice.call(box.children);rows.sort(function(a,b){return Number(b.getAttribute('data-'+key))-Number(a.getAttribute('data-'+key));});rows.forEach(function(r){box.appendChild(r);});});}})();
-(function(){var ns=document.querySelectorAll('.nav a[href^="#"]');for(var i=0;i<ns.length;i++){(function(a){a.addEventListener('click',function(e){e.preventDefault();var el=document.getElementById(a.getAttribute('href').slice(1));if(el){el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});})(ns[i]);}})();
+/* Tabs: one section at a time, driven by the URL hash. Every section stays in
+   the DOM, so anchors, print and the no-tab fallback still work. */
+(function(){var root=document.querySelector('.nav');if(!root)return;var page=root.parentNode;
+var FOLD={economics:'overview',alerts:'overview'};
+root.setAttribute('role','navigation');root.setAttribute('aria-label','Watch sections');
+var tabs=Array.prototype.slice.call(root.querySelectorAll('a[href^="#"]:not(.ping)')).filter(function(a){var id=a.getAttribute('href').slice(1);if(FOLD[id]){a.remove();return false;}return true;});
+var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+var all=Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+all.forEach(function(sec){var t=FOLD[sec.id]||sec.id;if(ids.indexOf(t)>=0)sec.setAttribute('data-tab',t);});
+var wk=document.querySelector('.card.week');
+page.classList.add('tabbed');
+var hdr=document.querySelector('header.header');
+function measure(){page.style.setProperty('--wnav-top',(hdr&&getComputedStyle(hdr).position==='sticky'?hdr.offsetHeight:0)+'px');page.style.setProperty('--wnav-h',root.offsetHeight+'px');}
+measure();window.addEventListener('resize',measure);
+function tabOf(id){if(!id)return 'overview';if(ids.indexOf(id)>=0)return id;if(FOLD[id])return FOLD[id];var el=document.getElementById(id);var sec=el&&el.closest?el.closest('section[data-tab]'):null;return sec?sec.getAttribute('data-tab'):null;}
+var cur=null;
+function show(tab,target,focus){if(!tab)return;cur=tab;
+document.querySelectorAll('section[data-tab]').forEach(function(sec){if(sec.getAttribute('data-tab')===tab)sec.removeAttribute('hidden');else sec.setAttribute('hidden','until-found');});
+if(wk)wk.hidden=tab!=='overview';
+tabs.forEach(function(a){if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+var act=root.querySelector('[aria-current="true"]');if(act&&root.scrollWidth>root.clientWidth){root.scrollLeft=Math.max(0,act.offsetLeft-root.offsetLeft-16);}
+var top=tab==='overview'&&(!target||target==='overview');
+var el=top?(page.querySelector('.head')||document.getElementById('overview')):(document.getElementById(target||tab)||document.getElementById(tab));
+if(target===undefined)return;
+if(el){el.scrollIntoView({block:'start'});}
+if(focus&&el){var f=el;if(!top&&f.id===tab){f=el.querySelector('h2')||el;}if(!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(f.tagName)){f.classList.add('tabhd');f.setAttribute('tabindex','-1');}f.focus({preventScroll:true});}}
+function go(id,e,focus){var t=tabOf(id);if(!t)return;if(e)e.preventDefault();if(location.hash!=='#'+id)history.pushState(null,'','#'+id);show(t,id,focus);}
+tabs.forEach(function(a){a.addEventListener('click',function(e){e.stopImmediatePropagation();go(a.getAttribute('href').slice(1),e,true);},true);});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.closest('header')||tabs.indexOf(a)>=0)return;if(e.defaultPrevented)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||!tabOf(id))return;e.stopImmediatePropagation();go(id,e,true);},true);
+document.querySelectorAll('section[data-tab]').forEach(function(sec){sec.addEventListener('beforematch',function(){var t=sec.getAttribute('data-tab');history.replaceState(null,'','#'+t);show(t);});});
+window.addEventListener('popstate',function(){var h=decodeURIComponent(location.hash.slice(1));show(tabOf(h)||'overview',h||undefined);});
+var h0=decodeURIComponent(location.hash.slice(1));var t0=tabOf(h0);
+if(t0&&h0){show(t0,h0);requestAnimationFrame(function(){var el=document.getElementById(h0);if(el)el.scrollIntoView({block:'start'});});}else show('overview');})();
 /* Keep explanatory tooltips readable and inside the viewport when focused or hovered. */
 function placeInfo(button){var tip=button.querySelector('.tip');if(!tip||getComputedStyle(tip).display==='none')return;var box=button.getBoundingClientRect();if(box.bottom<=0||box.top>=window.innerHeight||box.right<=0||box.left>=window.innerWidth){button.classList.add('dismissed');return;}var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(window.innerWidth-w-12,box.left+box.width/2-w/2))+'px';var below=box.bottom+8;tip.style.top=(below+h<=window.innerHeight-12?below:Math.max(12,box.top-h-8))+'px';}
 ['focusin','pointerover'].forEach(function(type){document.addEventListener(type,function(e){var button=e.target.closest&&e.target.closest('.info');if(!button)return;if(type==='pointerover'){clearTimeout(button.infoLeaveTimer);button.classList.add('hovering');}if(type==='focusin'||!e.relatedTarget||!button.contains(e.relatedTarget))button.classList.remove('dismissed');placeInfo(button);});});

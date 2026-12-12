@@ -186,7 +186,7 @@ test('Watch shows observed reliability from the public log, labelled as not upti
   page,
 }) => {
   const rel = watchPayload.reliability;
-  await page.goto('/observatory/watch/');
+  await page.goto('/observatory/watch/#observed-reliability');
   const card = page.locator('#observed-reliability');
   await expect(card).toBeVisible();
   await expect(card.locator('.ostrip[role="img"]')).toHaveCount(rel.rows.length);
