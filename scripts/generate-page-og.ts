@@ -43,7 +43,7 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/learn/tpp-guide/', 'Learn', 'What a Third Party Provider does'],
   ['/learn/bank-guide/', 'Learn', 'What a bank or LFI provides'],
   ['/learn/api-guide/', 'Learn', 'The UAE Open Finance APIs at a glance'],
-  ['/learn/back-office/', 'Learn', 'Running an Open Finance back office'],
+  ['/back-office/', 'Back office', 'Running Open Finance after go-live, for banks and TPPs'],
   ['/learn/readiness/', 'Learn', 'Open Finance readiness worksheet'],
   ['/learn/faq/', 'Learn', 'UAE Open Finance: frequently asked questions'],
   ['/learn/glossary/', 'Learn', 'UAE Open Finance glossary'],

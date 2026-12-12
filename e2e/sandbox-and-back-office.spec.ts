@@ -12,7 +12,7 @@ test('homepage teasers lead to the sample explorer and the back-office page', as
   );
   await expect(
     page.locator('.bo-teaser').getByRole('link', { name: /See the back-office requirements/ })
-  ).toHaveAttribute('href', '/learn/back-office');
+  ).toHaveAttribute('href', '/back-office');
 });
 
 test('sample explorer switches persona and payload and keeps the watermark', async ({ page }) => {
@@ -80,7 +80,7 @@ for (const width of [390, 1024, 1440]) {
 }
 
 test('back-office page filters requirements by role', async ({ page }) => {
-  await page.goto('/learn/back-office/');
+  await page.goto('/back-office/');
   const first = page.locator('.area').first();
   await expect(first.getByRole('heading', { name: 'As an LFI' })).toBeVisible();
   await expect(first.getByRole('heading', { name: 'As a TPP' })).toBeVisible();
@@ -92,4 +92,19 @@ test('back-office page filters requirements by role', async ({ page }) => {
     'aria-pressed',
     'true'
   );
+});
+
+test('back-office page offers a walkthrough by email, collecting nothing on the site', async ({
+  page,
+}) => {
+  await page.goto('/back-office/');
+  const links = page.getByRole('link', { name: 'Ask for a walkthrough', exact: true });
+  await expect(links).toHaveCount(2);
+  for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))) {
+    expect(href).toMatch(/^mailto:contact@middleleap\.com\?subject=/);
+  }
+  await expect(page.locator('#walkthrough form')).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation').getByRole('link', { name: 'Back Office' }).first()
+  ).toHaveAttribute('href', '/back-office');
 });

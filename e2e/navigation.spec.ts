@@ -178,7 +178,7 @@ test.describe('Observatory submenu', () => {
     });
   }
 
-  test('desktop: five primary links, a Subscribe button and one open menu at a time', async ({
+  test('desktop: six primary links, a Subscribe button and one open menu at a time', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -187,6 +187,7 @@ test.describe('Observatory submenu', () => {
       'Observatory',
       'Learn',
       'Data Sandbox',
+      'Back Office',
       'News',
       'Community',
     ]);

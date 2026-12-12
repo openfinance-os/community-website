@@ -1,5 +1,5 @@
 ---
-import MiddleLeapHelp from '../common/MiddleLeapHelp.astro';
+import BackOfficeEnquiry from '../back-office/BackOfficeEnquiry.astro';
 import { areas } from '@lib/back-office';
 
 const shown = areas.slice(0, 4);
@@ -18,15 +18,15 @@ const shown = areas.slice(0, 4);
         A customer asks about a consent. An invoice does not match. The regulator wants a record.
         See what the back office has to handle, from the bank side and the TPP side.
       </p>
-      <a href="/learn/back-office" class="bo-link">
+      <a href="/back-office" class="bo-link">
         See the back-office requirements <span aria-hidden="true">→</span>
       </a>
-      <MiddleLeapHelp topic="running the back office" />
+      <BackOfficeEnquiry variant="inline" />
     </div>
     <ol class="bo-list">
       {shown.map((area, index) => (
         <li>
-          <a href={`/learn/back-office#${area.id}`}>
+          <a href={`/back-office#${area.id}`}>
             <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <strong>{area.title}</strong>
             <small>{area.teaser}</small>
@@ -34,7 +34,7 @@ const shown = areas.slice(0, 4);
         </li>
       ))}
       <li class="bo-more">
-        <a href="/learn/back-office">
+        <a href="/back-office">
           Plus {areas.length - shown.length} more, each from the LFI and TPP side
           <span aria-hidden="true">→</span>
         </a>

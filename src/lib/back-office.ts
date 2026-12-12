@@ -1,5 +1,5 @@
 /**
- * Content for /learn/back-office and its homepage teaser.
+ * Content for /back-office and its homepage teaser.
  *
  * The operating jobs are drawn from the Open Finance Back Office requirements
  * work in the Open Finance OS workshop. Scheme facts cite a published source by
@@ -215,4 +215,38 @@ export const thread = [
   { desk: 'Risk', sees: 'A signal: possible misuse of a consent.' },
   { desk: 'Operations', sees: 'A case with Nebras and a clock that is running.' },
   { desk: 'Approvals', sees: 'A refund waiting for a second person.' },
+];
+
+/**
+ * The walkthrough enquiry. A mailto, so the site collects nothing and the
+ * privacy notice is unaffected: the visitor's own mail client sends it.
+ * MiddleLeap built the back office and founded Open Finance OS, and the page
+ * says so beside the link.
+ */
+export const ENQUIRY_EMAIL = 'contact@middleleap.com';
+
+const enquirySubject = 'Open Finance Back Office walkthrough';
+const enquiryBody = [
+  'Hello MiddleLeap,',
+  '',
+  'I read the back-office page on Open Finance OS and would like a walkthrough of the working back office.',
+  '',
+  'Our role (LFI, TPP or both):',
+  'What we most want to see:',
+  'Timing we are working to:',
+  '',
+].join('\n');
+
+export const enquiryHref = `mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(
+  enquirySubject
+)}&body=${encodeURIComponent(enquiryBody)}`;
+
+/** What the walkthrough shows, kept to what the demo really runs. */
+export const demoCovers = [
+  'Customer care: consent lookup, revocation and unauthorised-payment disputes',
+  'Finance: reconciliation breaks between your records, the TPP and Nebras',
+  'Approvals: four-eyes refunds and revocations, never self-approved',
+  'Risk and operations: fraud signals, SLOs, incidents and the Nebras case desk',
+  'Compliance: regulator reports with every figure traced to its records',
+  'An append-only audit log, with personal data masked',
 ];
