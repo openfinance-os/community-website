@@ -47,6 +47,12 @@ export const NAV_ICONS = {
   briefcase:
     '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2V7"/><path d="M3 13h18"/>',
 
+  // Top-level sections (phone menu)
+  newspaper:
+    '<path d="M4 5h13v14.5H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
+  wrench:
+    '<path d="M14.5 6.5a4 4 0 0 1 5-3.8l-2.6 2.6.4 2.4 2.4.4 2.6-2.6a4 4 0 0 1-5.4 4.6L8.5 18.5a2.1 2.1 0 0 1-3-3l8.4-8.4a4 4 0 0 1 .6-.6z"/>',
+
   // Community
   chat: '<path d="M4 5h16v11H10l-6 4.5z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',
   plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',

@@ -3,15 +3,16 @@ import SearchDialog from './SearchDialog.astro';
 import BrandMark from './BrandMark.astro';
 import NavIcon from './NavIcon.astro';
 import { SLACK_JOIN_PLACEMENTS, SLACK_JOIN_URL } from '../../lib/newsletter';
-import { activeNavHref, siteNavigation } from '../../lib/site-navigation';
+import { activeNavId, siteNavigation } from '../../lib/site-navigation';
 
 const navItems = siteNavigation;
 const currentPath = Astro.url.pathname;
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 const currentMenuHref = trimSlash(currentPath);
-// One primary link is highlighted: the section the page belongs to. News
-// articles under /news/* belong to News, /global to Learn, and so on.
-const activeHref = activeNavHref(currentMenuHref);
+// One primary item is highlighted: the section the page belongs to. News
+// articles under /news/* belong to News, /global to Learn, the Data Sandbox and
+// Back Office to Tools, and so on.
+const activeId = activeNavId(currentMenuHref);
 // Inside a submenu, the link for the page being viewed carries aria-current.
 const isCurrentMenuLink = (href: string) => trimSlash(href) === currentMenuHref;
 const headingId = (menuId: string, heading: string) =>
@@ -31,7 +32,7 @@ const headingId = (menuId: string, heading: string) =>
     <nav class="nav-desktop" aria-label="Main navigation">
       <ul class="nav-list">
         {navItems.map((item) => {
-          const active = item.href === activeHref;
+          const active = item.id === activeId;
           if (!item.menu) {
             return (
               <li>
@@ -46,34 +47,53 @@ const headingId = (menuId: string, heading: string) =>
             );
           }
           const menuId = `${item.id}-menu`;
+          const chevron = (
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          );
           return (
             <li class="nav-item--menu" data-nav-menu>
-              <a
-                href={item.href}
-                class:list={['nav-link', 'nav-link--menu', { active }]}
-                aria-current={active ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-              <button
-                type="button"
-                class="nav-menu-toggle"
-                aria-expanded="false"
-                aria-controls={menuId}
-                aria-label={`${item.label} pages`}
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
+              {item.href ? (
+                <>
+                  <a
+                    href={item.href}
+                    class:list={['nav-link', 'nav-link--menu', { active }]}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                  <button
+                    type="button"
+                    class="nav-menu-toggle"
+                    aria-expanded="false"
+                    aria-controls={menuId}
+                    aria-label={`${item.label} pages`}
+                  >
+                    {chevron}
+                  </button>
+                </>
+              ) : (
+                // No landing page: the label itself opens the menu.
+                <button
+                  type="button"
+                  class:list={['nav-link', 'nav-menu-toggle', 'nav-menu-toggle--label', { active }]}
+                  aria-expanded="false"
+                  aria-controls={menuId}
                 >
-                  <path d="M6 9l6 6 6-6"></path>
-                </svg>
-              </button>
+                  {item.label}
+                  {active && <span class="sr-only"> (current section)</span>}
+                  {chevron}
+                </button>
+              )}
               <div
                 id={menuId}
                 class="nav-menu-panel"
@@ -210,7 +230,7 @@ const headingId = (menuId: string, heading: string) =>
   <nav id="mobile-navigation" class="nav-mobile" aria-label="Mobile navigation">
     <ul class="nav-list-mobile">
       {navItems.map((item) => {
-        const active = item.href === activeHref;
+        const active = item.id === activeId;
         if (!item.menu) {
           return (
             <li>
@@ -219,42 +239,64 @@ const headingId = (menuId: string, heading: string) =>
                 class:list={['nav-link-mobile', { active }]}
                 aria-current={active ? 'page' : undefined}
               >
+                <NavIcon name={item.icon} size={20} />
                 {item.label}
               </a>
             </li>
           );
         }
         const subId = `${item.id}-menu-mobile`;
+        const chevron = (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        );
         return (
           <li class="nav-mobile-menu">
-            <div class="nav-mobile-menu-row">
-              <a
-                href={item.href}
-                class:list={['nav-link-mobile', { active }]}
-                aria-current={active ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
+            {item.href ? (
+              <div class="nav-mobile-menu-row">
+                <a
+                  href={item.href}
+                  class:list={['nav-link-mobile', { active }]}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <NavIcon name={item.icon} size={20} />
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class="nav-mobile-sub-toggle"
+                  aria-expanded={active ? 'true' : 'false'}
+                  aria-controls={subId}
+                  aria-label={`${item.label} pages`}
+                >
+                  {chevron}
+                </button>
+              </div>
+            ) : (
+              // No landing page: the whole row opens the sub-list.
               <button
                 type="button"
-                class="nav-mobile-sub-toggle"
+                class:list={['nav-mobile-sub-toggle', 'nav-mobile-row-toggle', { active }]}
                 aria-expanded={active ? 'true' : 'false'}
                 aria-controls={subId}
-                aria-label={`${item.label} pages`}
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
-                >
-                  <path d="M6 9l6 6 6-6"></path>
-                </svg>
+                <NavIcon name={item.icon} size={20} />
+                <span class="nav-mobile-row-label">
+                  {item.label}
+                  {active && <span class="sr-only"> (current section)</span>}
+                </span>
+                {chevron}
               </button>
-            </div>
+            )}
             <ul id={subId} class="nav-mobile-sub" hidden={!active}>
               {item.menu
                 .flatMap((group) => group.links)
@@ -618,7 +660,7 @@ const headingId = (menuId: string, heading: string) =>
 
   // Track navigation link clicks
   document
-    .querySelectorAll('.nav-link, .nav-cta, .nav-link-mobile, .nav-menu-link')
+    .querySelectorAll('a.nav-link, .nav-cta, a.nav-link-mobile, .nav-menu-link')
     .forEach((link) => {
       link.addEventListener('click', () => {
         const href = link.getAttribute('href') || '';
@@ -841,26 +883,8 @@ const headingId = (menuId: string, heading: string) =>
     .header-actions :global(.search-kbd) {
       display: none;
     }
-    /* Panels anchor to the link row, not to their own item, so the wide ones
-       stay inside the viewport. */
-    .nav-desktop .nav-list {
-      position: relative;
-    }
-    .nav-desktop .nav-item--menu {
-      position: static;
-    }
     .nav-desktop .nav-menu-panel {
       grid-template-columns: repeat(var(--menu-columns, 3), 212px);
-      left: 0;
-    }
-    .nav-desktop .nav-item--menu:last-child .nav-menu-panel {
-      left: auto;
-      right: 0;
-    }
-    .nav-desktop .nav-item--menu.open::after,
-    .nav-desktop .nav-item--menu.open:last-child::after {
-      left: 0;
-      right: 0;
     }
   }
   /* Six primary links at full size: tighter link spacing keeps the Beta label,
@@ -1484,10 +1508,22 @@ const headingId = (menuId: string, heading: string) =>
       0 2px 6px rgb(0 0 0 / 0.06);
   }
 
-  /* The last menu opens leftwards so it stays inside the viewport. */
-  .nav-item--menu:last-child .nav-menu-panel {
+  /* Panels are placed against the link row, so the wide ones stay inside the
+     viewport: the first menus (Observatory, Tools) open under their own label,
+     the last two (Learn, Community) end at the row's right edge. */
+  .nav-desktop .nav-list {
+    position: relative;
+  }
+  .nav-desktop .nav-item--menu {
+    position: static;
+  }
+  .nav-desktop .nav-menu-panel {
     left: auto;
-    right: -12px;
+    margin-left: -12px;
+  }
+  .nav-desktop .nav-item--menu:nth-last-child(-n + 2) .nav-menu-panel {
+    right: 0;
+    margin-left: 0;
   }
 
   .nav-menu-panel[hidden] {
@@ -1500,14 +1536,9 @@ const headingId = (menuId: string, heading: string) =>
     content: '';
     position: absolute;
     top: 100%;
-    left: -12px;
-    right: -240px;
+    left: 0;
+    right: 0;
     height: 12px;
-  }
-
-  .nav-item--menu.open:last-child::after {
-    left: -240px;
-    right: -12px;
   }
 
   :global([data-theme='dark']) .nav-menu-panel {
@@ -1726,5 +1757,84 @@ const headingId = (menuId: string, heading: string) =>
     .theme-toggle {
       width: 40px;
     }
+  }
+
+  /* A menu-only item (Tools): the label is the toggle, styled as a link. */
+  .nav-menu-toggle.nav-menu-toggle--label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  @media (min-width: 64em) and (max-width: 79.99em) {
+    .nav-desktop .nav-menu-toggle--label {
+      padding-inline: var(--space-2);
+    }
+  }
+  @media (min-width: 80em) {
+    .nav-desktop .nav-menu-toggle.nav-menu-toggle--label {
+      font-size: 0.9375rem;
+      padding-inline: 8px 10px;
+    }
+  }
+  .nav-menu-toggle.nav-menu-toggle--label:hover,
+  .nav-item--menu.open .nav-menu-toggle--label {
+    color: var(--color-text);
+    background: transparent;
+  }
+  .nav-menu-toggle.nav-menu-toggle--label.active {
+    color: var(--color-brand-ink);
+    font-weight: 600;
+  }
+  .nav-menu-toggle--label.active::after {
+    right: 24px;
+  }
+
+  /* Phone: section icons, and the row toggle for a menu-only item. */
+  .nav-list-mobile > li > .nav-link-mobile :global(.nav-icon),
+  .nav-mobile-menu-row > .nav-link-mobile :global(.nav-icon),
+  .nav-mobile-row-toggle :global(.nav-icon) {
+    color: var(--color-brand-ink);
+    opacity: 0.85;
+  }
+  .nav-list-mobile > li > .nav-link-mobile,
+  .nav-mobile-menu-row > .nav-link-mobile {
+    gap: var(--space-3);
+  }
+  .nav-mobile-sub-toggle.nav-mobile-row-toggle {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: left;
+  }
+  .nav-mobile-row-label {
+    flex: 1;
+  }
+  /* Line the chevron up with the 44px toggles on the other rows. */
+  .nav-mobile-sub-toggle.nav-mobile-row-toggle {
+    padding-right: 14px;
+  }
+  .nav-mobile-sub-toggle.nav-mobile-row-toggle[aria-expanded='true'] {
+    background: none;
+  }
+  .nav-mobile-row-toggle:hover {
+    background-color: var(--color-soft);
+  }
+  .nav-mobile-row-toggle.active {
+    color: var(--color-brand-ink);
+    box-shadow: inset 3px 0 0 var(--color-primary-500);
   }
 </style>

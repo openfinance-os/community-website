@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { activeNavHref, siteNavigation } from '../site-navigation';
+import { activeNavId, siteNavigation } from '../site-navigation';
 import { observatoryMenu } from '../observatory-navigation';
 
 const pagesDir = join(process.cwd(), 'src/pages');
@@ -11,20 +11,25 @@ const pageExists = (href: string) => {
 };
 
 describe('site navigation', () => {
-  it('keeps the header to six primary links', () => {
+  it('keeps the header to five primary items, with the tools grouped', () => {
     expect(siteNavigation.map((item) => item.label)).toEqual([
       'Observatory',
-      'Learn',
-      'Data Sandbox',
-      'Back Office',
       'News',
+      'Tools',
+      'Learn',
       'Community',
+    ]);
+    const tools = siteNavigation.find((item) => item.id === 'tools')!;
+    expect(tools.href).toBeUndefined();
+    expect(tools.menu!.flatMap((group) => group.links.map((link) => link.href))).toEqual([
+      '/data-sandbox',
+      '/back-office',
     ]);
   });
 
   it('links only to pages that exist', () => {
     const hrefs = siteNavigation.flatMap((item) => [
-      item.href,
+      ...(item.href ? [item.href] : []),
       ...(item.menu ?? []).flatMap((group) => group.links.map((link) => link.href)),
     ]);
     for (const href of hrefs.filter((h) => h.startsWith('/'))) {
@@ -33,18 +38,18 @@ describe('site navigation', () => {
   });
 
   it('marks the section a page belongs to', () => {
-    expect(activeNavHref('/observatory/watch/flows')).toBe('/observatory');
-    expect(activeNavHref('/learn/tpp-guide')).toBe('/learn');
-    expect(activeNavHref('/global/uk')).toBe('/learn');
-    expect(activeNavHref('/news/some-article')).toBe('/updates');
-    expect(activeNavHref('/updates')).toBe('/updates');
-    expect(activeNavHref('/commons/contribute')).toBe('/community');
-    expect(activeNavHref('/about')).toBe('/community');
-    expect(activeNavHref('/data-sandbox')).toBe('/data-sandbox');
-    expect(activeNavHref('/back-office')).toBe('/back-office');
+    expect(activeNavId('/observatory/watch/flows')).toBe('observatory');
+    expect(activeNavId('/learn/tpp-guide')).toBe('learn');
+    expect(activeNavId('/global/uk')).toBe('learn');
+    expect(activeNavId('/news/some-article')).toBe('news');
+    expect(activeNavId('/updates')).toBe('news');
+    expect(activeNavId('/commons/contribute')).toBe('community');
+    expect(activeNavId('/about')).toBe('community');
+    expect(activeNavId('/data-sandbox')).toBe('tools');
+    expect(activeNavId('/back-office')).toBe('tools');
     // The newsletter is the Subscribe button, not a primary link.
-    expect(activeNavHref('/newsletter')).toBeUndefined();
-    expect(activeNavHref('/')).toBeUndefined();
+    expect(activeNavId('/newsletter')).toBeUndefined();
+    expect(activeNavId('/')).toBeUndefined();
   });
 
   it('gives every Observatory page a unique key and keeps directory wording', () => {
