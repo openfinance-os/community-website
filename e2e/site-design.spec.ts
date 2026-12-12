@@ -50,6 +50,7 @@ test('Watch uses shared navigation, search, theme persistence and founder credit
   await expect(page.locator('.search-input')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
+  await page.locator('.watch-page .nav').getByRole('link', { name: 'Operations' }).click();
   await expect(page.locator('#operations')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',

@@ -22,7 +22,7 @@ recomputes from source and checks an existing payload.json to the digit —
 catching both internal-consistency failures AND fidelity-to-source drift.
 
 It covers only the purely log-derived block (headline, activity, payActivity,
-payments, authPct, eco). The production board, tierMatrix and economics blocks
+payments, authPct, eco, reliability). The production board, tierMatrix and economics blocks
 have their own tools (of_watch_production.py) / are assembled by the run.
 
 API LOG FORMAT
@@ -68,6 +68,7 @@ USAGE
                  clock/threshold (e.g. for testing).
 """
 import argparse
+import calendar
 import json
 import re
 import sys
@@ -175,7 +176,91 @@ def _kinds():
     return {k: v.get("kind", "bank") for k, v in of_watch_entities.log_keys().items()}
 
 
-def compute(api, auth, pay, kinds=None):
+def _names():
+    import of_watch_entities
+    return {k: v.get("name", k) for k, v in of_watch_entities.log_keys().items()}
+
+
+# Observed reliability: per-key daily 5xx share for the last full month. No
+# response time: the site states latency as not published, and the log's mean
+# mixes in slow failed calls. Not an uptime figure: the logs are daily totals,
+# carry no environment label and only see a key on days TPPs called it.
+REL_MIN_CALLS = 1000      # a key needs this many attributed calls in the month
+REL_MIN_DAY_CALLS = 50    # a day needs this many calls to carry a reading
+REL_BAD_DAY_PCT = 5.0     # a day at or above this 5xx share counts as a bad day
+REL_PREV_MONTHS = 2       # earlier full months shown for self-comparison
+
+
+def reliability(api, full, names=None, insurers=None):
+    """Per-bank daily 5xx counts for the last full month.
+
+    Calls with no TPP named are left out (they are rejected before the caller
+    is identified, so they say nothing about the bank's side). Insurer keys are
+    left out because the card is labelled by bank.
+    """
+    names = _names() if names is None else names
+    insurers = {k for k, v in _kinds().items() if v == "insurer"} if insurers is None else insurers
+    if not full:
+        return None
+    month = full[-1]
+    prev = full[-1 - REL_PREV_MONTHS:-1]
+    y, mo = int(month[:4]), int(month[5:7])
+    ndays = calendar.monthrange(y, mo)[1]
+
+    tot = defaultdict(lambda: [0, 0])                  # calls, 5xx
+    daily = defaultdict(lambda: [[0, 0] for _ in range(ndays)])
+    prevm = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    excluded = 0
+    for r in api:
+        ym = r["date"][:7]
+        if ym != month and ym not in prev:
+            continue
+        if not r.get("tppname"):
+            if ym == month:
+                excluded += r["totalapicalls"]
+            continue
+        k = r["lfinamekey"]
+        if k in insurers:
+            continue
+        c = r["totalapicalls"]
+        is5 = r["tppresponsecodegroup"] == "5xx"
+        if ym != month:
+            prevm[k][ym][0] += c
+            prevm[k][ym][1] += c if is5 else 0
+            continue
+        t = tot[k]
+        t[0] += c
+        t[1] += c if is5 else 0
+        d = daily[k][int(r["date"][8:10]) - 1]
+        d[0] += c
+        d[1] += c if is5 else 0
+
+    pct = lambda e, c: round(100 * e / c, 1) if c else 0.0
+    rows = []
+    for k, (c, e5) in sorted(tot.items(), key=lambda kv: (-kv[1][0], kv[0])):
+        if c < REL_MIN_CALLS:
+            continue
+        days = [[int(a), int(b)] for a, b in daily[k]]
+        bad = sum(1 for a, b in days
+                  if a >= REL_MIN_DAY_CALLS and 100 * b / a >= REL_BAD_DAY_PCT)
+        rows.append({
+            "key": k, "name": names.get(k, k), "calls": int(c), "errors5xx": int(e5),
+            "p5": pct(e5, c),
+            "badDays": bad, "daily": days,
+            "prev": [[_abbr(m), pct(prevm[k][m][1], prevm[k][m][0]) if prevm[k][m][0] else None]
+                     for m in prev],
+        })
+    small = [k for k, v in tot.items() if v[0] < REL_MIN_CALLS]
+    return {
+        "month": month, "label": _abbr(month), "days": ndays,
+        "minCalls": REL_MIN_CALLS, "minDayCalls": REL_MIN_DAY_CALLS,
+        "badDayPct": REL_BAD_DAY_PCT, "rows": rows,
+        "smallKeys": len(small), "smallCalls": int(sum(tot[k][0] for k in small)),
+        "unattributedExcluded": int(excluded),
+    }
+
+
+def compute(api, auth, pay, kinds=None, names=None):
     """kinds: lfinamekey -> "bank" | "insurer" (default: entities.json).
     Unknown keys count as bank, the Nebras dashboard's default tab; verify
     separately reports any key missing from the registry."""
@@ -337,6 +422,8 @@ def compute(api, auth, pay, kinds=None):
         "eco": {"top1": top1, "top1share": top1_share, "hhi": hhi,
                 "attributed": round(attributed, 1)},
         "unatt": unatt,
+        "reliability": reliability(api, full, names,
+                                   {k for k, v in kinds.items() if v == "insurer"}),
     }
 
 
@@ -420,6 +507,8 @@ def verify(payload, computed):
             continue
         for key, val in cw.items():
             _cmp(c, f"consent.{win}.{key}", (pc.get(win) or {}).get(key), val)
+
+    _cmp(c, "reliability", payload.get("reliability"), computed.get("reliability"))
 
     # internal-consistency assertions from the routine (independent of source)
     a = payload["activity"]

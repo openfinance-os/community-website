@@ -221,9 +221,61 @@ def main():
     print("  ok  _get_api_rows reads a local snapshot without touching the network")
 
 
+def test_reliability():
+    """Observed reliability: last full month, attributed calls only, daily 5xx."""
+    row = lambda d, k, tpp, g, n, ms=None: {
+        "date": d, "lfinamekey": k, "tppname": tpp, "url": "open-finance/payment/v2.1/payments",
+        "tppresponsecodegroup": g, "totalapicalls": n, "executiontime": ms}
+    api = [
+        # Sep, Oct = earlier full months; Nov = reported month; Dec = partial
+        row("2026-09-03", "uae-a", "T1", "2xx", 900), row("2026-09-03", "uae-a", "T1", "5xx", 100),
+        row("2026-11-01", "uae-a", "T1", "2xx", 940, 470000),
+        row("2026-11-01", "uae-a", "T1", "5xx", 60, 60000),     # day 1: 6% -> bad day
+        row("2026-11-02", "uae-a", "T1", "2xx", 30, 3000),
+        row("2026-11-02", "uae-a", "T1", "5xx", 10, 1000),      # day 2: 25% but < 50 calls
+        row("2026-11-30", "uae-a", "T2", "2xx", 200, None),    # untimed row
+        row("2026-11-03", "uae-a", None, "4xx", 500),           # unattributed: excluded
+        row("2026-11-05", "uae-b", "T1", "2xx", 999, 999),      # under the 1,000 floor
+        row("2026-12-01", "uae-a", "T1", "5xx", 999),           # partial month ignored
+        row("2026-11-04", "uae-ins", "T1", "5xx", 5000),        # insurer: not a bank row
+    ]
+    c = m.compute(api, [], [{"date": "2026-11-01", "status": "Rejected", "amount": 1, "count": 1}],
+                  kinds={"uae-ins": "insurer"}, names={"uae-a": "Bank A"})
+    r = c["reliability"]
+    eq("rel.month", r["month"], "2026-11")
+    eq("rel.days", r["days"], 30)
+    eq("rel.rows keys", [x["key"] for x in r["rows"]], ["uae-a"])
+    a = r["rows"][0]
+    eq("rel.name", a["name"], "Bank A")
+    eq("rel.calls (attributed only)", a["calls"], 1240)
+    eq("rel.errors5xx", a["errors5xx"], 70)
+    eq("rel.p5", a["p5"], round(100 * 70 / 1240, 1))
+    eq("rel.no response time published", "meanMs" in a, False)
+    eq("rel.badDays (day 2 too thin to count)", a["badDays"], 1)
+    eq("rel.daily[0]", a["daily"][0], [1000, 60])
+    eq("rel.daily[29]", a["daily"][29], [200, 0])
+    eq("rel.daily length", len(a["daily"]), 30)
+    eq("rel.prev (months with no log rows are not full months)", a["prev"], [["Sep", 10.0]])
+    eq("rel.smallKeys", (r["smallKeys"], r["smallCalls"]), (1, 999))
+    eq("rel.unattributedExcluded", r["unattributedExcluded"], 500)
+    checks = m.verify(dict(_payload_like(c)), c)
+    eq("verify passes reliability", [n for n, ok, *_ in checks if n == "reliability" and ok], ["reliability"])
+    bad = dict(_payload_like(c), reliability=dict(r, rows=[]))
+    eq("verify catches reliability drift",
+       [n for n, ok, *_ in m.verify(bad, c) if n == "reliability" and not ok], ["reliability"])
+    print("  ok  reliability block")
+
+
+def _payload_like(c):
+    p = dict(c)
+    p["activity"] = dict(c["activity"])
+    return p
+
+
 def _asof(computed):
     return computed["asOfData"]
 
 
 if __name__ == "__main__":
     main()
+    test_reliability()

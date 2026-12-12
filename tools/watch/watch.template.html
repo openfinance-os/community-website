@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UAE Open Finance — Ecosystem Watch</title>
 <style>
-:root{--bg:#f6f8f5;--panel:#fff;--panel2:#e7efea;--bd:#dce5df;--tx:#132c2b;--mut:#526662;--ac:#0d4f4f;--green:#08744f;--greenD:#08744f;--amber:#80501d;--red:#b4232c;--grey:#dce5df;--stripe:#e7efea;--positive:#065f40;--negative:#b4232c;--warning:#80501d;--info:#0d4f4f;--purple:#663aa5;--signal:#e8a85c;}
-[data-theme="dark"]{--bg:#102423;--panel:#17302e;--panel2:#213c36;--bd:#2f4944;--tx:#f1f7f1;--mut:#adc1b9;--ac:#cce4d8;--green:#78ddb0;--greenD:#08744f;--amber:#f5c989;--red:#ffaaa4;--grey:#2f4944;--stripe:#213c36;--positive:#78ddb0;--negative:#ffaaa4;--warning:#f5c989;--info:#cce4d8;--purple:#cfb5ff;--signal:#e8a85c;}
+:root{--bg:#f6f8f5;--panel:#fff;--panel2:#e7efea;--bd:#dce5df;--tx:#132c2b;--mut:#526662;--ac:#0d4f4f;--green:#08744f;--greenD:#08744f;--amber:#80501d;--red:#b4232c;--grey:#dce5df;--stripe:#e7efea;--positive:#065f40;--negative:#b4232c;--warning:#80501d;--info:#0d4f4f;--purple:#663aa5;--signal:#e8a85c;--q0:#faead3;--q1:#e8a85c;--q2:#a8692b;--q3:#4f3011;--qna:#e7efea;}
+[data-theme="dark"]{--bg:#102423;--panel:#17302e;--panel2:#213c36;--bd:#2f4944;--tx:#f1f7f1;--mut:#adc1b9;--ac:#cce4d8;--green:#78ddb0;--greenD:#08744f;--amber:#f5c989;--red:#ffaaa4;--grey:#2f4944;--stripe:#213c36;--positive:#78ddb0;--negative:#ffaaa4;--warning:#f5c989;--info:#cce4d8;--purple:#cfb5ff;--signal:#e8a85c;--q0:#4a4030;--q1:#8a5a24;--q2:#c98a3f;--q3:#f8dcb0;--qna:#213c36;}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "DM Sans",system-ui,sans-serif}
@@ -80,6 +80,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .colw.peak .bar2{background:linear-gradient(180deg,#56d364,#2ea043)}
 .colw.part .bar2{background:repeating-linear-gradient(45deg,#1f6feb,#1f6feb 4px,#15448f 4px,#15448f 8px);opacity:.8}
 .colw .bl{max-width:100%;overflow-wrap:anywhere;font-size:10px;color:var(--mut);margin-top:5px}
+@media(max-width:560px){.chart{gap:3px}.colw .bv{visibility:hidden}.colw.peak .bv,.colw:last-child .bv{visibility:visible;overflow-wrap:normal;white-space:nowrap}.colw .bl{overflow-wrap:normal;white-space:nowrap;font-size:9px}.colw:nth-child(even):not(:last-child) .bl{visibility:hidden}.colw:last-child .bv{align-self:flex-end;max-width:none}}
 .movers{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
 .mv{background:var(--panel2);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:11.5px}
 .mv b{color:var(--tx)}.mv .p{font-weight:700}
@@ -153,6 +154,32 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .funnel{display:flex;flex-direction:column;gap:7px}
 .fstep .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
 .fstep .fb{height:9px;border-radius:5px;background:linear-gradient(90deg,#1f6feb,#56d364);margin-top:3px;min-width:2px}
+.orrow{display:grid;grid-template-columns:180px minmax(0,1fr) 58px 48px 126px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.orrow .num{text-align:right;font-variant-numeric:tabular-nums}
+.orrow .mut{color:var(--mut)}
+.orrow .prevc{white-space:nowrap}
+.orrow.orhd{font-size:11px;color:var(--mut);align-items:end;border-bottom-color:var(--bd)}
+.orrow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ostrip{display:grid;gap:2px}
+.ostrip i{display:block;height:16px;border-radius:3px}
+.ostrip.oday i{height:auto;font-style:normal;font-size:10px;color:var(--mut);border-radius:0}
+.ostrip .q0{background:var(--q0)}.ostrip .q1{background:var(--q1)}.ostrip .q2{background:var(--q2)}.ostrip .q3{background:var(--q3)}
+.ostrip .qna,.olgd .qna{background:repeating-linear-gradient(45deg,var(--qna) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--bd)}
+.olgd{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:11px;color:var(--mut)}
+.olgd span{display:inline-flex;align-items:center;gap:6px}.olgd i{display:inline-block;width:13px;height:13px;border-radius:3px}
+.olgd .q0{background:var(--q0)}.olgd .q1{background:var(--q1)}.olgd .q2{background:var(--q2)}.olgd .q3{background:var(--q3)}
+.onp{margin-top:10px;padding:9px 11px;border:1px dashed var(--bd);border-radius:8px;font-size:12px;color:var(--mut)}
+.onp b{color:var(--tx)}
+.ortbl{font-size:12px}
+.ortbl tbody th{text-align:left;font-weight:600;text-transform:none;letter-spacing:normal;font-size:12px;color:var(--tx)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:780px){.orrow{grid-template-columns:minmax(0,1fr) 58px 48px;gap:4px 8px}.orrow .ostrip{grid-column:1/-1;grid-row:2}.orrow>.prevc{display:none}.orrow.orhd .ostrip{display:none}.orrow.orhd>.hst{display:none}}
+.nav{top:var(--wnav-top,0)}
+.nav a[aria-current="true"]{color:var(--tx);background:var(--panel);border-color:var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tabbed .week[hidden]{display:none!important}
+.tabbed [id]{scroll-margin-top:calc(var(--wnav-top,0px) + var(--wnav-h,44px) + 12px)}
+.tabhd:focus{outline:none}.tabhd:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media print{.tabbed section[data-tab][hidden],.tabbed .week[hidden]{display:block!important;content-visibility:visible!important}.nav{position:static}}
 @media(max-width:780px){.relrow{grid-template-columns:96px 1fr 52px 40px;gap:2px 7px}.relrow:not(.low)>div:nth-child(5){display:none}.relrow.low>div:nth-child(5){grid-column:1/-1;justify-content:flex-start;padding-left:15px}.relrow.low .dtag:not(.lv){display:none}.axis span:nth-child(odd){display:none}}
 .xs{overflow-x:auto}
 .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.45}
@@ -257,8 +284,8 @@ o+='</div>';
 
 /* header + freshness: what the page shows, and when the watch last looked */
 var ckAge=daysSince(CK.date||D.runDate);
-o+='<div class="head"><h1>UAE Open Finance — Ecosystem Watch <span class="wkly">Weekly</span></h1>';
-o+='<div class="fresh"><span>Latest data run <b>'+esc(fmtDay(D.runDate))+'</b></span><span>Logs through <b>'+esc(fmtDay(D.asOfData))+'</b></span>';
+o+='<div class="head">';
+o+='<div class="fresh">';
 if(CK.date){o+='<span>Last checked <b>'+esc(fmtDay(CK.date))+'</b> ('+esc(CK.result||'')+')</span>';}
 o+='<span>Countdowns as of <b>'+esc(fmtDay(todayIso()))+'</b></span></div>';
 if(ckAge!=null&&ckAge>8){o+='<div class="fresh stale">⚠ No check recorded in '+ckAge+' days; the weekly job may not have run. Figures below are from '+esc(fmtDay(CK.date||D.runDate))+'.</div>';}
@@ -501,7 +528,33 @@ o+='<div class="num">'+r[1].toLocaleString()+'</div><div class="ep">'+esc(err)+'
 o+='<div class="tg"><span class="dtag '+tag[0]+'">'+tag[1]+'</span>'+(low?'<span class="dtag lv" title="Fewer than '+LOWV.toLocaleString()+' calls in the full months — thin evidence">Low volume</span>':'')+'</div></div>';});
 o+='</div>';
 o+='<div class="lgd"><span><span class="sw" style="background:var(--green)"></span>2xx success</span><span><span class="sw" style="background:var(--amber)"></span>4xx consent/client</span><span><span class="sw" style="background:var(--red)"></span>5xx backend</span></div>';
-o+='<div class="note">Bar length shows call volume over the '+nFull+' full months on a log scale (each gridline is 10× the one before); colours show the response mix. <i>Low volume</i> marks keys with fewer than '+LOWV.toLocaleString()+' calls, where an error rate rests on little evidence. HTTP groups do not establish root cause or incident ownership. Response times on the '+lk('https://nebras-open-finance.com/metrics','live dashboard')+'.</div></div>';
+o+='<div class="note">Bar length shows call volume over the '+nFull+' full months on a log scale (each gridline is 10× the one before); colours show the response mix. <i>Low volume</i> marks keys with fewer than '+LOWV.toLocaleString()+' calls, where an error rate rests on little evidence. HTTP groups do not establish root cause or incident ownership. Day-by-day 5xx shares are in the next card.</div></div>';
+/* observed reliability: daily 5xx share per key, last full month */
+if(D.reliability&&D.reliability.rows&&D.reliability.rows.length){var R=D.reliability,RN=R.days,yr=R.month.slice(0,4);
+function rng(a){if(!a.length)return '—';var o=[],i=0;while(i<a.length){var j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+'–'+a[j]:''+a[i]);i=j+1;}return o.join(', ');}
+function qa(t){return esc(t).replace(/"/g,'&quot;');}
+function qb(c,e){if(c<R.minDayCalls)return 'qna';var p=100*e/c;return p<1?'q0':p<5?'q1':p<20?'q2':'q3';}
+var qlab={q0:'under 1%',q1:'1–5%',q2:'5–20%',q3:'20% or more',qna:'under '+R.minDayCalls+' calls, no reading'};
+var cols='grid-template-columns:repeat('+RN+',minmax(0,1fr))';
+o+='<div class="card obsrel" id="observed-reliability" style="margin-top:12px"><h3>Daily server errors by bank · '+esc(R.label)+' '+esc(yr)+inf('Share of TPP calls the API Hub logged as HTTP 5xx, per bank and day. Taken from the Nebras public metrics logs. The logs are daily totals with no environment label and no split between bank and Hub, so this is not an uptime measure.')+'</h3>';
+o+='<div class="note" style="margin:0 0 8px">What TPP calls actually met in the last full month. Read it as a pattern of good and bad days, not as uptime: a bank only shows on days TPPs called it, and a 5xx can come from the bank or from the Hub.</div>';
+var hd='';for(var di=1;di<=RN;di++)hd+='<i>'+([1,8,15,22,29].indexOf(di)>=0?di:'')+'</i>';
+o+='<div class="orrow orhd"><div>Bank</div><div class="ostrip oday" style="'+cols+'" aria-hidden="true">'+hd+'</div><div class="num">5xx share</div><div class="num" title="Days with at least '+R.minDayCalls+' calls where 5xx was '+R.badDayPct+'% or more">Days ≥'+R.badDayPct+'%</div><div class="num hst prevc">Earlier months</div></div>';
+R.rows.forEach(function(r){var cells='',worst=null;
+r.daily.forEach(function(d,i){var q=qb(d[0],d[1]),p=d[0]?100*d[1]/d[0]:0;
+if(d[0]>=R.minDayCalls&&(!worst||p>worst[1]))worst=[i+1,p];
+var t=r.name+', '+(i+1)+' '+R.label+': '+(d[0]?d[0].toLocaleString()+' calls, '+p.toFixed(1)+'% 5xx':'no calls');
+cells+='<i class="'+q+'" title="'+qa(t)+'"></i>';});
+r._worst=worst;
+var al=r.name+': '+r.p5+'% of '+r.calls.toLocaleString()+' calls returned 5xx in '+R.label+'; '+r.badDays+' of '+RN+' days at or above '+R.badDayPct+'%.';
+var pv=(r.prev||[]).map(function(x){return esc(x[0])+' '+(x[1]==null?'—':x[1]+'%');}).join(' · ');
+o+='<div class="orrow"><div class="nm" title="'+qa(r.name)+'">'+esc(r.name)+'</div><div class="ostrip" style="'+cols+'" role="img" aria-label="'+qa(al)+'">'+cells+'</div><div class="num">'+esc(r.p5)+'%</div><div class="num">'+r.badDays+'</div><div class="num mut prevc">'+pv+'</div></div>';});
+o+='<div class="olgd" aria-hidden="true"><span>Share of the day’s calls returning 5xx:</span>'+['q0','q1','q2','q3','qna'].map(function(q){return '<span><i class="'+q+'"></i>'+qlab[q]+'</span>';}).join('')+'</div>';
+o+='<details class="more"><summary>Show as a table</summary><div class="xs"><table class="ortbl"><caption class="sr">Daily server errors by bank, '+esc(R.label)+' '+esc(yr)+'</caption><thead><tr><th scope="col">Bank</th><th scope="col" class="num">Calls</th><th scope="col" class="num">5xx share</th><th scope="col" class="num">Days ≥'+R.badDayPct+'% 5xx</th><th scope="col">Which days</th><th scope="col" class="num">Worst day</th>'+(R.rows[0].prev||[]).map(function(x){return '<th scope="col" class="num">'+esc(x[0])+' 5xx</th>';}).join('')+'</tr></thead><tbody>';
+R.rows.forEach(function(r){var w=r._worst,bd=[];r.daily.forEach(function(d,i){if(d[0]>=R.minDayCalls&&100*d[1]/d[0]>=R.badDayPct)bd.push(i+1);});o+='<tr><th scope="row">'+esc(r.name)+'</th><td class="num">'+r.calls.toLocaleString()+'</td><td class="num">'+esc(r.p5)+'%</td><td class="num">'+r.badDays+'</td><td>'+rng(bd)+'</td><td class="num">'+(w?w[0]+' '+esc(R.label)+' · '+w[1].toFixed(1)+'%':'—')+'</td>'+(r.prev||[]).map(function(x){return '<td class="num">'+(x[1]==null?'—':x[1]+'%')+'</td>';}).join('')+'</tr>';});
+o+='</tbody></table></div></details>';
+o+='<div class="note">Banks with at least '+R.minCalls.toLocaleString()+' calls in '+esc(R.label)+' (another '+R.smallKeys+' had '+R.smallCalls.toLocaleString()+' calls between them). Calls with no TPP named are left out ('+R.unattributedExcluded.toLocaleString()+'). A day needs at least '+R.minDayCalls+' calls to get a reading. Response times are not shown: no public source publishes them. Source: '+lk('https://nebras-open-finance.com/api/api-log-index.json','Nebras public API log')+'.</div>';
+o+='<div class="onp"><b>Not published:</b> uptime % against the 99.5% monthly target ('+lk('https://nebras-open-finance.com/policy/ozone-connect-availability','availability policy')+'), response times against the 500 ms p95 target ('+lk('https://nebras-open-finance.com/policy/api-response-time','response-time policy')+'), incidents and maintenance windows, and whether a failure sat with the bank or the Hub. Nebras measures availability from the Hub’s own logs and reviews it with each bank privately. We do not estimate these, and we do not probe bank or Hub systems.</div></div>';}
 /* 4xx vs 5xx split */
 o+='<div class="grid g2" style="margin-top:12px">';
 var by4=D.lfi.slice().filter(function(r){return r[3]>0;}).sort(function(a,b){return b[3]-a[3];});
@@ -582,7 +635,39 @@ o+='<div class="foot">Tiers &amp; deadlines per the '+lk('https://openfinanceuae
 return o;}
 document.write(H());
 (function(){var box=document.getElementById('relrows');if(!box)return;var bs=document.querySelectorAll('[data-relsort]');for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){var key=this.getAttribute('data-relsort');for(var j=0;j<bs.length;j++)bs[j].setAttribute('aria-pressed',String(bs[j]===this));var rows=Array.prototype.slice.call(box.children);rows.sort(function(a,b){return Number(b.getAttribute('data-'+key))-Number(a.getAttribute('data-'+key));});rows.forEach(function(r){box.appendChild(r);});});}})();
-(function(){var ns=document.querySelectorAll('.nav a[href^="#"]');for(var i=0;i<ns.length;i++){(function(a){a.addEventListener('click',function(e){e.preventDefault();var el=document.getElementById(a.getAttribute('href').slice(1));if(el){el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});})(ns[i]);}})();
+/* Tabs: one section at a time, driven by the URL hash. Every section stays in
+   the DOM, so anchors, print and the no-tab fallback still work. */
+(function(){var root=document.querySelector('.nav');if(!root)return;var page=root.parentNode;
+var FOLD={economics:'overview',alerts:'overview'};
+root.setAttribute('role','navigation');root.setAttribute('aria-label','Watch sections');
+var tabs=Array.prototype.slice.call(root.querySelectorAll('a[href^="#"]:not(.ping)')).filter(function(a){var id=a.getAttribute('href').slice(1);if(FOLD[id]){a.remove();return false;}return true;});
+var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+var all=Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+all.forEach(function(sec){var t=FOLD[sec.id]||sec.id;if(ids.indexOf(t)>=0)sec.setAttribute('data-tab',t);});
+var wk=document.querySelector('.card.week');
+page.classList.add('tabbed');
+var hdr=document.querySelector('header.header');
+function measure(){page.style.setProperty('--wnav-top',(hdr&&getComputedStyle(hdr).position==='sticky'?hdr.offsetHeight:0)+'px');page.style.setProperty('--wnav-h',root.offsetHeight+'px');}
+measure();window.addEventListener('resize',measure);
+function tabOf(id){if(!id)return 'overview';if(ids.indexOf(id)>=0)return id;if(FOLD[id])return FOLD[id];var el=document.getElementById(id);var sec=el&&el.closest?el.closest('section[data-tab]'):null;return sec?sec.getAttribute('data-tab'):null;}
+var cur=null;
+function show(tab,target,focus){if(!tab)return;cur=tab;
+document.querySelectorAll('section[data-tab]').forEach(function(sec){if(sec.getAttribute('data-tab')===tab)sec.removeAttribute('hidden');else sec.setAttribute('hidden','until-found');});
+if(wk)wk.hidden=tab!=='overview';
+tabs.forEach(function(a){if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+var act=root.querySelector('[aria-current="true"]');if(act&&root.scrollWidth>root.clientWidth){root.scrollLeft=Math.max(0,act.offsetLeft-root.offsetLeft-16);}
+var top=tab==='overview'&&(!target||target==='overview');
+var el=top?(page.querySelector('.head')||document.getElementById('overview')):(document.getElementById(target||tab)||document.getElementById(tab));
+if(target===undefined)return;
+if(el){el.scrollIntoView({block:'start'});}
+if(focus&&el){var f=el;if(!top&&f.id===tab){f=el.querySelector('h2')||el;}if(!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(f.tagName)){f.classList.add('tabhd');f.setAttribute('tabindex','-1');}f.focus({preventScroll:true});}}
+function go(id,e,focus){var t=tabOf(id);if(!t)return;if(e)e.preventDefault();if(location.hash!=='#'+id)history.pushState(null,'','#'+id);show(t,id,focus);}
+tabs.forEach(function(a){a.addEventListener('click',function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.stopImmediatePropagation();go(a.getAttribute('href').slice(1),e,true);},true);});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.closest('header')||tabs.indexOf(a)>=0)return;if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||!tabOf(id))return;e.stopImmediatePropagation();go(id,e,true);},true);
+document.querySelectorAll('section[data-tab]').forEach(function(sec){sec.addEventListener('beforematch',function(){var t=sec.getAttribute('data-tab');history.replaceState(null,'','#'+t);show(t);});});
+window.addEventListener('popstate',function(){var h=decodeURIComponent(location.hash.slice(1));show(tabOf(h)||'overview',h||undefined);});
+var h0=decodeURIComponent(location.hash.slice(1));var t0=tabOf(h0);
+if(t0&&h0){show(t0,h0);requestAnimationFrame(function(){var el=document.getElementById(h0);if(el)el.scrollIntoView({block:'start'});});}else show('overview');})();
 /* Keep explanatory tooltips readable and inside the viewport when focused or hovered. */
 function placeInfo(button){var tip=button.querySelector('.tip');if(!tip||getComputedStyle(tip).display==='none')return;var box=button.getBoundingClientRect();if(box.bottom<=0||box.top>=window.innerHeight||box.right<=0||box.left>=window.innerWidth){button.classList.add('dismissed');return;}var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(window.innerWidth-w-12,box.left+box.width/2-w/2))+'px';var below=box.bottom+8;tip.style.top=(below+h<=window.innerHeight-12?below:Math.max(12,box.top-h-8))+'px';}
 ['focusin','pointerover'].forEach(function(type){document.addEventListener(type,function(e){var button=e.target.closest&&e.target.closest('.info');if(!button)return;if(type==='pointerover'){clearTimeout(button.infoLeaveTimer);button.classList.add('hovering');}if(type==='focusin'||!e.relatedTarget||!button.contains(e.relatedTarget))button.classList.remove('dismissed');placeInfo(button);});});
