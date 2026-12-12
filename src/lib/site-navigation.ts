@@ -83,12 +83,6 @@ export const learnMenu: DataMenuGroup[] = [
         href: '/global',
         description: 'UK, EU and GCC frameworks beside the UAE',
       },
-      {
-        label: 'Back office',
-        icon: 'briefcase',
-        href: '/learn/back-office',
-        description: 'What running Open Finance takes after go-live',
-      },
     ],
   },
 ];
@@ -135,13 +129,14 @@ export const communityMenu: DataMenuGroup[] = [
 ];
 
 /**
- * The header's primary links. Five, so they fit at a readable size; everything
+ * The header's primary links. Six, so they fit at a readable size; everything
  * else sits in a submenu, the Subscribe button, the icon links or the footer.
  */
 export const siteNavigation: SiteNavItem[] = [
   { label: 'Observatory', href: '/observatory', id: 'observatory', menu: observatoryMenu },
   { label: 'Learn', href: '/learn', id: 'learn', sections: ['/global'], menu: learnMenu },
   { label: 'Data Sandbox', href: '/data-sandbox', id: 'data-sandbox' },
+  { label: 'Back Office', href: '/back-office', id: 'back-office' },
   { label: 'News', href: '/updates', id: 'news', sections: ['/news'] },
   {
     label: 'Community',

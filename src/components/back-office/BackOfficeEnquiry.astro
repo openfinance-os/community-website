@@ -1,0 +1,201 @@
+---
+/**
+ * The back-office walkthrough enquiry. `band` closes the back-office page with
+ * what the demo shows; `inline` is a single line for the hero and the homepage
+ * teaser. Both open the visitor's own mail client, so nothing is collected here.
+ */
+import { demoCovers, enquiryHref, ENQUIRY_EMAIL } from '@lib/back-office';
+
+interface Props {
+  variant?: 'band' | 'inline';
+}
+
+const { variant = 'band' } = Astro.props;
+---
+
+{variant === 'inline' ? (
+  <p class="bo-enquiry-inline">
+    <a class="bo-enquiry-button" href={enquiryHref} data-enquiry="inline">
+      Ask for a walkthrough
+    </a>
+    <span>
+      A working back office covers these jobs, on synthetic data. MiddleLeap, which built it and
+      founded Open Finance OS, will show you round.
+    </span>
+  </p>
+) : (
+  <section class="bo-enquiry" id="walkthrough" aria-labelledby="walkthrough-title">
+    <div class="bo-enquiry-copy">
+      <p class="bo-enquiry-eyebrow">See it running</p>
+      <h2 id="walkthrough-title">These requirements have a working back office behind them.</h2>
+      <p>
+        It runs both roles, LFI and TPP, for one institution, on synthetic data only. Book a
+        walkthrough and see the seven jobs and four controls on screen, from the desk that does each
+        one.
+      </p>
+      <div class="bo-enquiry-actions">
+        <a class="bo-enquiry-button" href={enquiryHref} data-enquiry="band">
+          Ask for a walkthrough
+        </a>
+        <span class="bo-enquiry-address">
+          or write to <a href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
+        </span>
+      </div>
+      <p class="bo-enquiry-note">
+        The back office was built by MiddleLeap, which founded Open Finance OS. The email goes to
+        MiddleLeap from your own mail app; this site does not collect it.
+      </p>
+    </div>
+    <div class="bo-enquiry-covers">
+      <p class="bo-enquiry-covers-title">What the walkthrough shows</p>
+      <ul>
+        {demoCovers.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .bo-enquiry {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 48px;
+    align-items: start;
+    padding: 40px;
+    border-radius: 12px;
+    background: var(--color-primary-fill);
+    color: #fff;
+    margin-bottom: var(--space-16);
+    scroll-margin-top: 96px;
+  }
+  .bo-enquiry-eyebrow,
+  .bo-enquiry-covers-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgb(255 255 255 / 0.78);
+    margin: 0 0 14px;
+  }
+  .bo-enquiry h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: #fff;
+    max-width: 22ch;
+  }
+  .bo-enquiry-copy > p:not(.bo-enquiry-eyebrow) {
+    margin-top: 14px;
+    line-height: 1.7;
+    color: rgb(255 255 255 / 0.88);
+    max-width: 56ch;
+  }
+  .bo-enquiry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 24px;
+  }
+  .bo-enquiry .bo-enquiry-button {
+    background: #fff;
+    color: var(--color-primary-fill);
+    border-color: #fff;
+  }
+  .bo-enquiry .bo-enquiry-button:hover {
+    background: rgb(255 255 255 / 0.9);
+  }
+  .bo-enquiry-address {
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.88);
+  }
+  .bo-enquiry-address a,
+  .bo-enquiry-note a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .bo-enquiry .bo-enquiry-note {
+    font-size: 0.8125rem;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .bo-enquiry-covers {
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .bo-enquiry-covers ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .bo-enquiry-covers li {
+    padding-left: 20px;
+    position: relative;
+  }
+  .bo-enquiry-covers li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 10px;
+    height: 2px;
+    background: #fff;
+  }
+
+  .bo-enquiry-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1px solid var(--color-primary-fill);
+    background: var(--color-primary-fill);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .bo-enquiry-button:hover {
+    background: var(--color-primary-fill-strong);
+  }
+  .bo-enquiry-button:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 3px;
+  }
+  .bo-enquiry .bo-enquiry-button:focus-visible {
+    outline-color: #fff;
+  }
+
+  .bo-enquiry-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin: 24px 0 0;
+    max-width: 760px;
+  }
+  .bo-enquiry-inline span {
+    flex: 1 1 280px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 860px) {
+    .bo-enquiry {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 28px 22px;
+    }
+  }
+</style>

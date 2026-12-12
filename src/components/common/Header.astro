@@ -799,7 +799,7 @@ const headingId = (menuId: string, heading: string) =>
     white-space: nowrap;
   }
 
-  /* Five items fit at a readable size from 80em up. Between 64em and 80em the
+  /* Six items fit at a readable size from 80em up. Between 64em and 80em the
      header runs compact: smaller links, no Beta label, an icon-only search and
      no Slack or GitHub icons (both are in the footer; Slack is also in the
      Community menu). */
@@ -857,10 +857,18 @@ const headingId = (menuId: string, heading: string) =>
       right: 0;
     }
   }
+  /* Six primary links at full size: tighter link spacing keeps the Beta label,
+     search label and icons in the bar. */
   @media (min-width: 80em) {
+    .header-inner {
+      gap: var(--space-2);
+    }
+    .nav-desktop .nav-list {
+      gap: 0;
+    }
     .nav-desktop .nav-link {
       font-size: 0.9375rem;
-      padding-inline: 10px;
+      padding-inline: 6px;
     }
     .nav-desktop .nav-link--menu {
       padding-right: 2px;

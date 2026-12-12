@@ -1,0 +1,139 @@
+---
+/**
+ * Screens from the working back office, captured from its demo on synthetic
+ * data. Kept to screens that name no real company. Update the images in
+ * public/media/back-office/ when the product's screens change.
+ */
+const main = {
+  src: '/media/back-office/dashboard.webp',
+  alt: 'The back office dashboard: reconciliation pass rate 90.9%, the four-eyes queue, 1,110 open reconciliation breaks, 205 open risk signals by severity, and the insert-only audit trail.',
+  caption: 'Dashboard: one view of health, approvals, breaks, risk and the audit trail.',
+};
+const more = [
+  {
+    src: '/media/back-office/reconciliation.webp',
+    alt: 'The reconciliation run: 110 lines, 100 matched, 8 unmatched, 2 disputed with Nebras, and a three-way comparison of Nebras billing, the bank’s own metering and the fintech re-bill in AED.',
+    caption: 'Finance: Nebras billing against your own metering, line by line.',
+  },
+  {
+    src: '/media/back-office/risk.webp',
+    alt: 'Risk and anomaly detection: 211 active signals, consent and TPP behaviour anomalies, signals by severity, and a Nebras liability monitor with approaching liability triggers.',
+    caption: 'Risk: anomalies and the liability events that carry compensation.',
+  },
+];
+---
+
+<section class="bo-screens" aria-labelledby="screens-title">
+  <div class="bo-screens-head">
+    <h2 id="screens-title">Inside the working back office</h2>
+    <p>
+      Screens from the demo, on synthetic data only. Every role sees only its own screens, and every
+      action lands in the audit trail.
+    </p>
+  </div>
+  <figure class="bo-shot bo-shot--main">
+    <div class="bo-frame">
+      <span class="bo-frame-bar" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <img src={main.src} alt={main.alt} width="1600" height="1000" loading="eager" />
+    </div>
+    <figcaption>{main.caption}</figcaption>
+  </figure>
+  <div class="bo-shot-row">
+    {more.map((shot) => (
+      <figure class="bo-shot">
+        <div class="bo-frame">
+          <span class="bo-frame-bar" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <img src={shot.src} alt={shot.alt} width="1600" height="1000" loading="lazy" />
+        </div>
+        <figcaption>{shot.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <p class="bo-screens-cta">
+    Want to see the rest, from customer care to compliance reports?
+    <a href="#walkthrough">Ask for a walkthrough</a>.
+  </p>
+</section>
+
+<style>
+  .bo-screens {
+    margin-bottom: var(--space-16);
+  }
+  .bo-screens-head {
+    margin-bottom: 20px;
+    max-width: 760px;
+  }
+  .bo-screens-head h2 {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .bo-screens-head p {
+    margin-top: 8px;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+  .bo-shot {
+    margin: 0;
+  }
+  .bo-frame {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-card);
+    box-shadow: 0 18px 40px -24px rgb(15 40 35 / 0.35);
+  }
+  .bo-frame-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-soft);
+  }
+  .bo-frame-bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-border);
+  }
+  .bo-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bo-shot figcaption {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .bo-shot-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+  }
+  .bo-screens-cta {
+    margin-top: 22px;
+    font-size: 0.9375rem;
+  }
+  .bo-screens-cta a {
+    color: var(--color-brand-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @media (max-width: 720px) {
+    .bo-shot-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

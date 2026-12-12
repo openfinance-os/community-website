@@ -2,6 +2,8 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import Breadcrumb from '@components/common/Breadcrumb.astro';
+import BackOfficeEnquiry from '@components/back-office/BackOfficeEnquiry.astro';
+import BackOfficeScreens from '@components/back-office/BackOfficeScreens.astro';
 import { areas, controls, sources, thread, SOURCES_CHECKED } from '@lib/back-office';
 
 const sourceList = Object.values(sources);
@@ -13,7 +15,7 @@ const sourceList = Object.values(sources);
 >
   <div class="bo-page" data-back-office data-view="both">
     <div class="container">
-      <Breadcrumb items={[{ label: 'Learn', href: '/learn' }, { label: 'Back office' }]} />
+      <Breadcrumb items={[{ label: 'Back office' }]} />
 
       <header class="page-intro bo-intro">
         <p class="eyebrow">Operating Open Finance · For banks and TPPs</p>
@@ -40,7 +42,10 @@ const sourceList = Object.values(sources);
             </dd>
           </div>
         </dl>
+        <BackOfficeEnquiry variant="inline" />
       </header>
+
+      <BackOfficeScreens />
 
       <section aria-labelledby="areas-title">
         <div class="section-head">
@@ -130,13 +135,16 @@ const sourceList = Object.values(sources);
         </ul>
       </section>
 
+      <BackOfficeEnquiry />
+
       <section class="about" aria-labelledby="about-title">
         <h2 id="about-title">Where this comes from</h2>
         <p>
           The operating jobs come from the Open Finance Back Office, a bank-neutral requirements
-          baseline and working demo being built in the Open Finance OS workshop, for an institution
-          acting as both LFI and TPP. It runs on synthetic data only. It is not open source, so this
-          page shares the requirements and not the code.
+          baseline and working demo built by MiddleLeap in the Open Finance OS workshop, for an
+          institution acting as both LFI and TPP. It runs on synthetic data only. It is not open
+          source, so this page shares the requirements and not the code;
+          <a href="#walkthrough">ask for a walkthrough</a> to see it running.
         </p>
         <p>
           The scheme facts beside each job are summaries of the published sources below, last read{' '}
@@ -153,9 +161,7 @@ const sourceList = Object.values(sources);
           ))}
         </ul>
         <div class="actions">
-          <a class="primary" href="/community">
-            Compare notes with the community
-          </a>
+          <a href="/community">Compare notes with the community</a>
           <a href="/learn/bank-guide">Read the bank overview</a>
           <a href="/learn/tpp-guide">Read the TPP overview</a>
         </div>

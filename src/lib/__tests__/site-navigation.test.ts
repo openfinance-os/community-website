@@ -11,11 +11,12 @@ const pageExists = (href: string) => {
 };
 
 describe('site navigation', () => {
-  it('keeps the header to five primary links', () => {
+  it('keeps the header to six primary links', () => {
     expect(siteNavigation.map((item) => item.label)).toEqual([
       'Observatory',
       'Learn',
       'Data Sandbox',
+      'Back Office',
       'News',
       'Community',
     ]);
@@ -40,6 +41,7 @@ describe('site navigation', () => {
     expect(activeNavHref('/commons/contribute')).toBe('/community');
     expect(activeNavHref('/about')).toBe('/community');
     expect(activeNavHref('/data-sandbox')).toBe('/data-sandbox');
+    expect(activeNavHref('/back-office')).toBe('/back-office');
     // The newsletter is the Subscribe button, not a primary link.
     expect(activeNavHref('/newsletter')).toBeUndefined();
     expect(activeNavHref('/')).toBeUndefined();
