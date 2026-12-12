@@ -230,7 +230,8 @@ function inf(t){var id='watch-info-'+(++infoCount);return ' <button class="info"
 var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var NOW=new Date(),TODAY=Date.UTC(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
 function isoMs(s){var p=String(s).split('-');return Date.UTC(+p[0],(+p[1]||1)-1,+p[2]||1);}
-function daysTo(ym){return (!ym||ym==='N/A')?null:Math.round((isoMs(ym)-TODAY)/864e5);}
+function dueMs(ym){var p=String(ym).split('-');return p.length>2?isoMs(ym):Date.UTC(+p[0],+p[1],0);}
+function daysTo(ym){return (!ym||ym==='N/A')?null:Math.round((dueMs(ym)-TODAY)/864e5);}
 function daysSince(iso){return iso?Math.round((TODAY-isoMs(iso))/864e5):null;}
 function fmtDay(iso){if(!iso)return '';var d=new Date(isoMs(iso));return d.getUTCDate()+' '+MO[d.getUTCMonth()]+' '+d.getUTCFullYear();}
 function todayIso(){var d=new Date(TODAY);return d.toISOString().slice(0,10);}
@@ -401,7 +402,7 @@ o+='<section id="compliance"><div class="seg"><div class="n">2</div><h2>Release 
  var ms=[];B.forEach(function(b){[b.t1Due,b.t2Due].forEach(function(x){if(x&&x!=='N/A')ms.push(isoMs(x));});});ms.push(TODAY);
  var lo=Math.min.apply(null,ms),hi=Math.max.apply(null,ms);lo=Date.UTC(new Date(lo).getUTCFullYear(),new Date(lo).getUTCMonth()-1,1);hi=Date.UTC(new Date(hi).getUTCFullYear(),new Date(hi).getUTCMonth()+2,1);
  function x(t){return ((t-lo)/(hi-lo)*100).toFixed(2)+'%';}
- o+='<div class="card"><h3>Deadline timeline'+inf('Each row is a CBUAE release. The filled dot is the Tier-1 mandate month, coloured by how many Tier-1 institutions are registered live in production (red = none, green = all). The hollow dot is the Tier-2 month. The amber line is today. The Annexure gives months only; countdowns count from the 1st.')+'</h3>';
+ o+='<div class="card"><h3>Deadline timeline'+inf('Each row is a CBUAE release. The filled dot is the Tier-1 mandate month, coloured by how many Tier-1 institutions are registered live in production (red = none, green = all). The hollow dot is the Tier-2 month. The amber line is today. Deadlines are CBUAE LFI release deadlines from the public OF Roadmap, each the last day of its month; countdowns count to that day.')+'</h3>';
  o+='<div class="tlrow" style="min-height:22px;border:0"><span></span><div class="axis">';
  var stepM=(window.innerWidth||1200)<780?6:3;
  for(var t=lo;t<=hi;t=Date.UTC(new Date(t).getUTCFullYear(),new Date(t).getUTCMonth()+stepM,1)){var dd=new Date(t);o+='<span style="left:'+x(t)+'">'+MO[dd.getUTCMonth()]+' '+String(dd.getUTCFullYear()).slice(2)+'</span>';}
@@ -428,7 +429,7 @@ o+='<div class="dd"><span>T1 <b>'+fmtDue(b.t1Due)+'</b> · '+cd(d1)+'</span><spa
 if(!b.obs){o+='<div class="nobs">n/obs — scope not visible in URL logs</div>';}
 else{var pct=b.t1Of?Math.round(b.t1Now/b.t1Of*100):0;o+='<div class="meter"><i style="width:'+pct+'%;background:'+fillColor(b.t1Now,b.t1Of)+'"></i></div>';
 o+='<div class="mrow"><span class="f" style="color:'+textColor(b.t1Now,b.t1Of)+'">'+b.t1Now+'/'+b.t1Of+'</span><span class="lbl">Tier-1 active'+(b.t1Ever>b.t1Now?' · '+b.t1Ever+'/'+b.t1Of+' ever':'')+'</span>'+(b.t2Early>0?'<span class="t2e">+'+b.t2Early+' T2 early</span>':'')+'</div>';}
-o+='<div class="note" style="margin-top:6px">'+(b.status?sTag(b.status)+' ':'')+esc(b.note)+' '+lk(b.url,'rulebook')+'</div></div>';});
+o+='<div class="note" style="margin-top:6px">'+(b.status?sTag(b.status)+' ':'')+esc(b.note)+' '+lk(b.url,'Roadmap')+'</div></div>';});
 o+='</div></div></details>';
 o+='<div class="note"><b>'+esc(D.tiers.t1)+'</b><br>'+esc(D.tiers.t2)+'<br>'+esc(D.tiers.ins)+'<br>'+esc(D.fillBasisNote)+' '+lk(D.tiers.url,'OF Roadmap (Confluence)')+'</div></section>';
 

@@ -19,9 +19,10 @@ proves the SHAPE is fit to publish:
     python3 tools/watch/of_watch_payload.py data/watch/payload.json
 """
 import json
-import os
 import re
 import sys
+
+import of_roadmap
 
 STATUSES = {"new", "changed", "standing", "nochange"}
 SUMMARY_AREAS = ["Standards", "Operations", "Adoption", "Deadlines", "Alerts"]
@@ -55,20 +56,15 @@ def _keys(node, path=""):
             yield from _keys(v, f"{path}[{i}]")
 
 
-REF = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "watch",
-                                   "references", "cbuae-of-market-adoption-timeline-2026-01.json"))
+
+def _roadmap(path=of_roadmap.REF):
+    """'<row id>' -> (tier1, tier2) from the public OF Roadmap reference file."""
+    return of_roadmap.lines(json.load(open(path))["rows"])
 
 
-def _annexure(path=REF):
-    """'<section>: <req>' -> (tier1, tier2) from the CBUAE Annexure reference file."""
-    d = json.load(open(path))
-    return {f"{sec}: {t['req']}": (t["tier1"], t["tier2"])
-            for sec, v in d.items() if isinstance(v, dict) and "timeline" in v for t in v["timeline"]}
-
-
-def lint(p, annexure=None):
+def lint(p, roadmap=None):
     out = []
-    annexure = annexure if annexure is not None else _annexure()
+    roadmap = roadmap if roadmap is not None else _roadmap()
 
     def cap(name, text, where):
         if text is not None and len(str(text)) > CAPS[name]:
@@ -132,11 +128,11 @@ def lint(p, annexure=None):
         for due in ("t1Due", "t2Due"):
             if b.get(due) not in (None, "N/A") and not YM.match(str(b.get(due))):
                 out.append(f"board[{i}].{due} {b.get(due)!r} is not YYYY-MM")
-        ref = annexure.get(b.get("ref"))
+        ref = roadmap.get(b.get("ref"))
         if ref is None:
-            out.append(f"board[{i}].ref {b.get('ref')!r} does not name a line in the CBUAE Annexure reference")
+            out.append(f"board[{i}].ref {b.get('ref')!r} does not name a row in the OF Roadmap reference")
         elif (b.get("t1Due"), b.get("t2Due")) != ref:
-            out.append(f"board[{i}] due dates {b.get('t1Due')}/{b.get('t2Due')} differ from the Annexure ({ref[0]}/{ref[1]})")
+            out.append(f"board[{i}] due dates {b.get('t1Due')}/{b.get('t2Due')} differ from the OF Roadmap ({ref[0]}/{ref[1]})")
         if "status" in b or "since" in b:
             item(b, f"board[{i}]")
         typed(b.get("note"), f"board[{i}].note")
