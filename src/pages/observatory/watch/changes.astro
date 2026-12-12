@@ -1,6 +1,8 @@
 ---
 /**
- * Standards changes by role and version. Every entry, title and summary comes
+ * Standards changes by role and version. The small mark beside Nebras-sourced
+ * labels is the nebras-open-finance.com favicon (the Al Tareq "Q"), used with
+ * the maintainer's approval as a source marker, not an endorsement. Every entry, title and summary comes
  * from Nebras's registers (data/watch/standards-changes.json, built by
  * scripts/build-standards-changes.ts). The page renders every entry at build
  * time, so it works without JavaScript; the script below only hides entries
@@ -135,7 +137,8 @@ const registerDate = doc.source.committed;
       </label>
       <fieldset class="field">
         <legend>
-          <span class="nb">Nebras</span> says “no change required”
+          <img class="nb" src="/media/sources/nebras-mark.png" alt="" width="14" height="14" />
+          Nebras says “no change required”
         </legend>
         <div class="seg">
           <label>
@@ -219,7 +222,14 @@ const registerDate = doc.source.committed;
                 {e.category && <span class="tag">{e.category}</span>}
                 {e.noChangeFor.length > 0 && (
                   <span class="tag ok">
-                    <span class="nb">Nebras</span> no change required
+                    <img
+                      class="nb"
+                      src="/media/sources/nebras-mark.png"
+                      alt=""
+                      width="14"
+                      height="14"
+                    />
+                    Nebras: no change required
                     {e.noChangeFor.length < e.audience.length &&
                       ` (${e.noChangeFor.map((r) => roleLabel[r]).join(', ')})`}
                   </span>
@@ -243,6 +253,13 @@ const registerDate = doc.source.committed;
                     : 'Audience inferred by us from the specs touched'}
                 </span>
                 <a class="src" href={e.url}>
+                  <img
+                    class="nb"
+                    src="/media/sources/nebras-mark.png"
+                    alt=""
+                    width="14"
+                    height="14"
+                  />
                   Read on Nebras<span class="sr-only">: {e.title}</span> ↗
                 </a>
               </div>
@@ -480,16 +497,11 @@ const registerDate = doc.source.committed;
   }
   .nb {
     display: inline-block;
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text);
-    border: 1px solid currentColor;
-    border-radius: 4px;
-    padding: 0 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    vertical-align: -2px;
     margin-right: 4px;
-    line-height: 1.5;
   }
   .fams {
     display: flex;
