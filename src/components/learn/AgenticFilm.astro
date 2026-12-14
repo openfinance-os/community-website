@@ -1,0 +1,158 @@
+---
+/**
+ * Background film for /learn/agentic. Decorative: a light travels along a glass
+ * ribbon through five forms and fades. It does not represent traffic, payments,
+ * adoption or the status of any participant. Same playback policy as the
+ * homepage hero film: silent loop while in view, still image for reduced
+ * motion, data saving or a failed load, and no fetch of the MP4 in those cases.
+ */
+import { Image } from 'astro:assets';
+import poster from '../../../public/media/agentic-chain-poster.webp';
+---
+
+<div class="agentic-film" data-agentic-film aria-hidden="true">
+  <Image
+    class="agentic-film-poster"
+    src={poster}
+    widths={[640, 960, 1280, 1600, 1920]}
+    sizes="(max-width: 1200px) 100vw, 1200px"
+    format="webp"
+    quality={76}
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <video
+    class="agentic-film-video"
+    data-src="/media/agentic-chain.mp4"
+    width={poster.width}
+    height={poster.height}
+    preload="none"
+    muted
+    playsinline
+    loop
+    tabindex="-1"
+  ></video>
+  <div class="agentic-film-protection"></div>
+</div>
+
+<script>
+  const film = document.querySelector<HTMLElement>('[data-agentic-film]');
+  const video = film?.querySelector<HTMLVideoElement>('video');
+
+  if (film && video) {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (
+      navigator as Navigator & {
+        connection?: EventTarget & { saveData?: boolean };
+      }
+    ).connection;
+    let inView = !('IntersectionObserver' in window);
+    let failed = false;
+
+    const automaticPlaybackAllowed = () => !motionPreference.matches && !connection?.saveData;
+    const playbackAllowed = () =>
+      !failed && inView && !document.hidden && automaticPlaybackAllowed();
+
+    const play = async () => {
+      if (!playbackAllowed() || !video.paused) return;
+      if (!video.getAttribute('src')) video.src = video.dataset.src!;
+      video.muted = true;
+      try {
+        await video.play();
+      } catch {
+        film.classList.remove('has-video');
+      }
+    };
+
+    const syncPlayback = () => {
+      if (!playbackAllowed()) {
+        video.pause();
+        if (!automaticPlaybackAllowed()) film.classList.remove('has-video');
+      } else {
+        void play();
+      }
+    };
+
+    video.addEventListener('playing', () => {
+      if (!playbackAllowed()) {
+        video.pause();
+        return;
+      }
+      film.classList.add('has-video');
+    });
+    video.addEventListener('error', () => {
+      failed = true;
+      film.classList.remove('has-video');
+      video.pause();
+    });
+    motionPreference.addEventListener('change', syncPlayback);
+    connection?.addEventListener?.('change', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          syncPlayback();
+        },
+        { threshold: 0.05 }
+      ).observe(film);
+    }
+
+    syncPlayback();
+  }
+</script>
+
+<style>
+  .agentic-film {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* The scene sits right of the heading so the glass chain never runs under text. */
+  .agentic-film-poster,
+  .agentic-film-video {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 62%;
+  }
+  .agentic-film-video {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .has-video .agentic-film-video {
+    opacity: 1;
+  }
+  .agentic-film-protection {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #0b2c30 0%, #0b2c30 28%, #0b2c30a6 42%, transparent 62%),
+      linear-gradient(0deg, #0b2c30b3 0%, transparent 30%);
+  }
+  @media (max-width: 760px) {
+    .agentic-film-poster,
+    .agentic-film-video {
+      top: auto;
+      bottom: 0;
+      width: 100%;
+      height: 240px;
+      object-position: 78% 62%;
+    }
+    .agentic-film-protection {
+      background: linear-gradient(0deg, transparent 0, #0b2c3040 110px, #0b2c30 200px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .agentic-film-video {
+      transition: none;
+    }
+  }
+</style>

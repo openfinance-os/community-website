@@ -1,5 +1,6 @@
 ---
 import PageUpdated from '@components/learn/PageUpdated.astro';
+import AgenticFilm from '@components/learn/AgenticFilm.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
@@ -79,7 +80,8 @@ const sourceList = Object.values(sources);
         <span>Agentic access</span>
       </nav>
 
-      <header class="page-intro ag-intro">
+      <header class="page-intro ag-intro" data-theme="dark">
+        <AgenticFilm />
         <p class="eyebrow">Learn · Wider view · Agentic access</p>
         <h1>What changes when an AI agent uses a customer’s bank account in the UAE?</h1>
         <PageUpdated date="2026-12-14" />
@@ -373,8 +375,27 @@ const sourceList = Object.values(sources);
   .breadcrumb a {
     color: var(--color-brand-ink);
   }
+  /* Dark band in both themes, like the Observatory introduction. */
   .ag-intro {
-    padding: var(--space-8) 0 var(--space-6);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-top: var(--space-6);
+    padding: var(--space-12) var(--space-10) var(--space-16);
+    min-height: 440px;
+    background: #0b2c30;
+    color: var(--color-text);
+    border: 1px solid #2f4944;
+    border-radius: var(--radius-2xl);
+  }
+  .ag-intro h1,
+  .ag-intro .lede {
+    max-width: 520px;
+  }
+  @media (max-width: 760px) {
+    .ag-intro {
+      padding: var(--space-8) var(--space-5) 230px;
+    }
   }
   .eyebrow {
     font-size: 0.6875rem;
