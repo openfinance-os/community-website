@@ -89,22 +89,22 @@ export interface Rung {
 
 const tppAccountability: Rung['accountability'] = [
   {
-    text: 'The TPP is liable to the customer for failures in its part of a payment, including authorisation, authentication, recording and secure communication, and carries the burden of proof in a dispute (Art. 21(2)–(3)).',
+    text: 'A Service Initiation Provider is liable for non-execution or late or defective execution, including authorisation, authentication, accurate recording and secure communication, and carries the burden of proof (Art. 21(2)–(3)).',
     source: 'regulation',
   },
   {
-    text: 'The bank is liable for non-execution or defective execution, unless the loss came from the TPP’s act or omission (Art. 21(4)).',
+    text: 'The bank is liable for non-execution or late or defective execution, unless the loss came from the TPP’s act or omission (Art. 21(4)).',
     source: 'regulation',
   },
   {
-    text: 'Responsibility and liability cannot be transferred to a technical service provider (Art. 2(8)). A model or agent vendor working for a TPP falls under that rule.',
+    text: 'Responsibility and liability cannot be transferred to a technical service provider (Art. 2(8)).',
     source: 'regulation',
   },
 ];
 
 const noAgentEvidence: Evidence = {
   state: 'none',
-  headline: 'Nothing published',
+  headline: 'None found in public sources',
   detail: `No public report of a UAE Open Finance service run by an AI agent at this rung, checked ${SOURCES_CHECKED}.`,
 };
 
@@ -129,7 +129,7 @@ export const rungs: Rung[] = [
     bankSees: 'Nothing. The bank is not part of this exchange.',
     accountability: [
       {
-        text: 'The Regulation prohibits data scraping (Art. 22), so collecting a customer’s bank credentials to read the account is not an Open Finance route.',
+        text: 'The Regulation prohibits data scraping (Art. 22).',
         source: 'regulation',
       },
     ],
@@ -183,7 +183,7 @@ export const rungs: Rung[] = [
         source: 'regulation',
       },
       {
-        text: 'Data may be used only for the purpose the customer consented to, may not be re-shared or commercialised, and identifying data is destroyed when the purpose ends (Art. 22).',
+        text: 'Data may be used only for the purpose the customer consented to, may not be re-shared or commercialised, and identifying data is destroyed when the purpose ends, subject to retention law (Art. 22).',
         source: 'regulation',
       },
       tppAccountability[2],
@@ -242,7 +242,8 @@ export const rungs: Rung[] = [
       market: {
         state: 'partial',
         headline: 'Varies by bank',
-        detail: 'banks publish v2.1 payments in the directory',
+        detail:
+          'banks publish v2.1 payments in the directory; support for each payment type is a separate Trust Framework flag',
         directoryFamily: 'payments',
       },
       agent: noAgentEvidence,
@@ -270,7 +271,8 @@ export const rungs: Rung[] = [
       {
         from: 'hub',
         to: 'bank',
-        carries: 'Payments within the caps; the bank must advertise variable on demand support',
+        carries:
+          'Payments within the caps; works only where the bank advertises variable on demand support for the beneficiary model',
         source: 'variableOnDemand',
       },
     ],
@@ -282,7 +284,7 @@ export const rungs: Rung[] = [
         state: 'yes',
         headline: `Yes, ${STANDARDS_VERSION} multi-payment consents`,
         detail: 'Variable on demand is one of six published multi-payment types.',
-        source: 'variableOnDemand',
+        source: 'paymentType',
       },
       market: {
         state: 'partial',
@@ -298,10 +300,10 @@ export const rungs: Rung[] = [
     id: 'agent-held',
     level: 4,
     title: 'Agent-held mandate',
-    summary: 'Not in the Standards',
-    mechanism: 'None in the published Standards',
+    summary: 'The agent itself holds the consent',
+    mechanism: 'Not among the listed v2.1 consent types',
     description:
-      'Every consent in the published v2.1 Standards is granted to a licensed TPP. None is held by an agent in its own right.',
+      'Each consent type listed in the published v2.1 Standards is granted to a licensed TPP.',
     activeNodes: ['customer', 'agent', 'tpp', 'hub', 'bank'],
     hops: [
       { from: 'customer', to: 'agent', carries: 'Instructions in chat', outsideStandards: true },

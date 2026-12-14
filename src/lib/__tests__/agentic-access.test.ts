@@ -37,7 +37,18 @@ describe('agentic access ladder', () => {
     // Editorial rule for this page: describe published mechanics, never judge
     // what the rules lack or should say.
     const text = JSON.stringify(rungs).toLowerCase();
-    for (const word of [' should ', ' gap', ' lacks', ' missing', ' ought', ' must change']) {
+    for (const word of [
+      ' should ',
+      ' gap',
+      ' lacks',
+      ' lacking',
+      ' missing',
+      ' absent',
+      ' ought',
+      ' must change',
+      ' fails to',
+      ' no agent-specific',
+    ]) {
       expect(text.includes(word), `found "${word.trim()}"`).toBe(false);
     }
   });

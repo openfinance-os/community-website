@@ -17,8 +17,11 @@ import { hasTopic, railLabel } from '@lib/news-topics';
 import { NEWSLETTER_SOURCES } from '@lib/newsletter';
 
 const MCP_URL = 'https://mcp.openfinance-os.org/mcp';
+const V22_ROADMAP = 'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap';
+const V22_RC2 =
+  'https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/';
 
-// "Live in market" counts come from the public directory snapshot: banks that
+// "Published in the directory" counts come from the public directory snapshot: banks that
 // publish the family at v2.1. Registrations and published metadata, not traffic.
 const snapshot = getObservatorySnapshot('production');
 const snapshotDate = new Date(snapshot.timestamp).toLocaleDateString('en-GB', {
@@ -31,7 +34,7 @@ const lfiCount = (family: 'accounts' | 'payments') =>
   snapshot.participants.filter(
     (p) =>
       p.roles.includes('LFI') &&
-      p.apiResources.some((r) => r.family === family && String(r.version).startsWith('2.1'))
+      p.apiResources.some((r) => r.family === family && String(r.version) === '2.1')
   ).length;
 const marketDetail = (evidence: Evidence) =>
   evidence.directoryFamily
@@ -43,12 +46,21 @@ const latest = (await getCollection('news'))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 5);
 
+const originLabel = (origin?: 'external' | 'digest' | 'analysis', external?: boolean) =>
+  origin === 'analysis'
+    ? 'Analysis'
+    : origin === 'digest'
+      ? 'Digest'
+      : origin === 'external' || external
+        ? 'External source'
+        : 'News';
+
 const formatDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 const evidenceLabels = {
   standards: 'In the published Standards',
-  market: 'Live in market',
+  market: 'Published in the directory',
   agent: 'Publicly evidenced with an agent',
 } as const;
 
@@ -76,12 +88,7 @@ const sourceList = Object.values(sources);
           who is accountable at each step. This page describes the published UAE Standards{' '}
           {STANDARDS_VERSION} and the CBUAE Open Finance Regulation, with sources linked.
         </p>
-        <p class="meta">
-          Sources checked {SOURCES_CHECKED} · Builds on{' '}
-          <a href="/news/2026-11-25-ai-agent-payments-open-banking-uae/">
-            AI agent payments in UAE open banking
-          </a>
-        </p>
+        <p class="meta">Sources checked {SOURCES_CHECKED}</p>
       </header>
 
       <div class="rung-switch" role="group" aria-label="Level of agent autonomy">
@@ -211,10 +218,16 @@ const sourceList = Object.values(sources);
             <h2 id="v22-title">What v2.2 changes</h2>
             <p>
               Tier-1 banks and insurers must release v2.2 into production by 31 December 2026, with
-              public go-live after buddy testing on 31 March 2027. The v2.2 release candidate adds
-              an Emirates ID on payments made under long-lived consents. It adds no agent-specific
-              consent type.{' '}
-              <a href="/learn/uae-open-finance-v2-2-deadline/">The v2.2 deadline explained</a>
+              public go-live after buddy testing on 31 March 2027, per the published{' '}
+              <a href={V22_ROADMAP} rel="noopener noreferrer">
+                roadmap
+              </a>
+              . Release candidate 2 (rc2) adds an Emirates ID on payments made under long-lived
+              consents for Retail Users, and a Trade Licence for SME and corporate users, per the{' '}
+              <a href={V22_RC2} rel="noopener noreferrer">
+                rc2 changelog
+              </a>
+              . <a href="/learn/uae-open-finance-v2-2-deadline/">The v2.2 deadline explained</a>
             </p>
           </section>
         </div>
@@ -238,6 +251,9 @@ const sourceList = Object.values(sources);
                 <li>
                   <span class="latest-meta">
                     {formatDate(article.data.date)}
+                    <span class="latest-origin">
+                      {originLabel(article.data.origin, article.data.external)}
+                    </span>
                     {article.data.rail && (
                       <span class="rail-pill">{railLabel(article.data.rail)}</span>
                     )}
@@ -281,6 +297,7 @@ const sourceList = Object.values(sources);
         source={NEWSLETTER_SOURCES.agentic}
         variant="band"
         heading="Follow agentic access"
+        description="Agentic items appear in the weekly Open Finance OS briefing. Subscribing signs you up for the whole briefing."
       />
 
       <section class="about" aria-labelledby="about-title">
@@ -292,6 +309,8 @@ const sourceList = Object.values(sources);
         </p>
         <p>
           Open Finance OS is independent. It is not affiliated with the CBUAE, Nebras or Al Tareq.
+          The Standards pages below are on nebras-open-finance.com, which describes itself as a
+          community project and the official site for UAE Open Finance from v3.0 onwards.
         </p>
         <ul class="sources">
           {sourceList.map((source) => (
@@ -327,8 +346,12 @@ const sourceList = Object.values(sources);
   };
   // Without JavaScript every rung stays visible; with it, one at a time.
   page?.setAttribute('data-rung-ready', '');
-  const fromHash = location.hash.startsWith('#rung-') ? location.hash.slice(6) : undefined;
-  if (fromHash && [...buttons].some((b) => b.dataset.rungButton === fromHash)) select(fromHash);
+  const fromHash = () => {
+    const id = location.hash.startsWith('#rung-') ? location.hash.slice(6) : undefined;
+    if (id && [...buttons].some((b) => b.dataset.rungButton === id)) select(id);
+  };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
   for (const button of buttons) {
     button.addEventListener('click', () => {
       select(button.dataset.rungButton);
@@ -390,6 +413,10 @@ const sourceList = Object.values(sources);
     text-underline-offset: 0.18em;
   }
 
+  /* The switch needs JavaScript; without it every rung is shown in turn. */
+  .ag-page:not([data-rung-ready]) .rung-switch {
+    display: none;
+  }
   .rung-switch {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -677,6 +704,10 @@ const sourceList = Object.values(sources);
   .latest a {
     text-decoration: none;
     color: var(--color-text);
+  }
+  .latest-origin::before {
+    content: '·';
+    margin-right: 6px;
   }
   .latest-meta {
     font-size: 0.75rem;

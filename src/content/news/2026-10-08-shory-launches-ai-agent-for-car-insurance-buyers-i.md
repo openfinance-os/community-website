@@ -3,8 +3,6 @@ title: "Shory Launches AI Agent for Car Insurance Buyers in the UAE"
 date: 2026-10-08
 type: milestone
 region: uae
-topics: ["agentic"]
-rail: other
 country: AE
 author: Fintech News Middle East
 source: https://fintechnews.ae/34055/insurtech/shory-ai-car-insurance-agent-launch/
