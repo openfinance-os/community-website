@@ -41,6 +41,7 @@ export const NEWSLETTER_SOURCES = {
   home: 'home',
   archive: 'newsletter_archive',
   community: 'community',
+  agentic: 'agentic',
 } as const;
 
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[keyof typeof NEWSLETTER_SOURCES];

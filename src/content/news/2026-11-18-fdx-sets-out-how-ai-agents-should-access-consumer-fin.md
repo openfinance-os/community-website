@@ -3,6 +3,8 @@ title: "FDX sets out how AI agents should access consumer financial data"
 date: 2026-11-18
 type: global
 region: global
+topics: ["agentic"]
+rail: policy
 author: Financial Data Exchange (FDX)
 source: https://www.globenewswire.com/news-release/2026/11/18/3406052/0/en/leading-standards-body-weighs-in-on-how-ai-tools-access-financial-data.html
 publisher: https://www.globenewswire.com/

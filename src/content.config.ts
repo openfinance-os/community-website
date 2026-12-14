@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { NEWS_COUNTRY_CODES } from './lib/news-country';
+import { NEWS_RAILS, NEWS_TOPICS } from './lib/news-topics';
 
 const newsTypes = ['official', 'milestone', 'community', 'global', 'opinion'] as const;
 const newsRegions = ['uae', 'mena', 'global'] as const;
@@ -74,6 +75,10 @@ const newsCollection = defineCollection({
     country: z
       .union([z.enum(NEWS_COUNTRY_CODES), z.array(z.enum(NEWS_COUNTRY_CODES)).min(1)])
       .optional(),
+    /** Running themes with their own page, such as `agentic` for /news/agentic/. */
+    topics: z.array(z.enum(NEWS_TOPICS)).default([]),
+    /** The rail a topic-tagged story is about (open finance, cards, policy, other). */
+    rail: z.enum(NEWS_RAILS).optional(),
     author: z.string().default('Community'),
     source: z.string().url().optional(),
     /**

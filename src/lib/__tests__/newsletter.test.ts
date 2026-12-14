@@ -55,6 +55,7 @@ describe('newsletter signup contract', () => {
       home: 'home',
       archive: 'newsletter_archive',
       community: 'community',
+      agentic: 'agentic',
     });
   });
 

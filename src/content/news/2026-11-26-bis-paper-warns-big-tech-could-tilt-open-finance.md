@@ -3,6 +3,8 @@ title: "BIS paper warns big tech could tilt open finance, and flags AI agents as
 date: 2026-11-26
 type: global
 region: global
+topics: ["agentic"]
+rail: policy
 author: Bank for International Settlements
 source: https://www.bis.org/publications/fsi-insight-79-carrot-stick-and-yardstick-big-techs-implications-open-finance.pdf
 description: "The Bank for International Settlements' Financial Stability Institute published FSI Insights No 79, which argues that open finance lasts only if incentives, liability and performance measurement work, and that big tech participation affects all three."

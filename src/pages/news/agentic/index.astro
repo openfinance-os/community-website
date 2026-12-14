@@ -1,0 +1,115 @@
+---
+import PageLayout from '@layouts/PageLayout.astro';
+import NewsCard from '@components/news/NewsCard.astro';
+import { getCollection } from 'astro:content';
+import { newsOrigin } from '@lib/news-origin';
+import { hasTopic, railLabel } from '@lib/news-topics';
+
+const articles = (await getCollection('news'))
+  .filter((article) => hasTopic(article, 'agentic'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const description = `News on AI agents and access to bank accounts and payments: ${articles.length} ${
+  articles.length === 1 ? 'story' : 'stories'
+}, newest first. Each is labelled with the rail it is about.`;
+---
+
+<PageLayout
+  title="Agentic access news"
+  description={description}
+  breadcrumbCurrent="Agentic access"
+>
+  <div class="topic-page">
+    <header class="page-intro">
+      <p class="back-link">
+        <a href="/updates/">All news</a>
+      </p>
+      <h1>Agentic access</h1>
+      <p class="intro">
+        {description} For how this maps onto UAE Open Finance consents, read
+        <a href="/learn/agentic/">What changes when an AI agent uses a bank account</a>.
+      </p>
+      <p class="feeds">
+        <a href="/news/agentic/rss.xml">RSS feed for this topic</a>
+        <span aria-hidden="true">·</span>
+        <a href="/newsletter/">Weekly newsletter</a>
+      </p>
+    </header>
+    <div class="news-grid" id="topic-news">
+      {articles.map((article) => (
+        <NewsCard
+          title={article.data.title}
+          date={article.data.date}
+          type={article.data.type}
+          region={article.data.region}
+          author={article.data.author}
+          description={article.data.description}
+          slug={article.id}
+          source={article.data.source}
+          external={article.data.external}
+          origin={newsOrigin(article)}
+          railLabel={railLabel(article.data.rail)}
+          headingLevel={2}
+        />
+      ))}
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .topic-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4) var(--space-12);
+  }
+
+  .back-link {
+    margin-bottom: var(--space-4);
+    font-size: 0.875rem;
+  }
+
+  .topic-page h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-3);
+  }
+
+  .intro {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+    max-width: 760px;
+  }
+
+  .intro a,
+  .feeds a {
+    color: var(--color-brand-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .feeds {
+    display: flex;
+    gap: 10px;
+    font-size: 0.9375rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .news-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .news-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

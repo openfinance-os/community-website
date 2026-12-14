@@ -87,6 +87,12 @@ export const learnMenu: DataMenuGroup[] = [
         href: '/global',
         description: 'UK, EU and GCC frameworks beside the UAE',
       },
+      {
+        label: 'Agentic access',
+        icon: 'exchange',
+        href: '/learn/agentic',
+        description: 'What changes when an AI agent uses a bank account',
+      },
     ],
   },
 ];

@@ -3,6 +3,8 @@ title: "The BIS's Three Tests for Open Finance: What They Ask of AlTareq"
 date: 2026-12-01
 type: opinion
 region: uae
+topics: ["agentic"]
+rail: policy
 country: AE
 author: OpenFinance-OS
 description: "The BIS says open finance lasts only if incentives, liability and performance measurement hold. Here is what those three tests ask of UAE Open Finance and AlTareq."
