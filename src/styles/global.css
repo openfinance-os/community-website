@@ -167,6 +167,15 @@
   --space-20: 5rem;
   --space-24: 6rem;
 
+  /* Page rhythm. Sections that sit on the page surface stack with
+     --section-space between them (bottom padding only), so two neighbours
+     never add their paddings together. Full-bleed bands with their own
+     background use --band-space as inner top and bottom padding.
+     --section-gutter is the side padding around the 1224px content column. */
+  --section-space: clamp(2.5rem, 1.75rem + 2vw, 3.5rem);
+  --band-space: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  --section-gutter: 24px;
+
   /* Border radius */
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
@@ -453,6 +462,12 @@ main :where(p, dd, td) a {
 :focus-visible {
   outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-gutter: 20px;
+  }
 }
 
 /* Utility classes */
