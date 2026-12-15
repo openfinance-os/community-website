@@ -1,6 +1,6 @@
 {
- "runDate": "2026-12-08",
- "asOfData": "2026-12-06",
+ "runDate": "2026-12-15",
+ "asOfData": "2026-12-13",
  "basis": "full-months-only (excl. partial 2026-12)",
  "scope": "Ecosystem overview — UAE Open Finance (Al Tareq / Nebras): all LFIs, all TPPs, standards & specs, CBUAE calendar.",
  "months": [
@@ -20,7 +20,7 @@
  ],
  "curPartial": "2026-12",
  "headline": {
-  "totalAll": 3957102,
+  "totalAll": 4286209,
   "totalFull": 3634647,
   "errPct": 9.0,
   "byVersion": [
@@ -108,7 +108,7 @@
   ],
   [
    "Dec",
-   322455,
+   651562,
    true
   ]
  ],
@@ -425,8 +425,43 @@
   "attributed": 3486513.0
  },
  "impact": {
-  "headline": "Website branch v2.2-rc2 swaps File Payments for Bulk/Batch and makes CoP discovery multi-tenant; a v3.0 International Payments draft appears. Main unchanged.",
+  "headline": "Website branch tightens account and payment identifier formats (errata3 §6–§8) and payment PII patterns; v2.2 leads accept phone. Main unchanged.",
   "rows": [
+   [
+    "Account identifier — Standards AIS/Account Opening/Webhook (v2.1-errata3 + v2.2-rc2), Ozone Connect Bank Data Sharing, Service Initiation, CAAP, Consent Events (v2.1.x + v2.2.x), API Hub CM (website branch)",
+    "eed19fd (8 Dec) · CM v2.1.10→v2.1.11, v2.2.6→v2.2.8 · OC data sharing v2.1.11→v2.1.12, v2.2.9→v2.2.10 · OC service initiation v2.1.8→v2.1.9, v2.2.8→v2.2.10",
+    "AccountId / AEAccountIdType / accountId / CbuaeAccount.id: maxLength 40→100 (or none→100) and pattern ^[A-Za-z0-9_-]+$ added. Described as opaque and case-sensitive. Errata §6.",
+    "TPPs that store or validate AccountId at 40 characters must accept up to 100. LFIs must issue identifiers within the base64url alphabet and the 100-character limit.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-account-information-openapi.yaml"
+   ],
+   [
+    "Payment identifier — Standards Bank Initiation v2.1-errata3, Webhook Template, Ozone Connect Service Initiation (website branch)",
+    "eed19fd (8 Dec) · in place",
+    "AEPaymentId and UAEPaymentAPI.AEPaymentId gain pattern ^[A-Za-z0-9_-]+$ (max 40); Ozone Connect AEPaymentIdResponse.data.id gains maxLength 40 + pattern; no longer described as a UUID. Errata §7.",
+    "LFIs must return payment IDs within 40 base64url characters, since the API Hub passes them to TPPs unchanged. TPPs should not assume a UUID.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.1-errata3/uae-bank-initiation-openapi.yaml"
+   ],
+   [
+    "Payment PII — CAAP Operations v2.1.5→v2.1.7 / v2.2.7→v2.2.10, Authorization Endpoints + Bank Initiation v2.2-rc2, Consent Events v2.2.7 (website branch)",
+    "eed19fd (8 Dec)",
+    "CAAP drops the v2.0 decoded AEPaymentConsentPII/AECreditor/AEAddressItem and references the v2.1 Domestic and International Payment PII schemas. A shared AEAddress (AddressType enum, Country ^[A-Z]{2}$, AddressLine pattern, emirate enum) is added to rich authorization requests. Errata §8.",
+    "LFIs decoding PII on augment/validate consent calls parse the v2.1 Domestic/International PII shapes. TPPs sending addresses must meet the new character patterns in v2.2.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/ozone-connect/v2.1.x/uae-ozone-connect-caap-operations-openapi.yaml"
+   ],
+   [
+    "Product leads — Standards Product v2.2-rc2, Ozone Connect Bank Products Data v2.2.3→v2.2.4 (website branch)",
+    "eed19fd (8 Dec)",
+    "LeadRequest/LeadResponse Data: Email no longer always required; anyOf Email or PhoneNumber.",
+    "Relaxation: TPPs may submit leads with a phone number only. LFIs must accept leads without an email.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-product-openapi.yaml"
+   ],
+   [
+    "Errata3 files added on the website branch only",
+    "new · v2.1-errata3",
+    "dist/standards/v2.1-errata3/ gains account-information (15 operations), account-opening-service-initiation (3) and webhook-template (1). api-specs main still carries only authorization-endpoints, bank-initiation and insurance under errata3.",
+    "The website and its spec branch publish errata3 items that main does not yet carry. Main remains the governance reference until they merge.",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.1-errata3/uae-account-information-openapi.yaml"
+   ],
    [
     "Standards bank initiation v2.2-rc2 + API Hub Consent Manager v2.2.6 + Ozone Connect service initiation v2.2.8 (website branch)",
     "v2.2-rc2 (edited 24–25 Nov) · v2.2.5 → v2.2.6 · v2.2.7 → v2.2.8",
@@ -447,31 +482,10 @@
     "New folder dist/standards/v3.0-draft1 on branch v3.0-draft-1: Payment API 14 operations (rc2 set plus GET /international-payments-discovery) and authorization endpoints.",
     "Scoping draft for International Payments \"for discussion\". No obligation; signals the v3.0 line where international payments will be specified.",
     "https://github.com/Nebras-Open-Finance/api-specs/blob/v3.0-draft-1/dist/standards/v3.0-draft1/uae-bank-initiation-openapi.yaml"
-   ],
-   [
-    "Standards v2.2-rc2 account information (website branch)",
-    "v2.2-rc2 (edited 17 Nov)",
-    "OFP-021: MerchantId, TerminalId and BillerId become alphanumeric strings (≤15, ≤16, ≤35); ExchangeRate becomes a decimal string (≤10 dp); Salary becomes an object {Amount, Currency, Frequency?}. OFP-017: AccountStatus adds InArrears, Defaulted, WrittenOff.",
-    "Breaking for TPPs at the V2.2 move: parsers reading these five fields as numbers must read strings/objects, and strict Status validators must accept three new values. LFIs map credit-facility states to the new statuses.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-account-information-openapi.yaml"
-   ],
-   [
-    "Bank initiation v2.2-rc2 + Ozone Connect service initiation v2.2.6 (website branch)",
-    "v2.2-rc2 · v2.2.5 → v2.2.6",
-    "Required AccountStatus on the payment-consent refund response (Active, Closed, Deceased, Dormant, Inactive, Suspended, Unclaimed).",
-    "LFIs must return account status on refund lookups; TPPs can use it before attempting a refund.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/standards/v2.2-rc2/uae-bank-initiation-openapi.yaml"
-   ],
-   [
-    "API Hub authorisation server v2.2.1 (website branch, new file)",
-    "new · v2.2.1",
-    "First v2.2.x spec for the authorisation server: GET /auth, POST /auth/{interactionId}/doConfirm and /doFail (400 and 504 documented), GET /hello-mtls.",
-    "LFIs integrating the hosted authorisation flow get a v2.2 contract to build against.",
-    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/dist/api-hub/v2.2.x/uae-api-hub-authorisation-server-openapi.yaml"
    ]
   ],
-  "compareUrl": "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75",
-  "crossLayer": "Main 431c7fb unchanged since 17 Nov. Website branch 4b0827a (25 Nov) matches the website changelog (§24–25 added). Confluence still mirrors v2.1 errata only. v3.0-draft exists on GitHub and a website draft branch, not on the live site."
+  "compareUrl": "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be",
+  "crossLayer": "Website + spec branch (eed19fd) carry errata3 §6–§8 effective 8 Dec; api-specs main (431c7fb) does not. Confluence errata attachments unchanged since Sep. Branch and main also differ on v2.1.x Ozone Connect and API Hub files."
  },
  "breaking": {
   "headline": "14 enforced/live breaking changes — 19 TPP-facing, 3 LFI/API-Hub",
@@ -658,6 +672,22 @@
   ],
   "pending": [
    [
+    "Account + payment identifiers (errata3 §6–§7) — all surfaces",
+    "v2.1-errata3 · website branch, NOT on api-specs main",
+    "request/response-property-pattern-added; maxLength 40→100 for AccountId.",
+    "TPPs accept AccountIds up to 100 chars; LFIs issue base64url AccountIds/PaymentIds.",
+    "draft",
+    "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
+   ],
+   [
+    "API Hub CM / Bank Initiation v2.2 — Domestic Payment PII",
+    "v2.2.x / v2.2-rc2 · DRAFT, not yet enforced",
+    "request-property-pattern-added: IBAN, English names and address lines constrained by pattern.",
+    "TPPs validate PII fields against the new patterns before sending.",
+    "draft",
+    "https://github.com/Nebras-Open-Finance/api-specs/blob/v2.2-rc2-nebras/supporting/breaking-changes/api-hub/v2.2.x/uae-api-hub-consent-manager-openapi/breaking-changes.yaml"
+   ],
+   [
     "Bank Initiation v2.2-rc2 — /file-payments → /bulk-payments",
     "v2.2-rc2 · draft (branch only)",
     "endpoints-removed: five File Payment operations removed; Bulk/Batch operations added.",
@@ -749,20 +779,20 @@
  "repos": [
   [
    "community-standards",
-   "93b84e4",
-   "5 commits 1–7 Dec: site declared official from v3.0, beta logo removed, certification annotation fix, metrics refreshes. 11 merged outcome branches deleted.",
-   "https://github.com/Nebras-Open-Finance/community-standards/compare/a63d34470268a348fddc9fd70b7a4e872dd385af...93b84e42dac4ec9ea51755fa0d4761db034c49e1"
+   "66bc095",
+   "3 commits 8–14 Dec: errata §6–§8 registered, OFP-023 proposal page, products & leads guides, CAAP consent-management UI, certificate rotation, metrics.",
+   "https://github.com/Nebras-Open-Finance/community-standards/compare/93b84e42dac4ec9ea51755fa0d4761db034c49e1...66bc0955eb4c42d0e7fbe92ab2fbc961cb522c1b"
   ],
   [
    "api-specs",
    "431c7fb",
-   "No change: main 431c7fb, v2.2-rc2-nebras 4b0827a, v3.0-draft-1 cc2db1f. PR #37 BioPay still open.",
-   "https://github.com/Nebras-Open-Finance/api-specs/compare/ad564bcea70417aa84cf9aa1ed7521058cfd79b6...4b0827a9206e87a8d4e4801118e7c13f3b48ea75"
+   "main unchanged. v2.2-rc2-nebras 4b0827a → eed19fd (8 Dec, identifier/PII formats, 34 files). Other branches unchanged.",
+   "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
   ],
   [
    "postman",
    "08c568f",
-   "No change on main.",
+   "No change on main or branches.",
    "https://github.com/Nebras-Open-Finance/postman/commit/08c568f0d1f8bf821126f2e33d5ba2b1ae935dd4"
   ],
   [
@@ -779,6 +809,30 @@
   ]
  ],
  "commits": [
+  [
+   "66bc095",
+   "community-standards: general updates, proposal 33 and metrics",
+   "2026-12-14",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/66bc0955eb4c42d0e7fbe92ab2fbc961cb522c1b"
+  ],
+  [
+   "eed19fd",
+   "api-specs (v2.2-rc2-nebras): align accountIds and paymentIds formatting, tighter formatting on PII",
+   "2026-12-08",
+   "https://github.com/Nebras-Open-Finance/api-specs/commit/eed19fd95ad423b63b681bceccc63fb3a27171be"
+  ],
+  [
+   "1fa53d7",
+   "community-standards: certificate rotation",
+   "2026-12-08",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/1fa53d7"
+  ],
+  [
+   "63923a7",
+   "community-standards: fixes, AlTareq Connections, payment-log retries",
+   "2026-12-08",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/63923a7"
+  ],
   [
    "93b84e4",
    "community-standards: metrics",
@@ -874,18 +928,6 @@
    "api-specs: bulk and batch (v2.2-rc2-nebras)",
    "2026-11-24",
    "https://github.com/Nebras-Open-Finance/api-specs/commit/5787e6f503a4a61f3abaf7b3525e888b10d46ed8"
-  ],
-  [
-   "c0ae0c6",
-   "community-standards: bulk and batch v2.2",
-   "2026-11-24",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/c0ae0c6b35734f3e321bdd882f8697035f8d133a"
-  ],
-  [
-   "01ea1f8",
-   "community-standards: OFP-022 reworked around four points",
-   "2026-11-24",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/01ea1f8a64c568e4d6244f6637982826d43eefff"
   ]
  ],
  "board": [
@@ -1620,7 +1662,7 @@
   },
   {
    "label": "Errata",
-   "val": "errata3",
+   "val": "errata3 (8 items)",
    "state": "live"
   },
   {
@@ -1674,9 +1716,105 @@
  },
  "changeLog": [
   {
+   "layer": "Standards",
+   "title": "v2.1-errata3: three new items",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "§6 AccountId: maxLength 40→100, pattern ^[A-Za-z0-9_-]+$, opaque and case-sensitive. §7 PaymentId: same pattern, no longer described as a UUID. §8 CAAP decoded payment PII now matches v2.1 Domestic/International Payment PII. Effective 8 Dec; not on main.",
+   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/"
+  },
+  {
+   "layer": "Standards",
+   "title": "Website branch: identifier and PII formats",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "eed19fd (8 Dec): AccountId 100 chars + base64url pattern in Standards v2.2-rc2, API Hub CM v2.1.11/v2.2.8 and Ozone Connect v2.1.x/v2.2.x; shared AEAddress pattern for Domestic Payment PII; CAAP v2.1.7/v2.2.10 PII schemas restructured. No endpoints added or removed.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
+  },
+  {
+   "layer": "Standards",
+   "title": "v2.2-rc2: lead needs email or phone",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Product API v2.2-rc2 and Ozone Connect Bank Products Data v2.2.4: a lead submission now needs Email or PhoneNumber (anyOf), not always Email. The v2.2-rc2 changelog grows 29 → 31 entries.",
+   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/"
+  },
+  {
+   "layer": "Regulation",
+   "title": "Limitation of Liability Model v24",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "8 Dec: for a payment initiated outside VRP, future-dated, bulk, part-payment or refund consent, where the processing error is the LFI copying the consent wrongly from the OFP, the liable and responsible party is now the LFI (was TPP). Compensation AED 250 is unchanged.",
+   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/124944402"
+  },
+  {
+   "layer": "GitHub",
+   "title": "Website: errata, OFP-023, payment guides",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "community-standards 93b84e4 → 66bc095 (8–14 Dec): errata §6–§8 registered, v2.2 changelog entries, new proposal OFP-023 (forward only three validated TPP request headers to LFIs), products & leads guides, CAAP consent-management UI, certificate rotation.",
+   "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/93b84e42dac4ec9ea51755fa0d4761db034c49e1...66bc0955eb4c42d0e7fbe92ab2fbc961cb522c1b"
+  },
+  {
+   "layer": "Operations",
+   "title": "December to date",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "To 13 Dec: 651,562 calls (3.6% 4xx/5xx), 18,230 payments, 96.6% accepted, AED 71.9M. Full months (through Nov) are unchanged on re-derivation.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "layer": "Operations",
+   "title": "New insurer key and pairings",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "uae-eminsco and TPP EMIRATES INSURANCE COMPANY appear in the API log (7 Dec, 3 insurance-quote calls); uae-mashsme in the auth log (13 Dec, 15 calls, all 4xx). First-seen pairings: WIO BANK → ADCB (1,129 calls, all 2xx) and the insurer calling itself.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "layer": "Adoption",
+   "title": "What's Live changes",
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Mashreq SME server appears (testing); HSBC testing server now v2.1; WIO payment types listed; EMIRATES INSURANCE COMPANY enters the 30-day TPP window (testing). Live: 8 banks, 0 insurers, 7 TPPs.",
+   "url": "https://nebras-open-finance.com/program/whats-live"
+  },
+  {
+   "layer": "Adoption",
+   "title": "Production directory",
+   "status": "nochange",
+   "since": "2026-12-15",
+   "text": "14 orgs; no new Active family, version or org. Tier-1 counts per release unchanged.",
+   "url": "https://data.directory.openfinance.ae/participants"
+  },
+  {
+   "layer": "Standards",
+   "title": "api-specs main",
+   "status": "nochange",
+   "since": "2026-12-15",
+   "text": "main 431c7fb unchanged: specdiff 101/101 files unchanged, probe 0/141 new paths.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/main"
+  },
+  {
+   "layer": "Standards",
+   "title": "Release notes",
+   "status": "nochange",
+   "since": "2026-12-15",
+   "text": "API Hub 2026.22.0 (6 Jul) still latest; Trust Framework 2.4.0 released, 2.5.0 planned.",
+   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/"
+  },
+  {
+   "layer": "Regulation",
+   "title": "CBUAE / news",
+   "status": "nochange",
+   "since": "2026-12-15",
+   "text": "No dated CBUAE rulebook change or new go-live news found. OF Roadmap page unchanged (v31).",
+   "url": "https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation"
+  },
+  {
    "layer": "Operations",
    "title": "November enters full-month totals",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Full months now run to Nov: 3,634,647 calls at 9.0% errors (was 2,259,856 at 12.7%). Nov 1,374,791 calls (+63.1% MoM), AED 140.0M accepted (+12.2%). v2.1 share 56.7% → 60.2%. 18 banks/insurers and 18 TPPs active.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1684,7 +1822,7 @@
   {
    "layer": "Operations",
    "title": "Concentration eases",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Top TPP share of attributed traffic 83.0% → 76.2%; HHI 6965 → 6002 (still highly concentrated). November growth led by WIO BANK (+156%), Spare (+153%), CBD (+227%) and Emirates NBD (+182%) as TPPs.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1692,7 +1830,7 @@
   {
    "layer": "Operations",
    "title": "December to date",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "1–6 Dec: 322,455 calls at 3.3% errors; 97.3% of 8,746 payments accepted, AED 38.5M.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1700,7 +1838,7 @@
   {
    "layer": "Operations",
    "title": "First-seen pairing",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "SPARE DIGITAL TECHNOLOGIES → Liv (digital bank): 2 successful v2.1 payment-consent calls on 4 Dec.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1708,7 +1846,7 @@
   {
    "layer": "Operations",
    "title": "New auth-log identifier",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "uae-eminsco appears in the auth log on 30 Nov (4 calls, 2 successful). Inferred as Emirates Insurance Company (unconfirmed); no API-log traffic or production-directory entry.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1716,7 +1854,7 @@
   {
    "layer": "Adoption",
    "title": "Sandbox window moves to Oct–Nov",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Demand-side counts: Retail R1 9, R2 9, v2.1 uplift 9 → 8 (National Bank of Fujairah below 100 v2.1 2xx), insurance 2 → 1 (Al Ain Ahlia only). Production registrations unchanged.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1724,58 +1862,10 @@
   {
    "layer": "GitHub",
    "title": "Website declared official from v3.0",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "community-standards main a63d344 → 93b84e4 (5 commits, 1–7 Dec): now described as the official UAE Open Finance site from v3.0 onwards; beta logo removed; certification page maps Ozone /products to TPP /product; metrics refreshes.",
    "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/a63d34470268a348fddc9fd70b7a4e872dd385af...93b84e42dac4ec9ea51755fa0d4761db034c49e1"
-  },
-  {
-   "layer": "Adoption",
-   "title": "Production directory",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "Re-checked 8 Dec: 14 orgs, families and versions unchanged; no v2.2 resource Active.",
-   "url": "https://data.directory.openfinance.ae/participants"
-  },
-  {
-   "layer": "Adoption",
-   "title": "What's Live",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "Re-checked 8 Dec: 8 banks live, 0 insurers, 7 TPPs live; no change since 3 Dec.",
-   "url": "https://nebras-open-finance.com/program/whats-live"
-  },
-  {
-   "layer": "Standards",
-   "title": "api-specs",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "Main 431c7fb unchanged (101/101 tracked files, 0/141 probe hits). Website branch v2.2-rc2-nebras still 4b0827a; v3.0-draft-1 still cc2db1f.",
-   "url": "https://github.com/Nebras-Open-Finance/api-specs"
-  },
-  {
-   "layer": "Standards",
-   "title": "Release notes and errata",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "No new release notes or errata: still v2.1-final, v2.1-errata3, API Hub 2026.22.0, v2.2-rc2 changelog. The website source shows no release-note edits since 30 Nov.",
-   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/"
-  },
-  {
-   "layer": "Regulation",
-   "title": "Confluence OF space",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "No page modified since 28 Oct.",
-   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview"
-  },
-  {
-   "layer": "Regulation",
-   "title": "CBUAE / news",
-   "status": "nochange",
-   "since": "2026-12-08",
-   "text": "No new dated CBUAE rulebook change or go-live announcement found.",
-   "url": "https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation"
   },
   {
    "layer": "Adoption",
@@ -2261,36 +2351,78 @@
  "alerts": [
   {
    "status": "new",
+   "since": "2026-12-15",
+   "text": "v2.1-errata3 grows from 5 to 8 items (effective 8 Dec): AccountId up to 100 chars, account and payment IDs limited to base64url, CAAP payment PII aligned. On the website and spec branch, not on api-specs main.",
+   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Website spec branch v2.2-rc2-nebras moved 4b0827a → eed19fd (8 Dec): identifier formats tightened in 18 files across Standards, API Hub and Ozone Connect (v2.1.x, v2.2.x); 3 errata3 files added on the branch only.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Limitation of Liability Model v24 (8 Dec): a payment-section item moves from TPP to LFI, covering payments made outside VRP, future-dated, bulk, part-payment or refund consents when the LFI copies the consent wrongly.",
+   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/124944402"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Log key uae-eminsco (Emirates Insurance Company, unconfirmed) enters the API log with a new TPP name, EMIRATES INSURANCE COMPANY, calling itself: 3 v2.1 insurance-quote calls on 7 Dec, 1 successful. No directory org.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "Auth log shows a first-seen identifier, uae-mashsme (15 calls, all 4xx, 13 Dec). Shown as 'Mashreq SME (unconfirmed)'; What's Live lists a Mashreq SME server in production testing.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "First-seen TPP–bank pairing: WIO BANK (as TPP) → ADCB, 1,129 v2.1 account-information calls from 7 Dec, all successful.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "status": "new",
+   "since": "2026-12-15",
+   "text": "What's Live: Mashreq SME server added (in production testing); HSBC's testing server moves from v2.0 to v2.1; WIO now lists 8 payment types. Live counts unchanged: 8 banks, 0 insurers, 7 TPPs.",
+   "url": "https://nebras-open-finance.com/program/whats-live"
+  },
+  {
+   "status": "standing",
    "since": "2026-12-08",
    "text": "November closes at 1,374,791 calls, up 63.1% on October (a >50% monthly swing). Full-month error rate falls 12.7% → 9.0%; AED 140.0M accepted, 96.0% payment success.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "community-standards (the Nebras documentation site) now describes itself as the official UAE Open Finance site from v3.0 onwards; the beta logo was removed (1 Dec).",
    "url": "https://github.com/Nebras-Open-Finance/community-standards/commit/0501821300fda6a11cfd0f4590e41aac6629c3a6"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Sandbox adoption shifts as the window moves to Oct–Nov: v2.1 uplift 9 → 8 banks (National Bank of Fujairah under 100 v2.1 2xx) and insurance traffic 2 → 1 insurer (Orient, none since Sep).",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "First-seen TPP–bank pairing: SPARE DIGITAL TECHNOLOGIES → Liv (digital bank), 2 successful v2.1 payment-consent calls on 4 Dec.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Standard Chartered Bank (Retail) full-month 4xx/5xx share is 61.9% across 42 calls through Nov 2026 (first full month in the logs). Public logs do not identify the environment.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-08",
    "text": "Auth log shows a first-seen identifier, uae-eminsco (4 calls on 30 Nov, 2 successful). Shown as 'Emirates Insurance Company (unconfirmed)', a Tier-1 insurer; no API-log or directory presence yet.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -2358,7 +2490,7 @@
   {
    "status": "standing",
    "since": "2026-11-16",
-   "text": "Standards V2.2 uplift: Tier-1 banks and insurers are due this month (Dec 2026). Still 0/8 Tier-1 banks and 0/16 Tier-1 insurers register v2.2 in production (8 Dec); V2.2 Final is not published.",
+   "text": "Standards V2.2 uplift: Tier-1 banks and insurers are due this month (Dec 2026). Still 0/8 Tier-1 banks and 0/16 Tier-1 insurers register v2.2 in production (15 Dec); V2.2 Final is not published (rc2 only).",
    "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap"
   },
   {
@@ -2561,7 +2693,7 @@
    405147,
    842969,
    1374791,
-   322455
+   651562
   ],
   "partialIdx": 13,
   "lastFullLabel": "Nov",
@@ -2569,10 +2701,10 @@
   "momPct": 63.1,
   "peakLabel": "Nov",
   "peakVal": 1374791,
-  "allTime": 3957102,
+  "allTime": 4286209,
   "fullTotal": 3634647,
   "partialLabel": "Dec",
-  "partialVal": 322455,
+  "partialVal": 651562,
   "monthsFull": [
    "2025-11",
    "2025-12",
@@ -2621,7 +2753,7 @@
    94349447.37,
    124778111.99,
    139993860.56,
-   38455953.67
+   71879392.8
   ],
   "partialIdx": 13,
   "lastFullLabel": "Nov",
@@ -2629,35 +2761,35 @@
   "momPct": 12.2,
   "peakLabel": "Nov",
   "peakVal": 139993860.56,
-  "allTime": 593312762.21,
+  "allTime": 626736201.34,
   "fullTotal": 554856808.54,
   "partialLabel": "Dec",
-  "partialVal": 38455953.67,
+  "partialVal": 71879392.8,
   "ccy": "AED"
  },
  "partial": {
   "month": "2026-12",
   "label": "Dec",
-  "calls": 322455,
-  "errors": 10602,
-  "errPct": 3.3,
-  "payCount": 8746,
-  "payAccepted": 8507,
-  "paySuccessPct": 97.3,
-  "valueAED": 38455953.67
+  "calls": 651562,
+  "errors": 23618,
+  "errPct": 3.6,
+  "payCount": 18230,
+  "payAccepted": 17605,
+  "paySuccessPct": 96.6,
+  "valueAED": 71879392.8
  },
  "sectors": {
   "bank": {
    "fullCalls": 3633990,
    "fullErrors": 325205,
-   "allCalls": 3956445,
-   "partialCalls": 322455
+   "allCalls": 4285549,
+   "partialCalls": 651559
   },
   "insurer": {
    "fullCalls": 657,
    "fullErrors": 317,
-   "allCalls": 657,
-   "partialCalls": 0
+   "allCalls": 660,
+   "partialCalls": 3
   }
  },
  "consent": {
@@ -2679,11 +2811,11 @@
    "label": "Nov"
   },
   "partial": {
-   "requests": 13984,
-   "consents": 8688,
-   "cancelled": 2054,
-   "convPct": 62.1,
-   "cancelPct": 14.7,
+   "requests": 30143,
+   "consents": 17317,
+   "cancelled": 6233,
+   "convPct": 57.4,
+   "cancelPct": 20.7,
    "month": "2026-12",
    "label": "Dec"
   }
@@ -2731,17 +2863,6 @@
   ]
  },
  "history": [
-  {
-   "runDate": "2026-06-23",
-   "totalFull": 378779,
-   "errPct": 44.2,
-   "paySucc": 92.5,
-   "authPct": 54.0,
-   "hhi": 7315,
-   "liveLFIs": 10,
-   "liveTPPs": 11,
-   "websiteSpecBranch": "caap-refactor"
-  },
   {
    "runDate": "2026-06-26",
    "totalFull": 378779,
@@ -3039,6 +3160,18 @@
    "liveLFIs": 18,
    "liveTPPs": 18,
    "websiteSpecBranch": "v2.2-rc2-nebras"
+  },
+  {
+   "runDate": "2026-12-15",
+   "totalFull": 3634647,
+   "errPct": 9.0,
+   "paySucc": 96.0,
+   "authPct": 53.6,
+   "top1Share": 76.2,
+   "hhi": 6002,
+   "liveLFIs": 18,
+   "liveTPPs": 18,
+   "websiteSpecBranch": "v2.2-rc2-nebras"
   }
  ],
  "payWho": {
@@ -3128,15 +3261,15 @@
   ]
  },
  "checked": {
-  "date": "2026-12-08",
+  "date": "2026-12-15",
   "result": "alert",
-  "note": "8 Dec: logs advanced to 6 Dec and November entered the full-month totals; specs, directory, What's Live, Confluence and errata re-checked with no change."
+  "note": "15 Dec: logs advanced to 13 Dec (full months unchanged); errata3 grew to 8 items, the spec branch and liability model changed, What's Live and directory re-checked."
  },
  "audit": {
-  "run": "2026-12-08 weekly run. guard ADVANCED (asOfData 2026-11-29 → 2026-12-06). of_watch_metrics.compute on one snapshot (712,792 api rows, 15 shards) + auth/payments logs. Full months now Nov-2025..Nov-2026 (3,634,647). Per-entity blocks (lfi/tpp/families/unattBreakdown/movers/payWho) independently re-aggregated from the same snapshot; family, LFI and TPP sums each equal totalFull. New pairing SPARE→uae-livx (4 Dec). No new log keys or TPPs; entities all mapped. Directory 14 orgs, families/versions unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141); website branch 4b0827a unchanged so not re-diffed. community-standards a63d344 → 93b84e4. GitHub REST API 403 (org enumeration unavailable); refs via git ls-remote + blobless clones for the 5 known repos. Previous run: 2026-12-03 rerun.",
+  "run": "2026-12-15 weekly run. guard ADVANCED (asOfData 2026-12-06 → 2026-12-13). of_watch_metrics.compute on one fetch (766,357 api rows) + auth/payments logs. Full months Nov-2025..Nov-2026 unchanged at 3,634,647. Per-entity blocks (lfi/tpp/families/unattBreakdown/payWho) independently re-aggregated from a separate snapshot: all equal; family/LFI/TPP sums = totalFull. New API-log key uae-eminsco + TPP EMIRATES INSURANCE COMPANY (7 Dec); pairings WIO BANK→uae-adcbrt, EMIRATES INSURANCE→uae-eminsco. Directory 14 orgs unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141); website branch 4b0827a→eed19fd diffed with git (34 files, 18 spec M + 3 A). community-standards 93b84e4→66bc095. LoL v23→v24. GitHub REST API unavailable for the org; refs via git ls-remote + blobless clones. Previous run 2026-12-08.",
   "adoption": "Registration (production directory, 14 orgs, 8 Dec) and successful public-log traffic (Oct–Nov, demand-side) are separate bases. Sandbox window Oct–Nov; v2.1 test 100+ 2xx for banks (segments excluded). NBF fell to <100 v2.1 2xx; Orient had no insurance 2xx in Oct–Nov.",
-  "impact": "Website branch ad564bc → 4b0827a (5787e6f, ef9c62a, 4b0827a). Field diff: Consent Manager v2.2.5→v2.2.6, OC service initiation v2.2.7→v2.2.8, CAAP v2.2.6→v2.2.7, consent events v2.2.4→v2.2.5; rc2 authorization endpoints, bank initiation, CoP, webhook template edited in place. v3.0-draft-1: +2 files. PR #37 BioPay (4 files) open.",
-  "breaking": "Enforced list re-run with of_watch_breaking on main (unchanged). Pending list: added rc2 file→bulk payments and CoP ConfirmationSource rows.",
+  "impact": "eed19fd field diff: AccountId maxLength/pattern across 18 files; AEPaymentId pattern; AEAddress shared schema; CAAP v2.1.5→v2.1.7 and v2.2.7→v2.2.10 PII schemas (-5 v2.0 schemas, +23 RAR schemas); Product lead Email→anyOf Email|PhoneNumber; +3 errata3 files (AIS 15 ops, account opening 3, webhook 1).",
+  "breaking": "Enforced list re-run with of_watch_breaking on main (unchanged, 14). Pending: added errata3 identifier rows and v2.2 Domestic Payment PII pattern row from the 8 Dec registers.",
   "tiers": "Release-card tier counts were not reclassified. Directory registration was recorded separately from the stored tier labels."
  },
  "summary": [
@@ -3144,31 +3277,31 @@
    "area": "Standards",
    "status": "new",
    "href": "#standards",
-   "text": "Specs unchanged. The Nebras documentation site now calls itself the official UAE Open Finance site from v3.0 onwards (1 Dec)."
+   "text": "Errata3 adds 3 items (8 Dec): AccountId up to 100 chars, base64url IDs, CAAP PII aligned. On the website and its spec branch, not yet api-specs main."
   },
   {
    "area": "Operations",
-   "status": "new",
+   "status": "changed",
    "href": "#operations",
-   "text": "November closed at 1,374,791 calls (+63%) at 9.0% full-month errors overall; 96.0% of payments accepted. Top TPP share eases to 76.2%."
+   "text": "Full months unchanged (Nov 1,374,791 calls, 9.0% errors). December to 13 Dec: 651,562 calls, 96.6% of payments accepted. New pairing WIO BANK → ADCB."
   },
   {
    "area": "Adoption",
    "status": "changed",
    "href": "#adoption",
-   "text": "Production unchanged: 8 banks commercially live, 0 insurers. Sandbox Oct–Nov: v2.1 traffic 9 → 8 banks, insurance traffic 2 → 1 insurer."
+   "text": "Still 8 banks commercially live, 0 insurers. Mashreq SME server in production testing; an insurer key (uae-eminsco) shows its first API traffic."
   },
   {
    "area": "Deadlines",
    "status": "standing",
    "href": "#compliance",
-   "text": "V2.2 uplift is due for Tier 1 this month (Dec 2026). No bank or insurer registers v2.2, and V2.2 Final is not yet published."
+   "text": "V2.2 uplift falls due for Tier 1 at the end of this month (Dec 2026). No bank or insurer registers v2.2, and V2.2 Final is not yet published."
   },
   {
    "area": "Alerts",
    "status": "new",
    "href": "#alerts",
-   "text": "6 new: November +63% swing, site official from v3.0, sandbox shifts, a first-seen pairing, a new insurer key, Standard Chartered error rate."
+   "text": "7 new: errata3 §6–§8, spec branch moved, liability item TPP→LFI, two new keys (insurer, Mashreq SME), pairing WIO→ADCB, What's Live changes."
   }
  ],
  "economicsUnavailable": {
@@ -3177,21 +3310,21 @@
   "checked": "2026-10-19"
  },
  "whatsLive": {
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-15",
   "source": "https://nebras-open-finance.com/program/whats-live",
   "rules": "https://github.com/Nebras-Open-Finance/community-standards/blob/main/src/pages/program/whats-live.vue",
   "counts": {
    "banksLive": 8,
-   "banksTesting": 6,
+   "banksTesting": 7,
    "insurersLive": 0,
    "insurersTesting": 3,
    "tppsLive": 7,
-   "tppsTesting": 7,
+   "tppsTesting": 8,
    "paymentTppsLive": 5,
    "paymentTppsTesting": 4,
    "scheduled": 0
   },
-  "tppWindow": "2026-11-07 to 2026-12-06",
+  "tppWindow": "2026-11-14 to 2026-12-13",
   "lfis": [
    [
     "CBD",
@@ -3282,7 +3415,7 @@
     "HSBC",
     "testing",
     null,
-    "account-information 2.0, payment 2.0"
+    "account-information 2.1, payment 2.1"
    ],
    [
     "LIVA Insurance",
@@ -3297,6 +3430,13 @@
     "testing",
     null,
     "account-information 2.1, confirmation 2.1, payment 2.1, product 2.1"
+   ],
+   [
+    "Mashreq SME",
+    "Mashreq",
+    "testing",
+    null,
+    "account-information 2.1, confirmation 2.1, payment 2.1"
    ],
    [
     "National Bank of Fujairah",
@@ -3318,389 +3458,507 @@
     "LEAN TECH",
     "live",
     "2026-01-01",
-    916137,
+    974729,
     10
    ],
    [
     "WIO BANK",
     "live",
     "2026-08-01",
-    332855,
-    6
+    357143,
+    7
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "live",
     "2026-08-11",
-    69516,
+    72992,
     6
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "live",
-    "2026-03-02",
-    35449,
-    11
    ],
    [
     "ABU DHABI ISLAMIC BANK P.J.S.C",
     "live",
     "2026-04-14",
-    20348,
+    20007,
     7
    ],
    [
     "EMIRATES NBD BANK PJSC",
     "testing",
     null,
-    12007,
+    14050,
     5
    ],
    [
-    "MERCURY PAYMENTS SERVICES LLC",
-    "testing",
-    null,
-    566,
-    1
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "live",
+    "2026-03-02",
+    3918,
+    11
    ],
    [
     "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "live",
     "2026-01-01",
-    534,
+    884,
     9
+   ],
+   [
+    "MERCURY PAYMENTS SERVICES LLC",
+    "testing",
+    null,
+    567,
+    1
    ],
    [
     "HSBC BANK MIDDLE EAST LIMITED",
     "testing",
     null,
-    223,
+    199,
     2
    ],
    [
     "MASHREQ BANK PSC",
     "live",
     "2026-08-21",
-    146,
+    151,
     5
    ],
    [
     "ALAIN AHLIA INSURANCE COMPANY",
     "testing",
     null,
-    97,
-    1
-   ],
-   [
-    "STANDARD CHARTERED BANK",
-    "testing",
-    null,
-    38,
-    1
-   ],
-   [
-    "ABU DHABI COMMERCIAL BANK PBJC",
-    "testing",
-    null,
-    14,
+    95,
     1
    ],
    [
     "NYMCARD",
     "testing",
     null,
-    4,
-    2
+    27,
+    3
+   ],
+   [
+    "STANDARD CHARTERED BANK",
+    "testing",
+    null,
+    26,
+    1
+   ],
+   [
+    "ABU DHABI COMMERCIAL BANK PBJC",
+    "testing",
+    null,
+    6,
+    1
+   ],
+   [
+    "EMIRATES INSURANCE COMPANY",
+    "testing",
+    null,
+    2,
+    1
    ]
   ],
   "pairs": [
    [
     "LEAN TECH",
     "uae-adibrt",
-    417529,
+    438380,
     {
-     "account-information": 145120,
-     "confirmation": 51,
-     "payment": 272358
+     "account-information": 150185,
+     "confirmation": 71,
+     "payment": 288124
     }
    ],
    [
     "LEAN TECH",
     "uae-fabretail",
-    204402,
+    217371,
     {
-     "account-information": 43871,
-     "confirmation": 72982,
-     "payment": 87549
+     "account-information": 49416,
+     "confirmation": 71332,
+     "payment": 96623
     }
    ],
    [
     "LEAN TECH",
     "uae-wioretail",
-    129948,
+    140045,
     {
-     "account-information": 60758,
-     "confirmation": 18,
-     "payment": 69172
+     "account-information": 63893,
+     "confirmation": 25,
+     "payment": 76127
     }
    ],
    [
     "LEAN TECH",
     "uae-mashrt",
-    125198,
+    130855,
     {
-     "account-information": 55507,
-     "confirmation": 10,
-     "payment": 69681
+     "account-information": 57129,
+     "confirmation": 13,
+     "payment": 73713
     }
    ],
    [
     "LEAN TECH",
     "uae-hsbcrt",
-    30318,
+    30856,
     {
-     "account-information": 11244,
-     "confirmation": 1,
-     "payment": 19073
-    }
-   ],
-   [
-    "LEAN TECH",
-    "uae-cbdrt",
-    4981,
-    {
-     "account-information": 2028,
+     "account-information": 11452,
      "confirmation": 2,
-     "payment": 2951
+     "payment": 19402
     }
    ],
    [
     "LEAN TECH",
     "uae-enbdx",
-    3207,
+    7921,
     {
-     "account-information": 159,
-     "confirmation": 301,
-     "payment": 2747
+     "account-information": 650,
+     "confirmation": 296,
+     "payment": 6975
+    }
+   ],
+   [
+    "LEAN TECH",
+    "uae-cbdrt",
+    5418,
+    {
+     "account-information": 2014,
+     "confirmation": 2,
+     "payment": 3402
     }
    ],
    [
     "LEAN TECH",
     "uae-adcbrt",
-    534,
+    3798,
     {
-     "account-information": 368,
-     "confirmation": 52,
-     "payment": 114
+     "account-information": 1485,
+     "confirmation": 75,
+     "payment": 2238
+    }
+   ],
+   [
+    "LEAN TECH",
+    "uae-wiosme",
+    67,
+    {
+     "account-information": 13,
+     "confirmation": 22,
+     "payment": 32
     }
    ],
    [
     "LEAN TECH",
     "uae-dibrt",
-    11,
+    18,
     {
-     "account-information": 11
-    }
-   ],
-   [
-    "LEAN TECH",
-    "uae-wiosme",
-    9,
-    {
-     "confirmation": 7,
-     "payment": 2
+     "account-information": 18
     }
    ],
    [
     "WIO BANK",
     "uae-mashrt",
-    115759,
+    121245,
     {
-     "account-information": 115759
+     "account-information": 121245
     }
    ],
    [
     "WIO BANK",
     "uae-fabretail",
-    86418,
+    91123,
     {
-     "account-information": 86418
-    }
-   ],
-   [
-    "WIO BANK",
-    "uae-wioretail",
-    56047,
-    {
-     "account-information": 56047
+     "account-information": 91123
     }
    ],
    [
     "WIO BANK",
     "uae-hsbcrt",
-    53851,
+    57780,
     {
-     "account-information": 53851
+     "account-information": 57780
+    }
+   ],
+   [
+    "WIO BANK",
+    "uae-wioretail",
+    56527,
+    {
+     "account-information": 56527
     }
    ],
    [
     "WIO BANK",
     "uae-cbdrt",
-    15351,
+    15598,
     {
-     "account-information": 15351
+     "account-information": 15598
     }
    ],
    [
     "WIO BANK",
     "uae-enbdx",
-    5429,
+    13741,
     {
-     "account-information": 5429
+     "account-information": 13741
+    }
+   ],
+   [
+    "WIO BANK",
+    "uae-adcbrt",
+    1129,
+    {
+     "account-information": 1129
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-mashrt",
-    59263,
+    60882,
     {
-     "account-information": 59146,
-     "payment": 117
+     "account-information": 60747,
+     "payment": 135
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-wioretail",
-    8773,
+    9588,
     {
-     "account-information": 8669,
-     "payment": 104
+     "account-information": 9477,
+     "payment": 111
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-fabretail",
-    595,
+    1089,
     {
-     "account-information": 585,
-     "payment": 10
+     "account-information": 1073,
+     "payment": 16
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-enbdx",
-    503,
+    755,
     {
-     "account-information": 497,
-     "payment": 6
+     "account-information": 746,
+     "payment": 9
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-livx",
-    307,
+    549,
     {
-     "account-information": 304,
-     "payment": 3
+     "account-information": 545,
+     "payment": 4
     }
    ],
    [
     "COMMERCIAL BANK OF DUBAI",
     "uae-hsbcrt",
-    75,
+    129,
     {
-     "account-information": 71,
-     "payment": 4
+     "account-information": 124,
+     "payment": 5
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-mashrt",
+    12205,
+    {
+     "account-information": 12205
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-wioretail",
+    5629,
+    {
+     "account-information": 5629
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-cbdrt",
+    1521,
+    {
+     "account-information": 1521
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-hsbcrt",
+    528,
+    {
+     "account-information": 528
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-fabretail",
+    68,
+    {
+     "account-information": 68
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-enbdx",
+    33,
+    {
+     "account-information": 33
+    }
+   ],
+   [
+    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "uae-adcbrt",
+    23,
+    {
+     "account-information": 23
+    }
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "uae-livx",
+    7629,
+    {
+     "account-information": 6685,
+     "payment": 944
+    }
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "uae-enbdx",
+    4254,
+    {
+     "account-information": 3834,
+     "confirmation": 183,
+     "payment": 237
+    }
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "uae-wioretail",
+    1077,
+    {
+     "account-information": 1075,
+     "payment": 2
+    }
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "uae-mashrt",
+    953,
+    {
+     "account-information": 951,
+     "payment": 2
+    }
+   ],
+   [
+    "EMIRATES NBD BANK PJSC",
+    "uae-cbdrt",
+    137,
+    {
+     "account-information": 137
     }
    ],
    [
     "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
     "uae-adibrt",
-    22896,
+    1007,
     {
-     "account-information": 6,
+     "account-information": 8,
      "confirmation": 1,
-     "payment": 22889
+     "payment": 998
     }
    ],
    [
     "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
     "uae-fabretail",
-    10138,
+    701,
     {
      "confirmation": 3,
-     "payment": 10135
+     "payment": 698
     }
    ],
    [
     "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
     "uae-wioretail",
-    1412,
+    607,
     {
-     "account-information": 8,
-     "payment": 1404
-    }
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "uae-hsbcrt",
-    385,
-    {
-     "payment": 385
-    }
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "uae-cbdrt",
-    284,
-    {
-     "account-information": 4,
-     "payment": 280
-    }
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "uae-mashrt",
-    221,
-    {
-     "account-information": 8,
-     "confirmation": 7,
-     "payment": 206
-    }
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "uae-hsbcws",
-    62,
-    {
-     "account-information": 4,
-     "confirmation": 1,
-     "payment": 57
-    }
-   ],
-   [
-    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "uae-adcbrt",
-    36,
-    {
-     "account-information": 3,
-     "payment": 33
+     "account-information": 13,
+     "payment": 594
     }
    ],
    [
     "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
     "uae-enbdx",
-    10,
+    405,
     {
-     "payment": 10
+     "payment": 405
+    }
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "uae-hsbcrt",
+    404,
+    {
+     "confirmation": 1,
+     "payment": 403
+    }
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "uae-cbdrt",
+    300,
+    {
+     "account-information": 7,
+     "payment": 293
+    }
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "uae-mashrt",
+    244,
+    {
+     "account-information": 10,
+     "confirmation": 8,
+     "payment": 226
+    }
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "uae-hsbcws",
+    193,
+    {
+     "account-information": 146,
+     "payment": 47
+    }
+   ],
+   [
+    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
+    "uae-adcbrt",
+    48,
+    {
+     "account-information": 4,
+     "payment": 44
     }
    ],
    [
     "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
     "uae-wiosme",
-    3,
+    7,
     {
-     "confirmation": 3
+     "confirmation": 3,
+     "payment": 4
     }
    ],
    [
@@ -3712,203 +3970,102 @@
     }
    ],
    [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
-    "uae-mashrt",
-    12477,
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "uae-dibrt",
+    274,
     {
-     "account-information": 12477
+     "account-information": 146,
+     "payment": 128
     }
    ],
    [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "uae-wioretail",
-    5807,
+    121,
     {
-     "account-information": 5807
+     "account-information": 51,
+     "payment": 70
     }
    ],
    [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
-    "uae-cbdrt",
-    1456,
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "uae-mashrt",
+    119,
     {
-     "account-information": 1456
+     "account-information": 71,
+     "payment": 48
     }
    ],
    [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
-    "uae-hsbcrt",
-    460,
-    {
-     "account-information": 460
-    }
-   ],
-   [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
-    "uae-fabretail",
-    84,
-    {
-     "account-information": 84
-    }
-   ],
-   [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "uae-enbdx",
-    40,
+    101,
     {
-     "account-information": 40
+     "account-information": 58,
+     "payment": 43
     }
    ],
    [
-    "ABU DHABI ISLAMIC BANK P.J.S.C",
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
+    "uae-fabretail",
+    83,
+    {
+     "account-information": 48,
+     "payment": 35
+    }
+   ],
+   [
+    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "uae-adcbrt",
-    24,
+    82,
     {
-     "account-information": 24
-    }
-   ],
-   [
-    "EMIRATES NBD BANK PJSC",
-    "uae-livx",
-    6561,
-    {
-     "account-information": 5607,
-     "payment": 954
-    }
-   ],
-   [
-    "EMIRATES NBD BANK PJSC",
-    "uae-enbdx",
-    3761,
-    {
-     "account-information": 3364,
-     "confirmation": 145,
-     "payment": 252
-    }
-   ],
-   [
-    "EMIRATES NBD BANK PJSC",
-    "uae-mashrt",
-    888,
-    {
-     "account-information": 883,
-     "payment": 5
-    }
-   ],
-   [
-    "EMIRATES NBD BANK PJSC",
-    "uae-wioretail",
-    640,
-    {
-     "account-information": 636,
-     "payment": 4
-    }
-   ],
-   [
-    "EMIRATES NBD BANK PJSC",
-    "uae-cbdrt",
-    157,
-    {
-     "account-information": 157
-    }
-   ],
-   [
-    "MERCURY PAYMENTS SERVICES LLC",
-    "uae-mashrt",
-    566,
-    {
-     "account-information": 550,
-     "payment": 16
+     "account-information": 61,
+     "payment": 21
     }
    ],
    [
     "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-wioretail",
-    141,
+    "uae-hsbcrt",
+    67,
     {
-     "account-information": 74,
-     "payment": 67
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-mashrt",
-    110,
-    {
-     "account-information": 66,
-     "payment": 44
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-fabretail",
-    87,
-    {
-     "account-information": 55,
+     "account-information": 35,
      "payment": 32
     }
    ],
    [
     "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-hsbcrt",
-    81,
-    {
-     "account-information": 36,
-     "payment": 45
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-adcbrt",
-    42,
-    {
-     "account-information": 24,
-     "payment": 18
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "uae-adibrt",
-    32,
+    31,
     {
-     "account-information": 13,
-     "payment": 19
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-enbdx",
-    21,
-    {
-     "account-information": 14,
-     "payment": 7
-    }
-   ],
-   [
-    "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "uae-dibrt",
-    15,
-    {
-     "account-information": 4,
-     "payment": 11
+     "account-information": 15,
+     "payment": 16
     }
    ],
    [
     "PAY TEN PAYMENT SERVICES PROVIDER LLC",
     "uae-cbdrt",
-    5,
+    6,
     {
-     "account-information": 2,
+     "account-information": 3,
      "payment": 3
+    }
+   ],
+   [
+    "MERCURY PAYMENTS SERVICES LLC",
+    "uae-mashrt",
+    567,
+    {
+     "account-information": 551,
+     "payment": 16
     }
    ],
    [
     "HSBC BANK MIDDLE EAST LIMITED",
     "uae-hsbcrt",
-    171,
+    147,
     {
-     "account-information": 67,
-     "payment": 104
+     "account-information": 68,
+     "payment": 79
     }
    ],
    [
@@ -3922,80 +4079,70 @@
    [
     "MASHREQ BANK PSC",
     "uae-wioretail",
-    73,
+    70,
     {
-     "account-information": 65,
-     "payment": 8
+     "account-information": 64,
+     "payment": 6
     }
    ],
    [
     "MASHREQ BANK PSC",
     "uae-enbdx",
-    33,
+    41,
     {
-     "account-information": 29,
+     "account-information": 37,
      "payment": 4
     }
    ],
    [
     "MASHREQ BANK PSC",
-    "uae-fabretail",
-    20,
+    "uae-cbdrt",
+    23,
     {
-     "account-information": 13,
-     "payment": 7
+     "account-information": 22,
+     "payment": 1
     }
    ],
    [
     "MASHREQ BANK PSC",
-    "uae-cbdrt",
-    18,
+    "uae-fabretail",
+    13,
     {
-     "account-information": 17,
-     "payment": 1
+     "account-information": 7,
+     "payment": 6
     }
    ],
    [
     "MASHREQ BANK PSC",
     "uae-livx",
-    2,
+    4,
     {
-     "account-information": 1,
-     "payment": 1
+     "account-information": 2,
+     "payment": 2
     }
    ],
    [
     "ALAIN AHLIA INSURANCE COMPANY",
     "uae-aaic",
-    97,
+    95,
     {
-     "insurance": 97
+     "insurance": 95
     }
    ],
    [
-    "STANDARD CHARTERED BANK",
-    "uae-scretail",
-    38,
+    "NYMCARD",
+    "uae-hsbcrt",
+    20,
     {
-     "account-information": 31,
-     "payment": 7
-    }
-   ],
-   [
-    "ABU DHABI COMMERCIAL BANK PBJC",
-    "uae-adcbrt",
-    14,
-    {
-     "atm": 11,
-     "product": 3
+     "account-information": 20
     }
    ],
    [
     "NYMCARD",
     "uae-dibrt",
-    3,
+    6,
     {
-     "payment": 3
+     "payment": 6
     }
    ],
    [
@@ -4004,6 +4151,32 @@
     1,
     {
      "payment": 1
+    }
+   ],
+   [
+    "STANDARD CHARTERED BANK",
+    "uae-scretail",
+    26,
+    {
+     "account-information": 19,
+     "payment": 7
+    }
+   ],
+   [
+    "ABU DHABI COMMERCIAL BANK PBJC",
+    "uae-adcbrt",
+    6,
+    {
+     "atm": 3,
+     "product": 3
+    }
+   ],
+   [
+    "EMIRATES INSURANCE COMPANY",
+    "uae-eminsco",
+    2,
+    {
+     "insurance": 2
     }
    ]
   ]
