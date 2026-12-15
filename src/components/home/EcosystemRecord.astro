@@ -83,10 +83,17 @@ const xTicks =
 
 // ----- changelog ledger -----
 const recent = getRecentEvents(30);
-const events: ChangelogEvent[] = (recent.length > 0 ? recent : getRegistryChangelog()).slice(0, 6);
+// Three rows keep the ledger about as tall as the chart beside it; the full
+// changelog link below carries the rest.
+const LEDGER_ROWS = 3;
+const events: ChangelogEvent[] = (recent.length > 0 ? recent : getRegistryChangelog()).slice(
+  0,
+  LEDGER_ROWS
+);
 const ledgerNote =
   recent.length > 0
-    ? `${recent.length} ${recent.length === 1 ? 'event' : 'events'} observed in the last 30 days`
+    ? `${recent.length} ${recent.length === 1 ? 'event' : 'events'} observed in the last 30 days` +
+      (recent.length > events.length ? ` · latest ${events.length} shown` : '')
     : 'No changes in the last 30 days — latest events shown';
 
 const trackingSince = getTrackingSince();
@@ -190,7 +197,8 @@ const snapshotCount = getSnapshotCount();
     /* Colorblind-safe series colors, validated against both surfaces */
     --record-total: #12a385;
     --record-live: #b06e1d;
-    padding: var(--space-16) var(--space-4);
+    /* Follows the Watch band, so the top only needs band spacing. */
+    padding: var(--band-space) var(--section-gutter) var(--section-space);
   }
   :global([data-theme='dark']) .ecosystem-record {
     --record-total: #17a284;
@@ -204,7 +212,7 @@ const snapshotCount = getSnapshotCount();
   }
 
   .record-container {
-    max-width: 1200px;
+    max-width: 1224px;
     margin: 0 auto;
   }
 
