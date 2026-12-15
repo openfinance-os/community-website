@@ -3,6 +3,8 @@ title: "Mastercard and Krungthai bring bank account payments to agentic commerce
 date: 2026-12-02
 type: global
 region: global
+topics: ["agentic"]
+rail: cards
 country: TH
 author: Finextra
 source: https://www.finextra.com/newsarticle/48841/mastercard-and-krungthai-team-on-agentic-commerce-bank-account-payments

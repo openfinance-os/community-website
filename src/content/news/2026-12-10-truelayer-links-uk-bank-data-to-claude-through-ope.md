@@ -3,6 +3,8 @@ title: "TrueLayer links UK bank data to Claude through Open Banking (TrueLayer f
 date: 2026-12-10
 type: global
 region: global
+topics: ["agentic"]
+rail: open-finance
 country: GB
 author: The Paypers
 source: https://thepaypers.com/fintech/news/truelayer-launches-open-banking-connection-to-claude-for-uk-consumers

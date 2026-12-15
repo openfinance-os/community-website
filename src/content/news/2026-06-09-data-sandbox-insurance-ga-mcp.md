@@ -3,6 +3,8 @@ title: "Data Sandbox Adds Insurance, an ATM Directory and an MCP Server"
 date: 2026-06-09
 type: community
 region: uae
+topics: ["agentic"]
+rail: open-finance
 country: AE
 author: Community
 description: "Since its April launch the Open Finance Data Sandbox has grown from 10 to 38 synthetic personas, taken Insurance Data Sharing to GA across all 7 lines, added the ATM Locator directory, multi-bank and multi-insurer personas, an MCP server for AI agents, and fixture packages you can build from source."

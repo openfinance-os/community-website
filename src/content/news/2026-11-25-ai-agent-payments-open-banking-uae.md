@@ -3,6 +3,8 @@ title: "AI Agent Payments in UAE Open Banking: Where AlTareq Keeps the Mandate"
 date: 2026-11-25
 type: opinion
 region: uae
+topics: ["agentic"]
+rail: open-finance
 author: OpenFinance-OS
 description: "Can an AI agent pay through AlTareq? UAE Open Finance already keeps capped, revocable payment consents in one place. It just can't tell when an agent acts."
 image: /news/ai-agent-payments-open-banking-uae/hero.svg

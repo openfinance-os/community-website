@@ -14,6 +14,8 @@ interface Props {
   headingLevel?: 2 | 3;
   origin?: 'external' | 'digest' | 'analysis';
   countryLabel?: string;
+  /** Rail of a topic-tagged story, shown as a neutral outline label. */
+  railLabel?: string;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   headingLevel = 3,
   origin,
   countryLabel,
+  railLabel,
 } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const isOriginal = origin === 'analysis' || origin === 'digest';
@@ -134,6 +137,7 @@ const formatDate = (d: Date) => {
           {regionLabels[region]}
         </Badge>
       )}
+      {railLabel && <span class="rail-pill">{railLabel}</span>}
     </div>
     <time datetime={date.toISOString()}>{formatDate(date)}</time>
   </div>
@@ -184,6 +188,18 @@ const formatDate = (d: Date) => {
 </a>
 
 <style>
+  .rail-pill {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background: transparent;
+  }
+
   .news-card {
     min-width: 0;
     height: 100%;

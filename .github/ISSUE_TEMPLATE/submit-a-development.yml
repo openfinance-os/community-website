@@ -1,0 +1,46 @@
+name: Submit a development
+description: Point us to a public source on AI agents and access to bank accounts or payments.
+title: '[Agentic] '
+labels: ['news', 'agentic']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the agentic access news stream current. We only use public sources,
+        and we may not publish every submission. Please do not include personal data, credentials,
+        or anything shared with you in confidence.
+  - type: input
+    id: source
+    attributes:
+      label: Link to the public source
+      description: A press release, regulator page, standard, report or article.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date of the development
+      placeholder: YYYY-MM-DD
+  - type: dropdown
+    id: rail
+    attributes:
+      label: Which rail is it about?
+      options:
+        - Open finance (account information or payment initiation)
+        - Cards
+        - Policy or regulation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Country or region
+      placeholder: UAE, UK, EU, global
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened, in one or two sentences
+    validations:
+      required: true
