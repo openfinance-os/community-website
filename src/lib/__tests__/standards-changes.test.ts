@@ -12,6 +12,7 @@ import {
   type StandardsChanges,
 } from '../standards-changes';
 import {
+  AREA_FAMILY,
   FAMILIES,
   SPEC_FAMILY,
   familiesFor,
@@ -51,6 +52,14 @@ describe('standards-changes data file', () => {
   it('maps every spec Nebras names to a family', () => {
     const specs = new Set(doc.entries.flatMap((e) => e.specs).map(specKey));
     expect([...specs].filter((s) => !SPEC_FAMILY[s])).toEqual([]);
+  });
+
+  it('tags Account Opening entries with the acct family', () => {
+    const tagged = doc.entries.filter((e) =>
+      e.specs.some((s) => specKey(s) === 'account-opening-service-initiation')
+    );
+    expect(tagged.length).toBeGreaterThan(0);
+    for (const e of tagged) expect(e.families).toContain('acct');
   });
 
   it('never marks an inferred audience as no change', () => {
@@ -129,6 +138,15 @@ describe('register rules', () => {
     expect(familiesFor([], ['Sandbox'])).toEqual(['xcut']);
     expect(FAMILIES.map((f) => f.label)).toContain('FX & Remittance');
   });
+
+  it('maps Account Opening as its own family, not Products & Leads', () => {
+    expect(SPEC_FAMILY['account-opening-service-initiation']).toBe('acct');
+    expect(familiesFor(['uae-account-opening-service-initiation-openapi'])).toEqual(['acct']);
+    expect(familiesFor([], ['Account Opening'])).toEqual(['acct']);
+    expect(AREA_FAMILY['Account Opening']).toBe('acct');
+    expect(FAMILIES.map((f) => f.key)).toContain('acct');
+    expect(FAMILIES.map((f) => f.label)).toContain('Account Opening');
+  });
 });
 
 describe('filters', () => {
@@ -186,5 +204,7 @@ describe('filters', () => {
     );
     expect(parseState('?role=x&from=y&hub=z&family=q&hide=1', doc)).toEqual(DEFAULT_STATE);
     expect(stateToQuery(DEFAULT_STATE, doc.baselines)).toBe('');
+    expect(parseState('?family=acct', doc).family).toBe('acct');
+    expect(stateToQuery({ ...DEFAULT_STATE, family: 'acct' }, doc.baselines)).toBe('?family=acct');
   });
 });
