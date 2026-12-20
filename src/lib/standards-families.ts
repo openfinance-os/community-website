@@ -8,6 +8,7 @@
 export const FAMILIES = [
   { key: 'data', label: 'Bank Data Sharing' },
   { key: 'pay', label: 'Payments' },
+  { key: 'acct', label: 'Account Opening' },
   { key: 'fx', label: 'FX & Remittance' },
   { key: 'cop', label: 'Confirmation of Payee' },
   { key: 'prod', label: 'Products & Leads' },
@@ -30,6 +31,7 @@ export const SPEC_FAMILY: Record<string, FamilyKey> = {
   'ozone-connect-bank-data-sharing': 'data',
   'bank-initiation': 'pay',
   'ozone-connect-bank-service-initiation': 'pay',
+  'account-opening-service-initiation': 'acct',
   'fx-service-initiation': 'fx',
   'confirmation-of-payee': 'cop',
   product: 'prod',
@@ -56,6 +58,7 @@ export const AREA_FAMILY: Record<string, FamilyKey> = {
   Balances: 'data',
   'Service Initiation': 'pay',
   Payments: 'pay',
+  'Account Opening': 'acct',
   'Confirmation of Payee': 'cop',
   'Products & Leads': 'prod',
   Insurance: 'ins',

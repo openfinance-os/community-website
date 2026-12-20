@@ -49,6 +49,14 @@ test.describe('Standards changes page', () => {
 
     await page.goto(`${PAGE}?role=nobody&from=v9&family=zzz`);
     await expect(page).toHaveURL(/\/changes\/$/);
+
+    await page.goto(`${PAGE}?family=acct`);
+    await expect(page.locator('input[name="family"][value="acct"]')).toBeChecked();
+    await expect(page.locator('.fams')).toContainText('Account Opening');
+    for (const fam of await visible(page).evaluateAll((els) =>
+      els.map((e) => e.getAttribute('data-fam'))
+    ))
+      expect(fam).toContain('acct');
   });
 
   test('hiding "no change required" removes only entries Nebras clears for that side', async ({

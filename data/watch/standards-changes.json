@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "https://github.com/Nebras-Open-Finance/community-standards",
-    "sha": "1fa53d716be6d5dfb6059ab141d88d6cc65fb09d",
-    "committed": "2026-12-08"
+    "sha": "d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd",
+    "committed": "2026-12-16"
   },
   "baselines": [
     "v2.1-final",
@@ -633,6 +633,108 @@
       "noChangeFor": [],
       "sandboxOnly": false,
       "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-5"
+    },
+    {
+      "id": "v2.1-errata3-section-6",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-12-08",
+      "title": "Account identifier — AccountId limit raised to 100 characters and constrained to the base64url alphabet, on every surface",
+      "text": "AccountId, and every account identifier the API Hub and Ozone Connect carry, is now 1 to 100 characters matching ^[A-Za-z0-9_-]+$. The TPP-facing limit was 40 characters; most API Hub and Ozone Connect schemas declared no limit or format at all.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "data",
+        "pay",
+        "acct",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-account-information-openapi",
+        "uae-account-opening-service-initiation-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-data-sharing-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi",
+        "uae-ozone-connect-caap-operations-openapi"
+      ],
+      "endpoints": [
+        "GET /accounts/{AccountId}",
+        "GET /accounts/{AccountId}/statements",
+        "GET /accounts/{accountId} (Ozone Connect)",
+        "PATCH /consents/{consentId} (Consent Manager)",
+        "GET /accounts/{accountId}/consents (Consent Manager)",
+        "GET /payment-log (Consent Manager)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-6"
+    },
+    {
+      "id": "v2.1-errata3-section-7",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-12-08",
+      "title": "Payment identifier — PaymentId constrained to the base64url alphabet, on every surface",
+      "text": "PaymentId, and every payment identifier the API Hub and Ozone Connect carry, now matches ^[A-Za-z0-9_-]+$ within the existing 1 to 40 characters. The API Hub payment log no longer describes the identifier as a UUID.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "pay",
+        "consent",
+        "hook"
+      ],
+      "specs": [
+        "uae-bank-initiation-openapi",
+        "uae-webhook-template-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi"
+      ],
+      "endpoints": [
+        "POST /payments",
+        "GET /payments/{PaymentId}",
+        "POST /payments (Ozone Connect)",
+        "GET /payment-log (Consent Manager)",
+        "PATCH /payment-log/{id} (Consent Manager)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-7"
+    },
+    {
+      "id": "v2.1-errata3-section-8",
+      "kind": "errata",
+      "version": "v2.1-errata3",
+      "date": "2026-12-08",
+      "title": "Ozone Connect CAAP Operations — decoded payment PII aligned with the Standards Domestic and International Payment PII",
+      "text": "The decoded PersonalIdentifiableInformation on the payment consent carried by CAAP Operations now shows the v2.1 Standards Domestic and International Payment PII, in place of the v2.0 AEPaymentConsentPII. The encrypted form the LFI receives is unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "lfi"
+      ],
+      "audienceSource": "specs",
+      "families": [
+        "consent"
+      ],
+      "specs": [
+        "uae-ozone-connect-caap-operations-openapi"
+      ],
+      "endpoints": [
+        "POST /consent/actions/validate (CAAP)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/#v2.1-errata3-section-8"
     },
     {
       "id": "v2.1-errata2-section-1",
@@ -1533,6 +1635,43 @@
       "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-10"
     },
     {
+      "id": "v2.1-to-v2.2-domestic-payment-pii-ibans-english-names-and-address-lines-a",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Domestic Payment PII — IBANs, English names and address lines are constrained by pattern",
+      "text": "In the Domestic Payment PII `Initiation`, Debtor and Creditor Account `Identification` MUST be a UAE IBAN, the English account, trading and creditor names accept Latin letters, digits, space and `&'.,()/-` only, and each Creditor and Creditor Agent `AddressLine` accepts the ISO 20022 `x` character set only. The patterns state the formats LFIs already enforce. Arabic names and field lengths are unchanged.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "pay",
+        "consent"
+      ],
+      "specs": [
+        "uae-authorization-endpoints-openapi",
+        "uae-bank-initiation-openapi",
+        "uae-api-hub-consent-manager-openapi",
+        "uae-ozone-connect-bank-service-initiation-openapi",
+        "uae-ozone-connect-caap-operations-openapi",
+        "uae-ozone-connect-consent-events-actions-openapi"
+      ],
+      "endpoints": [
+        "POST /par",
+        "POST /payments",
+        "POST /bulk-payments",
+        "POST /payments (Ozone Connect)",
+        "POST /bulk-payments (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-26"
+    },
+    {
       "id": "v2.1-to-v2.2-lead-submission-is-constrained-by-pattern",
       "kind": "v22",
       "version": "v2.2-rc2",
@@ -1560,6 +1699,35 @@
       "sandboxOnly": false,
       "category": "Behaviour change",
       "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-9"
+    },
+    {
+      "id": "v2.1-to-v2.2-lead-submission-needs-an-email-address-or-a-phone-number-not",
+      "kind": "v22",
+      "version": "v2.2-rc2",
+      "date": null,
+      "title": "Lead submission needs an email address or a phone number, not always an email address",
+      "text": "`POST /leads` no longer requires `Email` on its own. A lead MUST carry `Email`, `PhoneNumber` or both, and the `201` response reflects the lead as created. As with any lead, an LFI rejects it only if it cannot follow it up.",
+      "textLabel": "Summary",
+      "audience": [
+        "tpp",
+        "lfi"
+      ],
+      "audienceSource": "nebras",
+      "families": [
+        "prod"
+      ],
+      "specs": [
+        "uae-product-openapi",
+        "uae-ozone-connect-bank-products-data-openapi"
+      ],
+      "endpoints": [
+        "POST /leads (TPP)",
+        "POST /leads (Ozone Connect)"
+      ],
+      "noChangeFor": [],
+      "sandboxOnly": false,
+      "category": "Behaviour change",
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-27"
     },
     {
       "id": "v2.1-to-v2.2-party-and-customer-identity-data-is-constrained-by-pattern",
@@ -1946,7 +2114,7 @@
       "noChangeFor": [],
       "sandboxOnly": false,
       "category": "New capability",
-      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-29"
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-31"
     },
     {
       "id": "v2.1-to-v2.2-data-deletion-confirmation-attestations-sub-resource",
@@ -1981,7 +2149,7 @@
       "noChangeFor": [],
       "sandboxOnly": false,
       "category": "New capability",
-      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-26"
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-28"
     },
     {
       "id": "v2.1-to-v2.2-interest-and-profit-calculation-methods-are-separate-fields",
@@ -2015,7 +2183,7 @@
       "noChangeFor": [],
       "sandboxOnly": false,
       "category": "Behaviour change",
-      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-28"
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-30"
     },
     {
       "id": "v2.1-to-v2.2-sharia-compliant-product-data-expected-profit-rates-finance-",
@@ -2049,7 +2217,7 @@
       "noChangeFor": [],
       "sandboxOnly": false,
       "category": "New capability",
-      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-27"
+      "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/#v2.1-to-v2.2-change-29"
     }
   ]
 }
