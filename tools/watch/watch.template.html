@@ -180,7 +180,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .tabbed [id]{scroll-margin-top:calc(var(--wnav-top,0px) + var(--wnav-h,44px) + 12px)}
 .tabhd:focus{outline:none}.tabhd:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media print{.tabbed section[data-tab][hidden],.tabbed .week[hidden]{display:block!important;content-visibility:visible!important}.nav{position:static}}
-@media(max-width:780px){.relrow{grid-template-columns:96px 1fr 52px 40px;gap:2px 7px}.relrow:not(.low)>div:nth-child(5){display:none}.relrow.low>div:nth-child(5){grid-column:1/-1;justify-content:flex-start;padding-left:15px}.relrow.low .dtag:not(.lv){display:none}.axis span:nth-child(odd){display:none}}
+@media(max-width:780px){.relrow{grid-template-columns:96px 1fr 52px 40px;gap:2px 7px}.relrow:not(.low)>div:nth-child(5){display:none}.relrow.low>div:nth-child(5){grid-column:1/-1;justify-content:flex-start;padding-left:15px}.relrow.low .dtag:not(.lv){display:none}.axis span:nth-child(odd){display:none}.tlaxis span{display:none}.tlaxis span:nth-child(4n+3){display:inline}}
 .xs{overflow-x:auto}
 .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.45}
 .info{background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;border:0;color:var(--mut);font-size:9px;font-weight:700;font-style:normal;cursor:help;position:relative;margin-left:5px;vertical-align:middle;text-transform:none;letter-spacing:0;flex:none}
@@ -430,9 +430,9 @@ o+='<section id="compliance"><div class="seg"><div class="n">2</div><h2>Release 
  var lo=Math.min.apply(null,ms),hi=Math.max.apply(null,ms);lo=Date.UTC(new Date(lo).getUTCFullYear(),new Date(lo).getUTCMonth()-1,1);hi=Date.UTC(new Date(hi).getUTCFullYear(),new Date(hi).getUTCMonth()+2,1);
  function x(t){return ((t-lo)/(hi-lo)*100).toFixed(2)+'%';}
  o+='<div class="card"><h3>Deadline timeline'+inf('Each row is a CBUAE release. The filled dot is the Tier-1 mandate month, coloured by how many Tier-1 institutions are registered live in production (red = none, green = all). The hollow dot is the Tier-2 month. The amber line is today. Deadlines are CBUAE LFI release deadlines from the public OF Roadmap, each the last day of its month; countdowns count to that day.')+'</h3>';
- o+='<div class="tlrow" style="min-height:22px;border:0"><span></span><div class="axis">';
- var stepM=(window.innerWidth||1200)<780?6:3;
- for(var t=lo;t<=hi;t=Date.UTC(new Date(t).getUTCFullYear(),new Date(t).getUTCMonth()+stepM,1)){var dd=new Date(t);o+='<span style="left:'+x(t)+'">'+MO[dd.getUTCMonth()]+' '+String(dd.getUTCFullYear()).slice(2)+'</span>';}
+ o+='<div class="tlrow" style="min-height:22px;border:0"><span></span><div class="axis tlaxis">';
+ /* quarterly labels; narrow screens keep every fourth one via CSS (.tlaxis), so render never reads the viewport */
+ for(var t=lo;t<=hi;t=Date.UTC(new Date(t).getUTCFullYear(),new Date(t).getUTCMonth()+3,1)){var dd=new Date(t);o+='<span style="left:'+x(t)+'">'+MO[dd.getUTCMonth()]+' '+String(dd.getUTCFullYear()).slice(2)+'</span>';}
  o+='</div><span></span></div><div class="tl">';
  B.forEach(function(b){var ins=/insurance/i.test(b.rel);var d1=daysTo(b.t1Due),d2=daysTo(b.t2Due);
   var t1=isoMs(b.t1Due),t2=(b.t2Due&&b.t2Due!=='N/A')?isoMs(b.t2Due):null;
@@ -647,15 +647,16 @@ all.forEach(function(sec){var t=FOLD[sec.id]||sec.id;if(ids.indexOf(t)>=0)sec.se
 var wk=document.querySelector('.card.week');
 page.classList.add('tabbed');
 var hdr=document.querySelector('header.header');
-function measure(){page.style.setProperty('--wnav-top',(hdr&&getComputedStyle(hdr).position==='sticky'?hdr.offsetHeight:0)+'px');page.style.setProperty('--wnav-h',root.offsetHeight+'px');}
-measure();window.addEventListener('resize',measure);
+function measure(){var top=hdr&&getComputedStyle(hdr).position==='sticky'?hdr.offsetHeight:0,h=root.offsetHeight;page.style.setProperty('--wnav-top',top+'px');page.style.setProperty('--wnav-h',h+'px');}
+/* ResizeObserver fires after layout, so these reads never force a synchronous reflow on load. */
+if(window.ResizeObserver){var ro=new ResizeObserver(measure);ro.observe(root);if(hdr)ro.observe(hdr);}else{measure();window.addEventListener('resize',measure);}
 function tabOf(id){if(!id)return 'overview';if(ids.indexOf(id)>=0)return id;if(FOLD[id])return FOLD[id];var el=document.getElementById(id);var sec=el&&el.closest?el.closest('section[data-tab]'):null;return sec?sec.getAttribute('data-tab'):null;}
 var cur=null;
-function show(tab,target,focus){if(!tab)return;cur=tab;
+function show(tab,target,focus){if(!tab)return;var initial=cur===null;cur=tab;
 document.querySelectorAll('section[data-tab]').forEach(function(sec){if(sec.getAttribute('data-tab')===tab)sec.removeAttribute('hidden');else sec.setAttribute('hidden','until-found');});
 if(wk)wk.hidden=tab!=='overview';
 tabs.forEach(function(a){if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
-var act=root.querySelector('[aria-current="true"]');if(act&&root.scrollWidth>root.clientWidth){root.scrollLeft=Math.max(0,act.offsetLeft-root.offsetLeft-16);}
+var act=root.querySelector('[aria-current="true"]');if(act&&!(initial&&act===tabs[0])&&root.scrollWidth>root.clientWidth){root.scrollLeft=Math.max(0,act.offsetLeft-root.offsetLeft-16);}
 var top=tab==='overview'&&(!target||target==='overview');
 var el=top?(page.querySelector('.head')||document.getElementById('overview')):(document.getElementById(target||tab)||document.getElementById(tab));
 if(target===undefined)return;
@@ -667,7 +668,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 document.querySelectorAll('section[data-tab]').forEach(function(sec){sec.addEventListener('beforematch',function(){var t=sec.getAttribute('data-tab');history.replaceState(null,'','#'+t);show(t);});});
 window.addEventListener('popstate',function(){var h=decodeURIComponent(location.hash.slice(1));show(tabOf(h)||'overview',h||undefined);});
 var h0=decodeURIComponent(location.hash.slice(1));var t0=tabOf(h0);
-if(t0&&h0){show(t0,h0);requestAnimationFrame(function(){var el=document.getElementById(h0);if(el)el.scrollIntoView({block:'start'});});}else show('overview');})();
+if(t0&&h0){measure();show(t0,h0);requestAnimationFrame(function(){var el=document.getElementById(h0);if(el)el.scrollIntoView({block:'start'});});}else show('overview');})();
 /* Keep explanatory tooltips readable and inside the viewport when focused or hovered. */
 function placeInfo(button){var tip=button.querySelector('.tip');if(!tip||getComputedStyle(tip).display==='none')return;var box=button.getBoundingClientRect();if(box.bottom<=0||box.top>=window.innerHeight||box.right<=0||box.left>=window.innerWidth){button.classList.add('dismissed');return;}var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(window.innerWidth-w-12,box.left+box.width/2-w/2))+'px';var below=box.bottom+8;tip.style.top=(below+h<=window.innerHeight-12?below:Math.max(12,box.top-h-8))+'px';}
 ['focusin','pointerover'].forEach(function(type){document.addEventListener(type,function(e){var button=e.target.closest&&e.target.closest('.info');if(!button)return;if(type==='pointerover'){clearTimeout(button.infoLeaveTimer);button.classList.add('hovering');}if(type==='focusin'||!e.relatedTarget||!button.contains(e.relatedTarget))button.classList.remove('dismissed');placeInfo(button);});});
