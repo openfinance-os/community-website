@@ -4,10 +4,9 @@
 # value. Each rule below detaches both cache headers before setting its own
 # policy. Cloudflare does not cache HTML (or XML/JSON) from Cache-Control
 # alone — see the cache rules documented in the pull request. Nothing purges
-# the edge on deploy, so the HTML window is kept short: five minutes fresh
-# plus one minute stale. A day of stale-while-revalidate served yesterday's
-# header on rarely visited pages after a navigation change. Hashed /_astro
-# and /fonts files are default-cached extensions, so their headers are enough.
+# the edge on deploy, and a new deploy removes the old hashed files at once.
+# A stored page would then point at stylesheets that no longer exist, so the
+# edge checks every page with Pages before serving it (max-age=0).
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -16,14 +15,16 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buttondown.com; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
-  Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=60
+  Cloudflare-CDN-Cache-Control: public, max-age=0, must-revalidate
 
 # Content-hashed build assets. The filename changes when the bytes change.
+# No Cloudflare-CDN-Cache-Control here: it outranks the `no-store` that Pages
+# puts on a 404, so a file requested seconds before a deploy finishes was
+# stored as "not found". Cache-Control alone still keeps real files for a year.
 /_astro/*
   ! Cache-Control
   ! Cloudflare-CDN-Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-  Cloudflare-CDN-Cache-Control: public, max-age=31536000
 
 # Self-hosted fonts. Filenames are stable and the files are not personalized.
 /fonts/*
