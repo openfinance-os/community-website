@@ -2,67 +2,74 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Homepage', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'load' });
   });
 
-  test('should load successfully with correct title', async ({ page }) => {
-    await expect(page).toHaveTitle(/Open Finance OS|Open Finance/i);
+  test('opens with one heading, a header and a footer', async ({ page }) => {
+    await expect(page).toHaveTitle(/Open Finance OS/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open finance. In full view.');
+    await expect(page.locator('header.header')).toBeVisible();
+    await expect(page.locator('footer.footer')).toBeVisible();
+    for (const name of ['Where', 'When', 'Who']) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
   });
 
-  test('should display the hero section', async ({ page }) => {
-    // Check for hero content
-    const heroSection = page.locator('section').first();
-    await expect(heroSection).toBeVisible();
-
-    // Should have main heading
-    const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toBeVisible();
+  test('the map moves through the years and comes back to today', async ({ page }) => {
+    const map = page.locator('[data-where]');
+    const lit = map.locator('.mk[data-on="open"]');
+    await expect(map.locator('.mk')).toHaveCount(12);
+    const today = await lit.count();
+    expect(today).toBeGreaterThan(5);
+    const slider = page.getByLabel('Date on the map');
+    await slider.fill('2016');
+    await expect(lit).toHaveCount(0);
+    await expect(map.locator('[data-say]')).toContainText('None of these countries');
+    await slider.fill('2018.5');
+    await expect(lit).toHaveCount(1);
+    await expect(map.locator('[data-year]')).toHaveText('2018');
+    await expect(map.locator('[data-s]')).toHaveAttribute('href', /^https:/);
+    await page.getByRole('button', { name: 'Play the years' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(lit).toHaveCount(today, { timeout: 15_000 });
+    await expect(page.getByRole('button', { name: 'Play the years' })).toBeVisible();
   });
 
-  test('should display ecosystem statistics', async ({ page }) => {
-    // Check for stat elements - the page shows participant counts
-    const statsSection = page.locator('[class*="stats"], [class*="observatory"]');
-    await expect(statsSection.first()).toBeVisible();
+  test('links to the UAE edition', async ({ page }) => {
+    await page.getByRole('link', { name: 'Open the UAE edition' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open finance in the UAE');
   });
 
-  test('should display quick links section', async ({ page }) => {
-    // Check for the quick links section (target h2 in main content, not footer h3)
-    const quickLinksHeading = page.locator('main').getByRole('heading', { name: /Quick Links/i });
-    await expect(quickLinksHeading).toBeVisible();
-
-    // Should have at least 3 quick link cards
-    const quickLinkCards = page.locator('.quick-link-card, [class*="quick-link"]');
-    const count = await quickLinkCards.count();
-    expect(count).toBeGreaterThanOrEqual(3);
+  test('a calendar mark shows its date, text and source', async ({ page }) => {
+    const mark = page.locator('.row', { hasText: 'Registrations' }).locator('.mark').first();
+    await mark.click();
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.mark[aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-read] b')).toHaveText('Registrations.');
+    await expect(page.locator('[data-read] a')).toHaveAttribute('href', /^\//);
   });
 
-  test('should have working navigation links', async ({ page }) => {
-    // Check for main navigation
-    const navLinks = page.locator('nav a, header a');
-    const count = await navLinks.count();
-    expect(count).toBeGreaterThan(0);
+  test('the directory can be searched and filtered', async ({ page }) => {
+    const rows = page.locator('.names li:visible');
+    const all = await rows.count();
+    expect(all).toBeGreaterThan(20);
+    await page.getByRole('button', { name: /^Payments/ }).click();
+    const paying = await rows.count();
+    expect(paying).toBeLessThan(all);
+    await expect(page.locator('#hits')).toHaveText(`Showing ${paying} of ${all}.`);
+    await page.getByRole('button', { name: /^Payments/ }).click();
+    await page.getByLabel('Bank, insurer or TPP').fill('mashreq');
+    await expect(rows).toHaveCount(1);
+    await page.getByLabel('Bank, insurer or TPP').fill('zzzz');
+    await expect(page.locator('#hits')).toHaveText('No registration matches.');
+    await page.getByLabel('Bank, insurer or TPP').fill('mashreq');
+    await rows.first().getByRole('link').click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Mashreq');
   });
 
-  test('should be accessible with no major violations', async ({ page }) => {
-    // Basic accessibility checks
-    // Check for main landmark
-    const main = page.locator('main');
-    await expect(main).toBeVisible();
-
-    // Check page has heading structure
-    const h1 = page.getByRole('heading', { level: 1 });
-    await expect(h1).toBeVisible();
-  });
-
-  test('should display header with logo/brand', async ({ page }) => {
-    // Target main site header specifically (class="header"), not card-headers
-    const header = page.locator('header.header');
-    await expect(header).toBeVisible();
-  });
-
-  test('should display footer', async ({ page }) => {
-    // Target main site footer specifically (class="footer"), not card-footers
-    const footer = page.locator('footer.footer');
-    await expect(footer).toBeVisible();
+  test('lists Brazil and Australia as the next editions', async ({ page }) => {
+    await expect(page.locator('#next-editions h3')).toHaveText(['Brazil', 'Australia']);
+    await page.getByRole('link', { name: 'How an edition opens' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Country editions');
   });
 });

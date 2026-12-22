@@ -1,503 +1,199 @@
 ---
+import { getCollection } from 'astro:content';
 import PageLayout from '@layouts/PageLayout.astro';
-import Hero from '@components/home/Hero.astro';
-import ArcadeStrip from '@components/home/ArcadeStrip.astro';
-import OpenCircuit from '@components/home/OpenCircuit.astro';
-import StartingPoints from '@components/home/StartingPoints.astro';
-import DeadlineCallout from '@components/learn/DeadlineCallout.astro';
-import WorkedExample from '@components/home/WorkedExample.astro';
-import SandboxTeaser from '@components/home/SandboxTeaser.astro';
 import BackOfficeTeaser from '@components/home/BackOfficeTeaser.astro';
-import ObservatoryPreview from '@components/home/ObservatoryPreview.astro';
-import EcosystemRecord from '@components/home/EcosystemRecord.astro';
-import LatestNews from '@components/home/LatestNews.astro';
-import WatchBriefing from '@components/home/WatchBriefing.astro';
-import NewsletterSignup from '@components/common/NewsletterSignup.astro';
-import SlackJoin from '@components/common/SlackJoin.astro';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
-import type { ObservatorySnapshot } from '@lib/types';
-// Import observatory data
+import ArcadeStrip from '@components/home/ArcadeStrip.astro';
+import SandboxTeaser from '@components/home/SandboxTeaser.astro';
+import MarketWhere from '@components/home/MarketWhere.astro';
+import MarketCalendar from '@components/home/MarketCalendar.astro';
+import MarketDirectory from '@components/home/MarketDirectory.astro';
+import HomeTail from '@components/home/HomeTail.astro';
+import { newsCountries } from '@lib/news-country';
 import snapshot from '../../data/observatory/snapshots/latest.json';
-import history from '../../data/observatory/history.json';
-import { heroActivity, heroDirectoryStats } from '@lib/hero-stats';
-import watchPayload from '../../data/watch/payload.json';
 
-// Handle both old flat format and new dual-environment format
-const isDualFormat = 'production' in snapshot;
-const productionData = (isDualFormat
-  ? snapshot.production
-  : snapshot) as unknown as ObservatorySnapshot;
-const sandboxData = (isDualFormat
-  ? snapshot.sandbox
-  : null) as unknown as ObservatorySnapshot | null;
-const crossEnvironment = isDualFormat ? snapshot.crossEnvironment : null;
-
-const { summary, timestamp, participants } = productionData;
-const { totalParticipants, liveInProduction, apiFamilies } = summary;
-
-// Calculate API family coverage - count participants supporting each API family
-const apiFamilyCoverage: Record<string, number> = {};
-for (const family of apiFamilies || []) {
-  apiFamilyCoverage[family] = participants.filter((p) => p.apiFamilies?.includes(family)).length;
-}
-
-// Calculate ecosystem engagement stats
-const ecosystemStats = {
-  // Total unique participants across both environments
-  totalUnique: crossEnvironment?.totalUniqueParticipants || totalParticipants,
-  // Production stats
-  production: {
-    registered: totalParticipants,
-    live: liveInProduction || 0,
-  },
-  // Sandbox stats
-  sandbox: {
-    registered: sandboxData?.summary?.totalParticipants || 0,
-    live: sandboxData?.summary?.liveInProduction || 0,
-  },
-  // Cross-environment breakdown
-  inBoth: crossEnvironment?.inBothEnvironments?.length || 0,
-  productionOnly: crossEnvironment?.productionOnly?.length || 0,
-  sandboxOnly: crossEnvironment?.sandboxOnly?.length || 0,
-  // API Family coverage
-  apiFamilies: apiFamilies || [],
-  apiFamilyCoverage,
-};
-
-const heroObservation = (data: ObservatorySnapshot, points: typeof history.productionHistory) => ({
-  registered: data.summary.totalParticipants,
-  apiFamilies: data.summary.apiFamilies || [],
-  observedAt: data.timestamp,
-  stats: heroDirectoryStats(points, {
-    registered: data.summary.totalParticipants,
-    withIssuer: data.summary.liveInProduction || 0,
-    observedAt: data.timestamp,
-    apiFamilies: data.summary.apiFamilies || [],
-    participants: data.participants,
-  }),
-});
-
-const quickLinks = [
-  {
-    title: 'New to Open Finance?',
-    description: 'Start with the basics — understand the UAE Open Finance framework.',
-    href: '/learn',
-    icon: 'book',
-  },
-  {
-    title: 'Sources & community references',
-    description:
-      'Official documentation and independent resources, with their roles clearly labelled.',
-    href: '/learn#resources',
-    icon: 'link',
-  },
-  {
-    title: 'Contribute on GitHub',
-    description: 'Help improve this community resource — all contributions welcome.',
-    href: 'https://github.com/openfinance-os',
-    icon: 'github',
-    external: true,
-  },
-];
-
-const icons: Record<string, string> = {
-  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-  link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
-  github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>`,
-};
+const news = (await getCollection('news'))
+  .filter((entry) => newsCountries(entry.data.country).includes('AE'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map(({ id, data }) => ({
+    title: data.title,
+    date: data.date,
+    href: data.external && data.source ? data.source : `/news/${id}`,
+  }))
+  .slice(0, 3);
 ---
 
 <PageLayout
   title="UAE Open Finance community"
-  description="The community home for UAE Open Finance and Open Banking. Daily ecosystem observations, developer resources, API guides, and community collaboration for the UAE financial services industry."
-  lastUpdated={timestamp}
+  description="The independent record of UAE Open Finance: where it runs, when it changes and who takes part, with a source and date for every fact. Other countries follow as their own editions."
+  lastUpdated={snapshot.production.timestamp}
 >
-  <Hero
-    production={heroObservation(productionData, history.productionHistory)}
-    sandbox={sandboxData ? heroObservation(sandboxData, history.sandboxHistory) : null}
-    activity={heroActivity(watchPayload)}
-  />
-  <ArcadeStrip />
-  <StartingPoints />
-  <LatestNews limit={4} />
-  <DeadlineCallout placement="home" />
-  <SandboxTeaser />
-  <OpenCircuit />
-  <WorkedExample />
-  <BackOfficeTeaser />
-
-  <ObservatoryPreview stats={ecosystemStats} />
-
-  <WatchBriefing />
-
-  <EcosystemRecord />
-
-  <section class="stay-loop" aria-labelledby="stay-loop-title">
-    <div class="stay-loop-inner">
-      <div class="stay-loop-copy">
-        <h2 id="stay-loop-title">Stay in the loop</h2>
-        <p>{NEWSLETTER_PITCH}</p>
-      </div>
-      <div class="stay-loop-actions">
-        <NewsletterSignup source={NEWSLETTER_SOURCES.home} variant="home" />
-        <SlackJoin placement={SLACK_JOIN_PLACEMENTS.home} label="Join the Slack" variant="button" />
-      </div>
-    </div>
-  </section>
-
-  <section class="quick-links-section">
-    <div class="container">
-      <h2 class="section-title">Quick Links</h2>
-      <div class="quick-links-grid">
-        {quickLinks.map((link) => (
-          <a
-            href={link.href}
-            class="quick-link-card"
-            target={link.external ? '_blank' : undefined}
-            rel={link.external ? 'noopener noreferrer' : undefined}
-          >
-            <div class="quick-link-icon" aria-hidden="true" set:html={icons[link.icon]} />
-            <div class="quick-link-content">
-              <h3 class="quick-link-title">
-                {link.title}
-                {link.external && (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    class="external-icon"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 17L17 7M17 7H7M17 7v10" />
-                  </svg>
-                )}
-              </h3>
-              <p class="quick-link-description">{link.description}</p>
-            </div>
-            <div class="quick-link-arrow" aria-hidden="true">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-  <section class="community-section" aria-labelledby="community-title">
-    <div class="community-band">
-      <div>
-        <h2 id="community-title">Better, together.</h2>
+  <section class="where" id="where" aria-labelledby="hero-title">
+    <div class="in">
+      <div class="top">
+        <h1 id="hero-title">Open finance. In full view.</h1>
         <p>
-          Open Finance OS belongs to its community. Share a perspective, improve a resource, or help
-          build the tools everyone can use.
+          The independent record of UAE Open Finance: where it runs, when it changes and who takes
+          part. The map shows how twelve countries got here. Each can become its own edition.
         </p>
       </div>
-      <a href="https://github.com/openfinance-os" target="_blank" rel="noopener noreferrer">
-        Contribute on GitHub <span aria-hidden="true">↗</span>
-      </a>
+      <h2 class="big">Where</h2>
+      <MarketWhere />
     </div>
-    <p class="operator-handoff">
-      Building or integrating on Al Tareq? Start with the{' '}
-      <a href="https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview" rel="noopener">
-        official documentation
-      </a>{' '}
-      for standards and onboarding guidance. The{' '}
-      <a href="https://nebras-open-finance.com/" rel="noopener">
-        Nebras community reference
-      </a>{' '}
-      offers independent technical context.
-    </p>
   </section>
+
+  <section class="when" id="when" aria-labelledby="when-title">
+    <div class="in">
+      <div class="bar">
+        <h2 class="big" id="when-title">
+          When
+        </h2>
+        <p>
+          Deadlines, new registrations, published APIs and standards releases, on one line. Each
+          links to its record.
+        </p>
+      </div>
+      <MarketCalendar />
+    </div>
+  </section>
+
+  <MarketDirectory />
+
+  <div class="gap"></div>
+  <SandboxTeaser />
+  <BackOfficeTeaser />
+  <ArcadeStrip />
+
+  <section class="also" aria-labelledby="also-title">
+    <h2 id="also-title">In the news</h2>
+    {news.map((item) => (
+      <article>
+        <p>
+          <time datetime={item.date.toISOString().slice(0, 10)}>
+            {item.date.toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              timeZone: 'UTC',
+            })}
+          </time>
+        </p>
+        <h3>
+          <a href={item.href}>{item.title}</a>
+        </h3>
+      </article>
+    ))}
+    <a class="more" href="/updates">
+      All news
+    </a>
+  </section>
+
+  <HomeTail />
 </PageLayout>
 
 <style>
-  .quick-links-section {
-    padding: var(--section-space) var(--section-gutter);
-    background: var(--color-surface);
-  }
-
-  .container {
+  .in,
+  .also {
     max-width: 1224px;
     margin: 0 auto;
-    padding-inline: 0;
   }
-
-  .section-title {
-    font-size: 2rem;
-    font-weight: 500;
-    color: var(--color-gray-900);
-    margin-bottom: var(--space-5);
-  }
-
-  .quick-links-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-
-  @media (min-width: 768px) {
-    .quick-links-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .quick-link-card {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-5) var(--space-6);
-    background: var(--color-card);
-    border: 1px solid var(--color-gray-200);
-    border-radius: var(--radius-xl);
-    text-decoration: none;
-    color: inherit;
-    transition:
-      border-color var(--transition-fast),
-      box-shadow var(--transition-fast),
-      transform var(--transition-fast);
-  }
-
-  .quick-link-card:hover {
-    border-color: var(--color-primary-300);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px) scale(1.01);
-    text-decoration: none;
-  }
-
-  .quick-link-card:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  .quick-link-icon {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-primary-50);
-    color: var(--color-primary-600);
-    border-radius: var(--radius-lg);
-  }
-
-  .quick-link-icon :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
-
-  .quick-link-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .quick-link-title {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-gray-900);
-    margin-bottom: var(--space-1);
-  }
-
-  .quick-link-card:hover .quick-link-title {
-    color: var(--color-primary-700);
-  }
-
-  .external-icon {
-    opacity: 0.5;
-    flex-shrink: 0;
-  }
-
-  .quick-link-description {
-    font-size: 0.875rem;
-    color: var(--color-gray-600);
-    line-height: 1.5;
-  }
-
-  .quick-link-arrow {
-    flex-shrink: 0;
-    color: var(--color-gray-300);
-    transition:
-      color var(--transition-fast),
-      transform var(--transition-fast);
-  }
-
-  .quick-link-card:hover .quick-link-arrow {
-    color: var(--color-primary-500);
-    transform: translateX(4px);
-  }
-
-  @media (max-width: 767px) {
-    .quick-link-arrow {
-      display: none;
-    }
-  }
-
-  /* Dark mode */
-  :global([data-theme='dark']) .quick-links-section {
-    background: var(--color-gray-100);
-  }
-
-  :global([data-theme='dark']) .section-title {
-    color: var(--color-gray-900);
-  }
-
-  :global([data-theme='dark']) .quick-link-card {
-    background: var(--color-soft);
-    border-color: var(--color-gray-300);
-  }
-
-  :global([data-theme='dark']) .quick-link-card:hover {
-    border-color: var(--color-brand-ink);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    transform: translateY(-2px) scale(1.01);
-  }
-
-  :global([data-theme='dark']) .quick-link-icon {
-    background: rgba(20, 184, 166, 0.15);
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .quick-link-title {
-    color: var(--color-gray-900);
-  }
-
-  :global([data-theme='dark']) .quick-link-card:hover .quick-link-title {
-    color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .quick-link-description {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .quick-link-arrow {
-    color: var(--color-text-secondary);
-  }
-
-  :global([data-theme='dark']) .quick-link-card:hover .quick-link-arrow {
-    color: var(--color-brand-ink);
-  }
-
-  .stay-loop {
-    padding: var(--band-space) var(--section-gutter);
-    background: var(--color-soft);
-    border-block: 1px solid var(--color-border);
-  }
-
-  .stay-loop-inner {
-    display: grid;
-    gap: var(--space-6);
-    max-width: 1224px;
-    margin: 0 auto;
-    align-items: end;
-  }
-
-  .stay-loop h2 {
-    color: var(--color-text);
-    font-size: clamp(1.5rem, 2.5vw, 2rem);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-  }
-
-  .stay-loop-copy p {
-    max-width: 36rem;
-    margin-top: var(--space-3);
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
-
-  .stay-loop-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
-  }
-
-  .stay-loop :global(.newsletter-signup--home) {
-    flex: 1 1 18rem;
-  }
-
-  @media (min-width: 900px) {
-    .stay-loop-inner {
-      grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.4fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .stay-loop :global(.slack-join--button) {
-      width: 100%;
-    }
-  }
-
-  .community-section {
-    max-width: 1272px;
-    margin: 0 auto;
-    padding: 0 var(--section-gutter) var(--section-space);
-  }
-  .community-band {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 40px;
+  .where {
     background: #0c3d3e;
     color: #f1f7f1;
-    border-radius: 12px;
-    padding: 35px 40px;
+    padding: 30px var(--section-gutter) 26px;
+    overflow: hidden;
   }
-  .community-band h2 {
-    font-size: 1.75rem;
+  .top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 12px 56px;
+    align-items: end;
+  }
+  h1 {
+    color: #f1f7f1;
+    font-size: clamp(1.9rem, 3.3vw, 2.75rem);
     font-weight: 500;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+  }
+  .top p {
+    color: #cfe3d9;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .big {
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+  }
+  .where .big {
     color: #f1f7f1;
-    margin-bottom: 9px;
+    margin: 18px 0 -56px;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
   }
-  .community-band p {
-    max-width: 600px;
-    font-size: 0.9375rem;
-    color: #bfd2c7;
-    line-height: 1.7;
+  .when {
+    padding: 44px var(--section-gutter) 52px;
+    scroll-margin-top: 60px;
   }
-  .community-band a {
-    display: inline-flex;
-    align-items: center;
-    gap: 18px;
-    color: #f1f7f1;
-    font-size: 0.875rem;
-    flex-shrink: 0;
-    border-bottom: 1px solid #6e9181;
-    padding: 10px 0;
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 48px;
+    align-items: end;
+    margin-bottom: 24px;
   }
-  .operator-handoff {
-    margin: 20px 0 0;
+  .bar p {
     color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    line-height: 1.7;
+    font-size: 1.0625rem;
+    max-width: 34rem;
   }
-  .operator-handoff a {
+  .gap {
+    height: var(--section-space);
+  }
+  .also {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1fr 1fr auto;
+    gap: 24px 36px;
+    padding: 4px 0 var(--section-space);
+    align-items: start;
+  }
+  .also h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.04em;
+  }
+  .also article p {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+  .also h3 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .also h3 a {
+    color: inherit;
+  }
+  .more {
+    font-weight: 600;
+    font-size: 0.9375rem;
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
-  @media (max-width: 700px) {
-    .community-band {
-      padding: 28px 25px;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 20px;
+  @media (max-width: 1272px) {
+    .also {
+      margin-inline: var(--section-gutter);
+    }
+  }
+  @media (max-width: 900px) {
+    .top,
+    .bar,
+    .also {
+      grid-template-columns: 1fr;
+    }
+    .where .big {
+      margin: 20px 0 -8px;
     }
   }
 </style>

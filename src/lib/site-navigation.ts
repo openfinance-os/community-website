@@ -95,6 +95,12 @@ export const learnMenu: DataMenuGroup[] = [
         description: 'UK, EU and GCC frameworks beside the UAE',
       },
       {
+        label: 'Country editions',
+        icon: 'flag',
+        href: '/markets',
+        description: 'The UAE today, then Brazil and Australia',
+      },
+      {
         label: 'Agentic access',
         icon: 'exchange',
         href: '/learn/agentic',
@@ -194,7 +200,7 @@ export const siteNavigation: SiteNavItem[] = [
     href: '/learn',
     id: 'learn',
     icon: 'book-open',
-    sections: ['/global'],
+    sections: ['/global', '/markets'],
     menu: learnMenu,
   },
   {

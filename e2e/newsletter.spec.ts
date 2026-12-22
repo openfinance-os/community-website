@@ -142,10 +142,10 @@ test('homepage strip and nav expose the newsletter and Slack invite', async ({ p
   await page.goto('/');
   const slackUrl =
     'https://join.slack.com/t/openfinance-os/shared_invite/zt-4f6yrsi0w-qPd32ve~7Czekf0BWJRgLQ';
-  await expect(page.getByRole('heading', { name: 'Stay in the loop' })).toBeVisible();
-  await expect(
-    page.locator('.stay-loop form[data-newsletter-signup] input[name="tag"]')
-  ).toHaveValue('home');
+  await expect(page.getByRole('heading', { name: 'One email a week' })).toBeVisible();
+  await expect(page.locator('main form[data-newsletter-signup] input[name="tag"]')).toHaveValue(
+    'home'
+  );
   const homeSlack = page.locator('a[data-slack-join="home"]');
   await expect(homeSlack).toHaveAttribute('href', slackUrl);
   await expect(homeSlack).toHaveText(/Join the Slack/);

@@ -1,0 +1,84 @@
+---
+/** The homepage's last part: the next country editions and the newsletter. */
+import NewsletterSignup from '@components/common/NewsletterSignup.astro';
+import SlackJoin from '@components/common/SlackJoin.astro';
+import NextEditions from '@components/markets/NextEditions.astro';
+import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
+---
+
+<section class="edition" id="next-editions" aria-labelledby="edition">
+  <div class="in">
+    <div>
+      <h2 id="edition">Next editions</h2>
+      <p>
+        The UAE is the first country we cover in full. Others follow one at a time, each once its
+        facts come from official sources, its data is live and someone looks after it.
+      </p>
+      <a class="btn" href="/markets">
+        How an edition opens
+      </a>
+    </div>
+    <NextEditions />
+  </div>
+</section>
+<section class="last">
+  <div class="in">
+    <div>
+      <h2>One email a week</h2>
+      <p>{NEWSLETTER_PITCH}</p>
+    </div>
+    <div>
+      <NewsletterSignup source={NEWSLETTER_SOURCES.home} variant="home" />
+      <p class="slack">
+        Or <SlackJoin placement={SLACK_JOIN_PLACEMENTS.home} label="Join the Slack" /> and talk to
+        people who build it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edition {
+    scroll-margin-top: 60px;
+    background: var(--color-soft);
+    padding: var(--band-space) var(--section-gutter);
+  }
+  .last {
+    padding: var(--band-space) var(--section-gutter) calc(var(--band-space) + 12px);
+  }
+  .in {
+    max-width: 1224px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 72px;
+    align-items: start;
+  }
+  .edition .in {
+    align-items: center;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    letter-spacing: -0.04em;
+  }
+  p {
+    margin: 12px 0 18px;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+    max-width: 36rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 13px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--color-text);
+    color: var(--color-card);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  @media (max-width: 820px) {
+    .in {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+/** The world on its time line, then the open edition and the next ones. */
+import WorldTimeline from '@components/home/WorldTimeline.astro';
+import { isVisible } from '@lib/editions';
+import { nextEditions, shortDate, uaeMarket } from '@lib/markets';
+import { nextChange, TODAY } from '@lib/market-changes';
+import watch from '../../../data/watch/payload.json';
+
+const paid = `AED ${(watch.payActivity.lastFullVal / 1e6).toFixed(1)}m`;
+const paidMonth = new Date(`${watch.months.at(-1)}-01`).toLocaleDateString('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const next = nextEditions
+  .map((m) => (isVisible(m) ? `<a href="/markets/${m.slug}">${m.name}</a>` : m.name))
+  .join(', then ');
+const ahead = nextChange.date >= TODAY;
+---
+
+<WorldTimeline />
+<div class="editions">
+  <div class="card">
+    <div>
+      <h3>{uaeMarket.name}</h3>
+      <p>
+        {uaeMarket.framework}. {uaeMarket.model}.
+      </p>
+      <p class="go">
+        <a href="/markets/uae">Open the UAE edition</a>
+      </p>
+    </div>
+    <dl>
+      <div>
+        <dt>Production registrations</dt>
+        <dd>
+          <a href="#who">{uaeMarket.count.value}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Accepted payments, {paidMonth}</dt>
+        <dd>
+          <a href="/observatory/watch/">{paid}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>
+          {ahead ? 'Next' : 'Latest'}: {nextChange.short}
+        </dt>
+        <dd>
+          <a href="#when">{shortDate(nextChange.date)}</a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+  <p class="next">
+    Next editions: <Fragment set:html={next} />.{' '}
+    <a href="#next-editions">What has to be ready first</a>
+  </p>
+</div>
+
+<style>
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 20px 48px;
+    align-items: center;
+    padding: 20px 24px;
+    margin-top: 14px;
+    background: #124a4b;
+    border-radius: 10px;
+  }
+  h3 {
+    color: #f1f7f1;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #cfe3d9;
+    margin-top: 3px;
+  }
+  .go {
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  a,
+  .next :global(a) {
+    color: #f1f7f1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  a:focus-visible {
+    outline: 2px solid #f5c989;
+    outline-offset: 2px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 16px 28px;
+    margin: 0;
+  }
+  dt {
+    font-size: 0.875rem;
+    color: #cfe3d9;
+  }
+  dd {
+    margin: 4px 0 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  dd a {
+    text-decoration-thickness: 1px;
+    text-decoration-color: #6f9b97;
+  }
+  .next {
+    margin-top: 14px;
+  }
+  @media (max-width: 900px) {
+    .card,
+    dl {
+      grid-template-columns: 1fr;
+    }
+    dl > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+    dd {
+      font-size: 1.375rem;
+      margin: 0;
+    }
+  }
+</style>
