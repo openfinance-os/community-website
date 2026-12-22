@@ -18,9 +18,9 @@ Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Obse
 - **8 Oct** — ADNIC had additional API families first observed (collection coverage can change) (insurance)
 - **8 Oct** — HSBC had additional API families first observed (collection coverage can change) (atm)
 - **8 Oct** — LIVA had additional API families first observed (collection coverage can change) (insurance)
-- **8 Oct** — ADNIC had resource declarations change (observation, not deployment evidence) (Before: none recorded. After: insurance v2.1; certification=Self-Certified; complete=false.)
-- **8 Oct** — HSBC had resource declarations change (observation, not deployment evidence) (Before: accounts v2.0; certification=Self-Certified; complete=false | accounts v2.1; certification=Self-Certified; complete=false | cop v2.1; certification=Self-Certified; complete=true | payments v2.0; certification=Self-Certified; complete=false | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=false. After: accounts v2.0; certification=Self-Certified; complete=false | accounts v2.1; certification=Self-Certified; complete=false | atm v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.0; certification=Self-Certified; complete=false | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=false.)
-- **8 Oct** — LIVA had resource declarations change (observation, not deployment evidence) (Before: none recorded. After: insurance v2.1; certification=Self-Certified; complete=false.)
+- **8 Oct** — ADNIC had resource declarations change (observation, not deployment evidence) (Insurance v2.1 added)
+- **8 Oct** — HSBC had resource declarations change (observation, not deployment evidence) (ATM v2.1 added)
+- **8 Oct** — LIVA had resource declarations change (observation, not deployment evidence) (Insurance v2.1 added)
 
 ## Ecosystem activity
 

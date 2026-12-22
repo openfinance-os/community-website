@@ -13,7 +13,7 @@ A community-owned website providing visibility into the UAE Open Finance ecosyst
 
 Open Finance OS.org is a grassroots initiative that provides:
 
-- **Observatory** — Real-time dashboard showing ecosystem participants, roles, and API coverage
+- **Observatory** — Daily snapshots of the public directory, showing ecosystem participants, roles, and API coverage
 - **Ecosystem Watch** — Independent weekly monitor of volumes, standards changes, and CBUAE release compliance ([/observatory/watch/](https://openfinance-os.org/observatory/watch/), see [tools/watch/README.md](tools/watch/README.md))
 - **News** — Community-curated updates about UAE Open Finance
 - **Learn** — Resources for developers, fintechs, and banks
@@ -86,8 +86,9 @@ npm run collect
 
 ## News Curation
 
-A daily workflow (`.github/workflows/news-curation.yml`) runs `scripts/curate-news.ts`, which
-pulls candidate stories from RSS and Google News search feeds, the Nebras news page, the CBUAE
+The daily run was switched off on 24 November 2026. The workflow
+(`.github/workflows/news-curation.yml`) can still be started by hand. It runs
+`scripts/curate-news.ts`, which pulls candidate stories from RSS and Google News search feeds, the Nebras news page, the CBUAE
 homepage (plus NewsAPI when a key is set), scores them, and keeps only items that clear a
 confidence gate for open finance, open banking, and the UAE programme (CBUAE Open Finance,
 Nebras, Al Tareq). Accepted stories are summarised with Claude (`ANTHROPIC_MODEL`, default
@@ -162,7 +163,7 @@ We welcome contributions! See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidel
 
 ## Tech Stack
 
-- **Framework:** [Astro 7.3](https://astro.build)
+- **Framework:** [Astro 7.4](https://astro.build)
 - **Styling:** CSS with custom properties
 - **Fonts:** DM Sans, JetBrains Mono
 - **Hosting:** Cloudflare Pages

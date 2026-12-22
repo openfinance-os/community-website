@@ -36,9 +36,9 @@ const {
   robots,
   breadcrumbCurrent,
 } = Astro.props;
-// Site chrome stays English. Arabic editions set the language and direction on
-// the main content only, so the header and footer keep their layout.
-const lang = pageLang(Astro.url.pathname);
+// Arabic editions set the page language and direction in BaseLayout. Site chrome
+// stays English, so the header and footer opt back out and keep their layout.
+const chrome = pageLang(Astro.url.pathname) === 'ar' ? ({ lang: 'en', dir: 'ltr' } as const) : {};
 ---
 
 <BaseLayout
@@ -55,21 +55,20 @@ const lang = pageLang(Astro.url.pathname);
   robots={robots}
   breadcrumbCurrent={breadcrumbCurrent}
 >
-  <a href="#main-content" class="skip-link">
+  <a href="#main-content" class="skip-link" {...chrome}>
     Skip to main content
   </a>
   <div class="page-wrapper">
-    <Header />
-    <main
-      id="main-content"
-      class="main-content"
-      lang={lang === 'ar' ? 'ar' : undefined}
-      dir={lang === 'ar' ? 'rtl' : undefined}
-    >
+    <div class="chrome" {...chrome}>
+      <Header />
+    </div>
+    <main id="main-content" class="main-content">
       <LanguageSwitch />
       <slot />
     </main>
-    <Footer lastUpdated={lastUpdated} />
+    <div class="chrome" {...chrome}>
+      <Footer lastUpdated={lastUpdated} />
+    </div>
   </div>
 </BaseLayout>
 
@@ -101,6 +100,11 @@ const lang = pageLang(Astro.url.pathname);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+  }
+
+  /* Carries the language only. No box, so the sticky header still sticks to the page. */
+  .chrome {
+    display: contents;
   }
 
   .main-content {

@@ -5,6 +5,8 @@ import {
   getRecentEvents,
   getTrackingSince,
   type SnapshotLike,
+  nameEvents,
+  findGaps,
 } from '../registry-changelog';
 
 const D = '2026-01-15';
@@ -115,5 +117,36 @@ describe('getRegistryChangelog (real snapshot corpus)', () => {
 
   it('getRecentEvents(3650) returns the full record', () => {
     expect(getRecentEvents(3650).length).toBe(getRegistryChangelog().length);
+  });
+});
+
+describe('nameEvents', () => {
+  const event = (participantId: string, name: string) => ({
+    date: '2026-12-10',
+    type: 'joined' as const,
+    participantId,
+    name,
+  });
+
+  it('replaces a dash with the newest known name for the same registration', () => {
+    const names = nameEvents(
+      [event('a', 'Old name'), event('a', 'New name'), event('a', '—'), event('b', '—')],
+      { b: 'Mapped name' }
+    ).map((e) => e.name);
+    expect(names).toEqual(['Old name', 'New name', 'New name', 'Mapped name']);
+  });
+
+  it('says so when no name is on record', () => {
+    expect(nameEvents([event('c', '—')])[0].name).toBe('Unnamed registration');
+  });
+});
+
+describe('findGaps', () => {
+  it('lists the missing days between snapshots, inclusive', () => {
+    expect(findGaps(['2026-02-27', '2026-02-28', '2026-03-03', '2026-03-05'])).toEqual([
+      { from: '2026-03-01', to: '2026-03-02', days: 2 },
+      { from: '2026-03-04', to: '2026-03-04', days: 1 },
+    ]);
+    expect(findGaps(['2026-02-27'])).toEqual([]);
   });
 });

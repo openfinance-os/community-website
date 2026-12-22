@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pngSize } from '../png-size';
-import { V22_DEADLINE, v22StructuredData } from '../v22-deadline';
+import {
+  countV22,
+  deadlinePassed,
+  v22Copy,
+  V22_DEADLINE,
+  v22StructuredData,
+} from '../v22-deadline';
 
 const ALLOWED_TOKENS = [
   'Tier-1',
@@ -52,6 +58,39 @@ describe('V2.2 deadline explainer facts', () => {
     const hits: string[] = [];
     walkStrings(V22_DEADLINE, 'copy', hits);
     expect(hits).toEqual([]);
+  });
+
+  it('changes tense once 31 December is over in the UAE', () => {
+    expect(deadlinePassed(new Date('2026-12-31T19:59:00Z'))).toBe(false);
+    expect(deadlinePassed(new Date('2026-12-31T20:00:00Z'))).toBe(true);
+
+    const registry = { observedAt: '2027-01-01T06:00:00Z', registrations: 60, withV22: 0 };
+    expect(v22Copy(new Date('2026-12-22T00:00:00Z'), registry)).toBe(V22_DEADLINE);
+
+    const after = v22Copy(new Date('2027-01-02T00:00:00Z'), registry);
+    const hits: string[] = [];
+    // The dated directory count is the one figure that is not from the roadmap.
+    walkStrings(
+      JSON.parse(
+        JSON.stringify(after).replaceAll('On 1 January 2027, 0 of 60', 'On that day, some of the')
+      ),
+      'after',
+      hits
+    );
+    expect(hits).toEqual([]);
+    const text = JSON.stringify(after);
+    expect(text).toContain('0 of 60');
+    expect(text).not.toMatch(/must have released|still TBC|must ship|already names/);
+    expect(after.description.length).toBeLessThanOrEqual(170);
+  });
+
+  it('counts registrations that list V2.2, not V2.1 or V2.20', () => {
+    const listing = (...versions: string[]) => ({
+      apiResources: versions.map((version) => ({ version })),
+    });
+    expect(
+      countV22([listing('2.1', '2.2'), listing('v2.2-rc2'), listing('2.1'), listing('2.20'), {}])
+    ).toBe(2);
   });
 
   it('keeps the social-card lines identical to the page title', () => {

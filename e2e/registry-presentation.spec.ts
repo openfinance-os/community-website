@@ -62,6 +62,7 @@ for (const theme of ['light', 'dark'] as const) {
     const hsbc = page.locator('.registry-event[data-event-type="resource_changed"]').filter({
       has: page.getByRole('button', { name: /View change for HSBC, observed 8 October 2026/ }),
     });
+    await page.locator('summary', { hasText: 'October 2026' }).click();
     await expect(hsbc.locator('.event-description')).toContainText('ATM v2.1 added.');
     await expectPopup(page, hsbc, findEvent(dataset, 'HSBC', '2026-10-08'));
 
@@ -134,6 +135,7 @@ test('change details remain available without JavaScript', async ({ browser, bas
   try {
     const page = await context.newPage();
     await page.goto('/observatory/');
+    await page.locator('summary', { hasText: 'October 2026' }).click();
     await page
       .getByRole('button', { name: /View change for HSBC, observed 8 October 2026/ })
       .click();

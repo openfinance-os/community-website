@@ -1,7 +1,7 @@
 ---
 /**
  * Registry changelog — the full record of production-registry changes,
- * grouped by month, derived from the daily snapshots.
+ * grouped by month, derived from the daily snapshots. The newest month is open.
  * Rendered on /observatory (anchor #changelog).
  */
 import {
@@ -51,9 +51,14 @@ for (const e of all) {
     <p class="changelog-empty">No registry changes recorded yet.</p>
   ) : (
     <div class="changelog-groups">
-      {groups.map((g) => (
-        <div class="changelog-group">
-          <h3 class="group-label">{g.label}</h3>
+      {groups.map((g, index) => (
+        <details class="changelog-group" open={index === 0}>
+          <summary class="group-label">
+            <h3>{g.label}</h3>
+            <span>
+              {g.events.length} {g.events.length === 1 ? 'change' : 'changes'}
+            </span>
+          </summary>
           <ol class="group-events">
             {g.events.map((e, index) => (
               <li class="cl-entry">
@@ -61,7 +66,7 @@ for (const e of all) {
               </li>
             ))}
           </ol>
-        </div>
+        </details>
       ))}
     </div>
   )}
@@ -99,9 +104,18 @@ for (const e of all) {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-2);
+  }
+  .group-label h3 {
+    display: inline;
+    margin: 0 var(--space-2) 0 0;
+    font: inherit;
+    color: var(--color-text);
   }
   .group-label {
+    min-height: 44px;
+    padding-top: var(--space-3);
+    cursor: pointer;
     font-family: var(--font-sans);
     font-size: 0.72rem;
     letter-spacing: 0.12em;

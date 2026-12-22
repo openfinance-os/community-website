@@ -1,21 +1,28 @@
 ---
-import { V22_DEADLINE } from '@lib/v22-deadline';
+import { countV22, v22Copy } from '@lib/v22-deadline';
+import { getObservatorySnapshot } from '@lib/observatory-data';
 
 interface Props {
   placement: 'home' | 'learn';
 }
 
 const { placement } = Astro.props;
+const { participants, timestamp } = getObservatorySnapshot('production');
+const copy = v22Copy(new Date(), {
+  observedAt: timestamp,
+  registrations: participants.length,
+  withV22: countV22(participants),
+});
 const titleId = `v22-callout-title-${placement}`;
 ---
 
 <section class:list={['v22-callout', `v22-callout--${placement}`]} aria-labelledby={titleId}>
   <div class="v22-callout-inner">
-    <p class="v22-kicker">{V22_DEADLINE.callout.kicker}</p>
-    <h2 id={titleId}>{V22_DEADLINE.title}</h2>
-    <p>{V22_DEADLINE.callout.body}</p>
-    <a href={V22_DEADLINE.path}>
-      {V22_DEADLINE.callout.action}
+    <p class="v22-kicker">{copy.callout.kicker}</p>
+    <h2 id={titleId}>{copy.title}</h2>
+    <p>{copy.callout.body}</p>
+    <a href={copy.path}>
+      {copy.callout.action}
       <span aria-hidden="true">→</span>
     </a>
   </div>

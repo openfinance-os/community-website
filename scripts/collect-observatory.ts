@@ -51,6 +51,25 @@ function getDisplayName(originalName: string): string {
   return nameMappings[originalName] || originalName;
 }
 
+/** The registry's own name, or undefined when it is blank or only punctuation such as "—". */
+export function registeredName(name: string | null | undefined): string | undefined {
+  const trimmed = name?.trim();
+  return trimmed && /[\p{L}\p{N}]/u.test(trimmed) ? trimmed : undefined;
+}
+
+/** A larger fall than this between two observations is more likely a bad response than real. */
+export const MAX_DROP_PERCENT = 20;
+
+/** Why a snapshot must not be saved over the previous one, or null when it can be. */
+export function snapshotProblem(previousCount: number, currentCount: number): string | null {
+  if (currentCount === 0) return 'the directory returned no participants';
+  if (previousCount === 0) return null;
+  const dropPercent = ((previousCount - currentCount) / previousCount) * 100;
+  return dropPercent > MAX_DROP_PERCENT
+    ? `the participant count fell by ${dropPercent.toFixed(1)}% (${previousCount} to ${currentCount})`
+    : null;
+}
+
 export function transformParticipant(raw: RawParticipant): TransformedParticipant {
   // Extract active roles
   const roles = raw.OrgDomainRoleClaims.filter((claim) => claim.Status === 'Active')
@@ -106,12 +125,16 @@ export function transformParticipant(raw: RawParticipant): TransformedParticipan
     supportsRedirect,
   };
 
-  const displayName = getDisplayName(raw.OrganisationName);
+  const name =
+    registeredName(raw.OrganisationName) ??
+    nameMappings[raw.OrganisationId] ??
+    `Unnamed registration ${raw.RegistrationNumber}`;
+  const displayName = getDisplayName(name);
 
   return {
     id: raw.OrganisationId,
     name: displayName,
-    legalName: raw.LegalEntityName,
+    legalName: registeredName(raw.LegalEntityName) ?? name,
     shortName: displayName,
     status: raw.Status,
     roles: roles.sort(),
@@ -135,7 +158,7 @@ function transformRole(raw: RawRole): TransformedParticipant {
     .filter((role, index, arr) => arr.indexOf(role) === index);
 
   // Use RegisteredName, falling back to ID-based lookup in name mappings
-  const rawName = raw.RegisteredName || nameMappings[raw.OrganisationId];
+  const rawName = registeredName(raw.RegisteredName) ?? nameMappings[raw.OrganisationId];
   const displayName = getDisplayName(rawName);
 
   return {
@@ -215,12 +238,12 @@ function mergeParticipantsAndRoles(
       continue;
     }
     // Skip entries with no registered name AND no ID-based name mapping
-    if (!role.RegisteredName?.trim() && !nameMappings[role.OrganisationId]) {
+    if (!registeredName(role.RegisteredName) && !nameMappings[role.OrganisationId]) {
       unnamedCount++;
       continue;
     }
     // Skip excluded test orgs
-    const resolvedName = role.RegisteredName || nameMappings[role.OrganisationId];
+    const resolvedName = registeredName(role.RegisteredName) ?? nameMappings[role.OrganisationId];
     if (shouldExclude(resolvedName)) {
       excludedCount++;
       continue;
@@ -528,28 +551,15 @@ function createEmptyHistory(): HistoricalTrends {
 function writeSnapshot(
   snapshot: ObservatorySnapshot,
   environment: Environment,
-  isDryRun: boolean
+  isDryRun: boolean,
+  acceptDrop: boolean
 ): void {
   const envDir = join(DATA_DIR, environment);
 
-  // Validate: do not write empty snapshots
-  if (snapshot.participants.length === 0) {
-    console.warn(`WARNING: Skipping write for ${environment} - snapshot has 0 participants`);
-    return;
-  }
-
-  // Warn if participant count dropped significantly from previous snapshot
-  const previous = loadPreviousSnapshot(environment);
-  if (previous && previous.participants.length > 0) {
-    const dropPercent =
-      ((previous.participants.length - snapshot.participants.length) /
-        previous.participants.length) *
-      100;
-    if (dropPercent > 20) {
-      console.warn(
-        `WARNING: ${environment} participant count dropped by ${dropPercent.toFixed(1)}% (${previous.participants.length} → ${snapshot.participants.length})`
-      );
-    }
+  const previousCount = loadPreviousSnapshot(environment)?.participants.length ?? 0;
+  const problem = snapshotProblem(previousCount, snapshot.participants.length);
+  if (problem && (snapshot.participants.length === 0 || !acceptDrop)) {
+    throw new Error(`${environment} snapshot not saved: ${problem}`);
   }
 
   if (!isDryRun) {
@@ -584,11 +594,8 @@ function writeDualSnapshot(snapshot: DualEnvironmentSnapshot, isDryRun: boolean)
     const latestPath = join(DATA_DIR, 'latest.json');
     writeFileSync(latestPath, JSON.stringify(snapshot, null, 2));
     console.log(`Written: ${latestPath}`);
-
-    // Write dated combined snapshot
-    const datePath = join(DATA_DIR, `${snapshot.timestamp.split('T')[0]}.json`);
-    writeFileSync(datePath, JSON.stringify(snapshot, null, 2));
-    console.log(`Written: ${datePath}`);
+    // The dated record is production/<date>.json and sandbox/<date>.json. No dated
+    // combined file: it only repeated those two.
   } else {
     console.log(`[DRY RUN] Would write combined snapshot to latest.json`);
   }
@@ -624,10 +631,27 @@ function printSummary(snapshot: ObservatorySnapshot, environment: Environment): 
   }
 }
 
+function hasSnapshotsFor(date: Date): boolean {
+  const file = `${date.toISOString().slice(0, 10)}.json`;
+  return (['production', 'sandbox'] as const).every((environment) =>
+    existsSync(join(DATA_DIR, environment, file))
+  );
+}
+
 async function main() {
   const isDryRun = process.argv.includes('--dry-run');
   const productionOnly = process.argv.includes('--production-only');
   const sandboxOnly = process.argv.includes('--sandbox-only');
+  // Save a snapshot even though it lost more than MAX_DROP_PERCENT of participants.
+  // For a person who has checked that the drop is real.
+  const acceptDrop = process.argv.includes('--accept-drop');
+  const failed: Environment[] = [];
+
+  // The catch-up runs of the day pass this: nothing to do once both are saved.
+  if (process.argv.includes('--if-missing') && hasSnapshotsFor(new Date())) {
+    console.log("Today's production and sandbox snapshots are already saved.");
+    return;
+  }
 
   console.log('Open Finance OS Observatory Collector v2.1');
   console.log('=========================================');
@@ -659,14 +683,13 @@ async function main() {
         );
 
         const previousProduction = loadPreviousSnapshot('production');
-        productionSnapshot = createSnapshot(allParticipants, 'production', previousProduction);
-        printSummary(productionSnapshot, 'production');
-        writeSnapshot(productionSnapshot, 'production', isDryRun);
+        const snapshot = createSnapshot(allParticipants, 'production', previousProduction);
+        printSummary(snapshot, 'production');
+        writeSnapshot(snapshot, 'production', isDryRun, acceptDrop);
+        productionSnapshot = snapshot;
       } catch (error) {
-        console.error('Failed to fetch production data:', error);
-        if (productionOnly) {
-          process.exit(1);
-        }
+        console.error('Failed to collect production data:', error);
+        failed.push('production');
       }
     }
 
@@ -690,12 +713,13 @@ async function main() {
         );
 
         const previousSandbox = loadPreviousSnapshot('sandbox');
-        sandboxSnapshot = createSnapshot(allParticipants, 'sandbox', previousSandbox);
-        printSummary(sandboxSnapshot, 'sandbox');
-        writeSnapshot(sandboxSnapshot, 'sandbox', isDryRun);
+        const snapshot = createSnapshot(allParticipants, 'sandbox', previousSandbox);
+        printSummary(snapshot, 'sandbox');
+        writeSnapshot(snapshot, 'sandbox', isDryRun, acceptDrop);
+        sandboxSnapshot = snapshot;
       } catch (error) {
-        console.error('Failed to fetch sandbox data:', error);
-        console.log('Continuing with production data only...');
+        console.error('Failed to collect sandbox data:', error);
+        failed.push('sandbox');
       }
     }
 
@@ -738,6 +762,12 @@ async function main() {
       writeDualSnapshot(dualSnapshot, isDryRun);
     }
 
+    if (failed.length > 0) {
+      // What was collected is saved, but the run must not look healthy.
+      console.error(`\nCollection incomplete: no new ${failed.join(' or ')} snapshot was saved.`);
+      process.exitCode = 1;
+      return;
+    }
     console.log('\nCollection complete!');
   } catch (error) {
     console.error('Collection failed:', error);

@@ -16,8 +16,8 @@ Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Obse
 3 registry changes this week:
 
 - **13 Nov** — ADCB had additional API families first observed (collection coverage can change) (atm)
-- **13 Nov** — ADCB had resource declarations change (observation, not deployment evidence) (Before: accounts v2.1; certification=Self-Certified; complete=false | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=true. After: accounts v2.1; certification=Self-Certified; complete=false | atm v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=true.)
-- **12 Nov** — WIO Bank had resource declarations change (observation, not deployment evidence) (Before: accounts v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=true | products v2.1; certification=Self-Certified; complete=true. After: accounts v2.1; certification=Self-Certified; complete=true | accounts v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=true | products v2.1; certification=Self-Certified; complete=true | products v2.1; certification=Self-Certified; complete=true.)
+- **13 Nov** — ADCB had resource declarations change (observation, not deployment evidence) (ATM v2.1 added)
+- **12 Nov** — WIO Bank had resource declarations change (observation, not deployment evidence) (4 declarations changed: 4 added)
 
 ## Ecosystem activity
 

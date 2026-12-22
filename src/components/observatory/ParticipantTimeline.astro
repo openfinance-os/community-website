@@ -4,6 +4,7 @@ import {
   getTrackingSince,
   type ChangelogEventType,
 } from '@lib/registry-changelog';
+import { eventDetail } from '@lib/registry-event-presentation';
 interface Props {
   id: string;
   environment: 'production' | 'sandbox';
@@ -42,7 +43,7 @@ const dataset =
           <time datetime={event.date}>{event.date}</time>
           <div>
             <strong>{labels[event.type]}</strong>
-            {event.detail && <p>{event.detail}</p>}
+            {event.detail && <p>{eventDetail(event)}</p>}
           </div>
         </li>
       ))}

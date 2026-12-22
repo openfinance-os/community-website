@@ -3,6 +3,11 @@ import PageLayout from '@layouts/PageLayout.astro';
 import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
 import ObservatoryBand from '@components/observatory/ObservatoryBand.astro';
 import { roleLabels, taxonomySource } from '@lib/taxonomy';
+import { getSnapshotCount, getSnapshotGaps, getTrackingSince } from '@lib/registry-changelog';
+import { longDate } from '@lib/observatory-visuals';
+
+const gaps = getSnapshotGaps();
+const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
 ---
 
 <PageLayout
@@ -76,15 +81,33 @@ import { roleLabels, taxonomySource } from '@lib/taxonomy';
       <section class="content-section">
         <h2>Update Frequency</h2>
         <p>
-          Data is collected automatically once per day at <strong>06:00 UTC</strong> via a GitHub
-          Actions workflow. Each collection creates timestamped snapshots for both production and
-          sandbox environments.
+          Data is collected automatically once per day, from <strong>06:00 UTC</strong>, via a
+          GitHub Actions workflow. If that run fails or starts late, two later runs try again the
+          same day. Each collection creates timestamped snapshots for both production and sandbox
+          environments.
         </p>
         <p>
           Historical snapshots are preserved, enabling trend analysis and visualization of ecosystem
           growth over time. Milestones (such as new participant registrations) are automatically
           tracked.
         </p>
+        <h3 id="missing-days">Missing days</h3>
+        <p>
+          The production record holds {getSnapshotCount()} daily snapshots since{' '}
+          {longDate(getTrackingSince())}. {missingDays} days have none, because the collection
+          failed or did not run. The directory publishes only its current state, so a missed day
+          cannot be filled in later. A change that happened during a gap is dated to the first
+          snapshot after it.
+        </p>
+        <ul>
+          {gaps.map((gap) => (
+            <li>
+              {gap.days === 1
+                ? longDate(gap.from)
+                : `${longDate(gap.from)} to ${longDate(gap.to)} (${gap.days} days)`}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section class="content-section">

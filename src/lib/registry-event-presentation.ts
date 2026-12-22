@@ -15,6 +15,12 @@ export const registryEventLabels: Record<ChangelogEvent['type'], { label: string
     resource_changed: { label: 'Resource declarations changed', tone: 'neutral' },
   };
 
+/** An event's detail in readable form: resource changes as a summary, the rest as recorded. */
+export function eventDetail(event: Pick<ChangelogEvent, 'type' | 'detail'>): string | undefined {
+  if (event.type !== 'resource_changed' || !event.detail) return event.detail;
+  return resourceChangePresentation(event.detail)?.summary ?? 'Declarations updated.';
+}
+
 /** Presentation only: keep the changelog dataset and its raw declarations unchanged. */
 export function resourceChangePresentation(detail: string) {
   const match = /^Before: (.*?)\. After: (.*?)\.$/s.exec(detail);

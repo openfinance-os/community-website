@@ -28,6 +28,7 @@ import {
   getTrackingSince,
   type ChangelogEvent,
 } from '../src/lib/registry-changelog.js';
+import { eventDetail } from '../src/lib/registry-event-presentation.js';
 import { createFilePR } from './utils/github-pr-creator.js';
 
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -58,6 +59,13 @@ const eventVerb: Record<ChangelogEvent['type'], string> = {
     'no longer published an active authorization server with an issuer in our observations',
   left: 'left the registry',
 };
+
+/** One changelog event as a digest bullet. */
+export function digestLine(event: ChangelogEvent): string {
+  const text = eventDetail(event)?.replace(/\.$/, '');
+  const detail = text ? ` (${text})` : '';
+  return `- **${fmtDate(event.date)}** — ${event.name} ${eventVerb[event.type]}${detail}`;
+}
 
 export function buildDigest(): {
   slug: string;
@@ -104,8 +112,7 @@ export function buildDigest(): {
       `\n${events.length} registry ${events.length === 1 ? 'change' : 'changes'} this week:\n`
     );
     for (const e of events) {
-      const detail = e.detail ? ` (${e.detail})` : '';
-      registryLines.push(`- **${fmtDate(e.date)}** — ${e.name} ${eventVerb[e.type]}${detail}`);
+      registryLines.push(digestLine(e));
     }
   }
 

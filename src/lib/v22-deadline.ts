@@ -10,7 +10,7 @@ export const V22_DEADLINE = {
   description:
     'What the 31 Dec 2026 Tier-1 deadline and the 31 Mar 2027 public go-live mean for banks, insurers, TPPs and merchants in UAE Open Finance.',
   searchDescription:
-    'Tier-1 production release, public go-live after buddy testing, and a V2.2 publication date that is still TBC.',
+    'The Tier-1 production release date, the public go-live after buddy testing, and what the roadmap says about publication.',
   sourceUrl: 'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap',
   sourceLabel: 'Roadmap v3.0, published 25 March 2026',
   kicker: 'Learn / UAE Open Finance',
@@ -99,6 +99,108 @@ export const V22_DEADLINE = {
   ogSubtitle: 'Tier-1 public go-live, after buddy testing, is 31 March 2027.',
 } as const;
 
+/** What the public production directory listed on the day of the newest snapshot. */
+export interface V22Registry {
+  observedAt: string;
+  registrations: number;
+  withV22: number;
+}
+
+type Widen<T> = T extends string
+  ? string
+  : T extends readonly (infer Item)[]
+    ? readonly Widen<Item>[]
+    : { readonly [Key in keyof T]: Widen<T[Key]> };
+export type V22Copy = Widen<typeof V22_DEADLINE> & { registryNote?: string };
+
+/** Registrations that list at least one V2.2 resource, release candidates included. */
+export function countV22(
+  participants: Array<{ apiResources?: Array<{ version?: string }> }>
+): number {
+  return participants.filter((participant) =>
+    participant.apiResources?.some((resource) => /^v?2\.2(\D|$)/.test(resource.version ?? ''))
+  ).length;
+}
+
+/** True from 1 January 2027 in the UAE, once the last day of the deadline is over. */
+export function deadlinePassed(now: Date): boolean {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(now);
+  return day > '2026-12-31';
+}
+
+/**
+ * The page copy for the day the site is built. The site rebuilds with every
+ * directory snapshot, so the tense changes on its own when the deadline passes.
+ * The later copy says what the roadmap set and what the directory lists. It does
+ * not say whether any institution met or missed the date.
+ */
+export function v22Copy(now: Date, registry: V22Registry): V22Copy {
+  if (!deadlinePassed(now)) return V22_DEADLINE;
+  const observed = new Date(registry.observedAt).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return {
+    ...V22_DEADLINE,
+    description:
+      'The Tier-1 production deadline for V2.2 was 31 Dec 2026. What the roadmap set, what the public directory lists, and what 31 Mar 2027 means.',
+    lead: 'The roadmap set 31 December 2026 as the day Tier-1 banks and insurers had to release V2.2 into production. That day has passed. The next date is 31 March 2027, when customers are meant to be able to use it.',
+    story: [
+      V22_DEADLINE.story[0],
+      'The next version of the standards is V2.2, and the matching API Hub release is V9. Roadmap v3.0 described the banking work as "Uplift to V2.2 Final of the Standards (To be Published Shortly)." It gave insurers an uplift to V2.2 Final too, written there as standards alignment for open insurance. It listed the publication date for V2.2 and for API Hub V9 as TBC.',
+      'So the roadmap fixed the deadline before it fixed the text. Our standards watch records each published version and roadmap change since, with dates.',
+    ],
+    registryNote: `On ${observed}, ${registry.withV22} of ${registry.registrations} registrations in the public production directory listed a V2.2 resource. The directory shows what institutions have published there. It does not show whether a release happened, or whether the regulator agreed another date.`,
+    datesIntro:
+      'For Tier-1 banks and insurers, the roadmap separates a production release from a public launch.',
+    dates: [
+      {
+        ...V22_DEADLINE.dates[0],
+        detail:
+          'The CBUAE-regulated LFI release deadline, now past. Tier-1 banks and insurers had to release the standards into production by this day. The roadmap named LFIs as the accountable party, and it also asked TPPs to finish the development that follows publication and to release that work into production.',
+      },
+      V22_DEADLINE.dates[1],
+    ],
+    parties: [
+      {
+        title: 'Banks and insurers',
+        body: 'The Tier-1 production release was due by 31 December 2026. Releasing into production is the institution shipping the standards on the live platform. Opening the service to customers comes later, once buddy testing is done.',
+      },
+      V22_DEADLINE.parties[1],
+      V22_DEADLINE.parties[2],
+    ],
+    faqs: [
+      {
+        question: 'Is V2.2 published?',
+        answer:
+          'Roadmap v3.0 marked both V2.2 and API Hub V9 as TBC. Our standards watch lists the versions published since, so check there for the current status.',
+      },
+      {
+        question: 'What was due on 31 December 2026?',
+        answer:
+          'For Tier-1 banks and insurers, that was the CBUAE-regulated LFI release deadline. Those institutions had to release the standards into production by then. Customers are meant to meet the service at the later public go-live.',
+      },
+      {
+        question: 'Did the banks and insurers meet the deadline?',
+        answer: `The public directory cannot settle that. On ${observed}, ${registry.withV22} of ${registry.registrations} production registrations listed a V2.2 resource, but a listing is not proof of a release and its absence is not proof of a miss.`,
+      },
+      ...V22_DEADLINE.faqs.slice(2),
+    ],
+    newsletter: {
+      ...V22_DEADLINE.newsletter,
+      heading: 'Follow V2.2 to the public go-live',
+      body: 'The weekly briefing follows UAE Open Finance as the roadmap and the directory move.',
+    },
+    callout: {
+      ...V22_DEADLINE.callout,
+      kicker: 'The Tier-1 deadline has passed',
+      body: 'The production release deadline for Tier-1 banks and insurers was 31 December 2026. Public go\u2011live, after buddy testing, is 31 March 2027. See what the public directory lists today.',
+    },
+  };
+}
+
 interface V22SchemaInput {
   pageUrl: string;
   imageUrl: string;
@@ -107,7 +209,7 @@ interface V22SchemaInput {
 }
 
 /** Article and FAQPage JSON-LD. Both use the page title. */
-export function v22StructuredData(input: V22SchemaInput) {
+export function v22StructuredData(input: V22SchemaInput, copy: V22Copy = V22_DEADLINE) {
   const { pageUrl, imageUrl, publisherUrl, publisherLogo } = input;
   return {
     '@context': 'https://schema.org',
@@ -116,7 +218,7 @@ export function v22StructuredData(input: V22SchemaInput) {
         '@type': 'Article',
         headline: V22_DEADLINE.title,
         name: V22_DEADLINE.title,
-        description: V22_DEADLINE.description,
+        description: copy.description,
         image: [imageUrl],
         inLanguage: 'en',
         isAccessibleForFree: true,
@@ -145,9 +247,9 @@ export function v22StructuredData(input: V22SchemaInput) {
       {
         '@type': 'FAQPage',
         name: V22_DEADLINE.title,
-        description: V22_DEADLINE.description,
+        description: copy.description,
         url: pageUrl,
-        mainEntity: V22_DEADLINE.faqs.map((item) => ({
+        mainEntity: copy.faqs.map((item) => ({
           '@type': 'Question',
           name: item.question,
           acceptedAnswer: {

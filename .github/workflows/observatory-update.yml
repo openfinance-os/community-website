@@ -2,8 +2,12 @@ name: Observatory Data Update
 
 on:
   schedule:
-    # Run daily at 06:00 UTC
+    # 06:00 UTC, with two catch-up runs. GitHub can start a scheduled run many
+    # hours late (14 December 2026 was lost to one that started after midnight).
+    # A catch-up run does nothing once the day's snapshots are saved.
     - cron: '0 6 * * *'
+    - cron: '17 11 * * *'
+    - cron: '43 16 * * *'
   pull_request:
     paths:
       - 'scripts/collect-observatory.ts'
@@ -19,11 +23,16 @@ on:
         required: false
         default: 'false'
         type: boolean
+      accept_drop:
+        description: 'Save even if over 20% of participants are gone (check the directory first)'
+        required: false
+        default: 'false'
+        type: boolean
 
 # Prevent multiple data updates running simultaneously
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Validation job for pull requests - checks script compiles without fetching external data
@@ -65,29 +74,36 @@ jobs:
       - name: Setup Node.js
         uses: ./.github/actions/setup-node
 
+      # Fails when either directory could not be saved. The steps below still
+      # run, so whatever was collected is committed before the job ends red.
       - name: Run collector script
+        env:
+          COLLECT_FLAGS: ${{ github.event_name == 'schedule' && '--if-missing' || '' }} ${{ inputs.accept_drop && '--accept-drop' || '' }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             npm run collect:dry
           else
-            npm run collect
+            npm run collect -- $COLLECT_FLAGS
           fi
 
       - name: Check for changes
         id: git-check
+        if: ${{ !cancelled() }}
         run: |
-          git diff --quiet data/ || echo "changes=true" >> $GITHUB_OUTPUT
+          [ -z "$(git status --porcelain data/observatory)" ] || echo "changes=true" >> $GITHUB_OUTPUT
 
       - name: Commit and push changes
-        if: steps.git-check.outputs.changes == 'true' && inputs.dry_run != 'true'
+        if: ${{ !cancelled() && steps.git-check.outputs.changes == 'true' && inputs.dry_run != true }}
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git add data/observatory/
           git commit -m "chore(observatory): update snapshot $(date -u +%Y-%m-%d)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
 
       - name: Log result
+        if: ${{ !cancelled() }}
         run: |
           echo "### Observatory Update Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

@@ -172,7 +172,7 @@ const breadcrumbSchema =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -232,7 +232,7 @@ const breadcrumbSchema =
     <meta name="robots" content={robots} />
     <meta name="geo.region" content="AE" />
     <meta name="geo.placename" content="United Arab Emirates" />
-    <meta name="language" content="English" />
+    <meta name="language" content={lang === 'ar' ? 'Arabic' : 'English'} />
 
     <!-- Open Graph -->
     <meta property="og:title" content={documentTitle} />

@@ -70,20 +70,39 @@ jobs:
           name: dist-link-check
           path: dist/
 
-      - name: Check links
-        id: lychee
+      # Links within the site. Any broken one is ours to fix, so this fails.
+      - name: Check internal links
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
-            --verbose
+            --offline
             --no-progress
             --root-dir ${{ github.workspace }}/dist
-            --accept 200,204,301,302,403,405,429
+            './dist/**/*.html'
+          fail: true
+          output: ./internal-links.md
+
+      # Links to other sites. Many refuse or time out on automated requests while
+      # working in a browser, so only a page its own site says is gone (404 or
+      # 410) counts as broken. scripts/link-report.mjs lists the rest separately.
+      - name: Check external links
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --accept 200..=299,301,302,403,405,429
             --max-retries 2
             --timeout 30
             './dist/**/*.html'
-          fail: true
-          output: ./lychee-report.md
+          fail: false
+          format: json
+          output: ./external-links.json
+
+      - name: Report links that are gone
+        if: ${{ !cancelled() }}
+        run: node scripts/link-report.mjs external-links.json internal-links.md lychee-report.md
 
       - name: Upload link check report
         if: always()

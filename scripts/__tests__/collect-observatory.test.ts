@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { transformParticipant, calculateSummary } from '../collect-observatory';
+import {
+  transformParticipant,
+  calculateSummary,
+  registeredName,
+  snapshotProblem,
+} from '../collect-observatory';
 import type { RawParticipant, RawApiResource } from '../types/participant';
 
 function resource(family: string, version = '2.1', status = 'Active'): RawApiResource {
@@ -90,5 +95,30 @@ describe('directory transformations', () => {
     expect(result.isShariahCompliant).toBe(true);
     expect(result.authCapabilities.supportsCiba).toBe(false);
     expect(calculateSummary([result]).tppCount).toBe(0); // Explicit TPP claims, not a licence population.
+  });
+});
+
+describe('snapshot safeguards', () => {
+  it('holds back an empty response and a sudden large drop, and allows normal change', () => {
+    expect(snapshotProblem(50, 0)).toMatch(/no participants/);
+    expect(snapshotProblem(0, 0)).toMatch(/no participants/);
+    expect(snapshotProblem(50, 39)).toMatch(/fell by 22\.0% \(50 to 39\)/);
+    expect(snapshotProblem(50, 40)).toBeNull();
+    expect(snapshotProblem(50, 60)).toBeNull();
+    expect(snapshotProblem(0, 60)).toBeNull();
+  });
+
+  it('never publishes a registration under a dash or a blank', () => {
+    for (const blank of ['—', ' - ', '', null, undefined]) {
+      expect(registeredName(blank)).toBeUndefined();
+    }
+    expect(registeredName(' بنك ')).toBe('بنك');
+
+    const raw = registration([]);
+    raw.OrganisationName = '—';
+    raw.LegalEntityName = '—';
+    const result = transformParticipant(raw);
+    expect(result.name).toBe('Unnamed registration 123');
+    expect(result.legalName).toBe('Unnamed registration 123');
   });
 });
