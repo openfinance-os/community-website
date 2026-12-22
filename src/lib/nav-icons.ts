@@ -47,6 +47,9 @@ export const NAV_ICONS = {
   briefcase:
     '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2V7"/><path d="M3 13h18"/>',
 
+  gamepad:
+    '<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.8 4.5a2.6 2.6 0 0 1-4.7 2L16 15.5H8L6.5 17.5a2.6 2.6 0 0 1-4.7-2l.8-4.5a5 5 0 0 1 4.9-4z"/><path d="M8.5 9.5v3M7 11h3M15 11h.01M17.5 11h.01"/>',
+
   // Top-level sections (phone menu)
   newspaper:
     '<path d="M4 5h13v14.5H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',

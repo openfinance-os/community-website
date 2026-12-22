@@ -1,4 +1,5 @@
 ---
+import ArcadeFalcon from './ArcadeFalcon.astro';
 import SearchDialog from './SearchDialog.astro';
 import BrandMark from './BrandMark.astro';
 import NavIcon from './NavIcon.astro';
@@ -155,6 +156,8 @@ const headingId = (menuId: string, heading: string) =>
       </a>
 
       <span class="header-sep" aria-hidden="true"></span>
+
+      <ArcadeFalcon />
 
       <a
         href={SLACK_JOIN_URL}
@@ -686,6 +689,15 @@ const headingId = (menuId: string, heading: string) =>
     });
   });
 
+  // Track arcade falcon click
+  document.querySelector('[data-arcade-link]')?.addEventListener('click', () => {
+    trackEvent('navigation_clicked', {
+      destination: 'arcade',
+      label: 'Arcade falcon',
+      source: 'header',
+    });
+  });
+
   // Track GitHub link click
   document
     .querySelectorAll('.github-link:not(.slack-link), .nav-link-mobile.github')
@@ -885,6 +897,13 @@ const headingId = (menuId: string, heading: string) =>
     }
     .nav-desktop .nav-menu-panel {
       grid-template-columns: repeat(var(--menu-columns, 3), 212px);
+    }
+  }
+  /* The Learn panel ends at the row's right edge, so narrower columns keep its
+     left side on screen just above the 80em switch. */
+  @media (min-width: 80em) and (max-width: 85em) {
+    .nav-desktop .nav-menu-panel {
+      grid-template-columns: repeat(var(--menu-columns, 3), 236px);
     }
   }
   /* Six primary links at full size: tighter link spacing keeps the Beta label,

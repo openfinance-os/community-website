@@ -25,6 +25,9 @@ describe('site navigation', () => {
       '/data-sandbox',
       '/back-office',
     ]);
+    // The arcade teaches, so it sits with the guides rather than the tools.
+    const learn = siteNavigation.find((item) => item.id === 'learn')!;
+    expect(learn.menu![0].links.map((link) => link.label)).toContain('Arcade');
   });
 
   it('links only to pages that exist', () => {

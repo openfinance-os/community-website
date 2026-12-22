@@ -39,6 +39,13 @@ export const learnMenu: DataMenuGroup[] = [
         href: '/learn/bank-guide',
         description: 'For banks and insurers that hold the accounts',
       },
+      {
+        label: 'Arcade',
+        icon: 'gamepad',
+        href: 'https://arcade.openfinance-os.org/?src=learn',
+        description: 'A quick game with four new Open Finance questions every day',
+        external: true,
+      },
     ],
   },
   {
