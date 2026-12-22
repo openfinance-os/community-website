@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assertPlausible,
+  plainText,
   transformAustralia,
   transformBrazil,
 } from '../collect-market-directories';
@@ -44,6 +45,12 @@ describe('market directories', () => {
       { name: 'A', publishes: ['Account data', 'telco'] },
       { name: 'Z', publishes: ['Non-bank lending'] },
     ]);
+  });
+
+  it('keeps names as plain text', () => {
+    expect(plainText(' Itaú\n<b>Unibanco</b>\u202e ')).toBe('Itaú b Unibanco /b');
+    expect(plainText('x'.repeat(500))).toHaveLength(160);
+    expect(plainText(undefined)).toBe('');
   });
 
   it('refuses an empty or sharply shorter read', () => {

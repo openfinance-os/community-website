@@ -5,7 +5,7 @@
  *
  *   npm run collect:markets
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { DirectoryEntry, MarketDirectories } from '../src/lib/market-directories.js';
@@ -70,6 +70,16 @@ const AUSTRALIA_GROUPS: Record<string, string> = {
   energy: 'Energy',
 };
 
+/** Names come from outside: keep plain text of a sane length, nothing else. */
+export function plainText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\p{Cc}\p{Cf}<>]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+}
+
 const familiesOf = (org: BrazilOrganisation) =>
   new Set(
     (org.AuthorisationServers ?? []).flatMap((server) =>
@@ -81,14 +91,12 @@ export function transformBrazil(raw: BrazilOrganisation[]) {
   const entries: DirectoryEntry[] = raw.map((org) => {
     const families = familiesOf(org);
     const brands = [
-      ...new Set(
-        (org.AuthorisationServers ?? []).map((s) => (s.CustomerFriendlyName ?? '').trim())
-      ),
+      ...new Set((org.AuthorisationServers ?? []).map((s) => plainText(s.CustomerFriendlyName))),
     ]
       .filter(Boolean)
       .sort((a, b) => a.length - b.length || a.localeCompare(b));
     return {
-      name: org.OrganisationName,
+      name: plainText(org.OrganisationName),
       brands: brands.slice(0, 3),
       publishes: Object.keys(BRAZIL_GROUPS)
         .filter((group) => BRAZIL_GROUPS[group].some((family) => families.has(family)))
@@ -110,9 +118,11 @@ export function transformBrazil(raw: BrazilOrganisation[]) {
 export function transformAustralia(raw: AustraliaBrand[]): DirectoryEntry[] {
   return raw
     .map((brand) => ({
-      name: brand.brandName,
+      name: plainText(brand.brandName),
       publishes: [
-        ...new Set(brand.industries.map((industry) => AUSTRALIA_GROUPS[industry] ?? industry)),
+        ...new Set(
+          brand.industries.map((industry) => AUSTRALIA_GROUPS[industry] ?? plainText(industry))
+        ),
       ].sort(),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -134,9 +144,8 @@ async function getJson<T>(url: string, headers: Record<string, string> = {}): Pr
 }
 
 async function main() {
-  const previous: MarketDirectories | undefined = existsSync(FILE)
-    ? JSON.parse(readFileSync(FILE, 'utf-8'))
-    : undefined;
+  // The file is committed, so there is always a last good read to compare with.
+  const previous: MarketDirectories = JSON.parse(readFileSync(FILE, 'utf-8'));
   const [brazil, brands, recipients] = await Promise.all([
     getJson<BrazilOrganisation[]>(SOURCES.BR).then(transformBrazil),
     getJson<{ data: AustraliaBrand[] }>(SOURCES.AU, { 'x-v': '2', 'x-min-v': '1' }).then((r) =>
@@ -144,8 +153,8 @@ async function main() {
     ),
     getJson<{ data: { status: string }[] }>(SOURCES.AU_RECIPIENTS, { 'x-v': '3' }),
   ]);
-  assertPlausible('Brazil', previous?.BR.entries.length, brazil.entries.length);
-  assertPlausible('Australia', previous?.AU.entries.length, brands.length);
+  assertPlausible('Brazil', previous.BR.entries.length, brazil.entries.length);
+  assertPlausible('Australia', previous.AU.entries.length, brands.length);
   const observed = new Date().toISOString().slice(0, 10);
   const next: MarketDirectories = {
     BR: { observed, source: SOURCES.BR, ...brazil },
