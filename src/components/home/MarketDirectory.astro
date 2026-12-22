@@ -14,7 +14,9 @@ const entries = [...uae.entries].sort(
   <div class="in">
     <div class="top">
       <div>
-        <h2 id="who-t">Who</h2>
+        <h2 id="who-t">
+          Who <span class="land">in the UAE</span>
+        </h2>
         <p class="lead">
           {entries.length} registrations in the UAE production directory, read by us every day. Each
           one opens its own page.
@@ -87,6 +89,12 @@ const entries = [...uae.entries].sort(
 </script>
 
 <style>
+  .land {
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+    color: #e8a85c;
+    white-space: nowrap;
+  }
   .who {
     scroll-margin-top: 60px;
     background: #072b2b;

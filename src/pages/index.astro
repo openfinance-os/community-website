@@ -45,7 +45,7 @@ const news = (await getCollection('news'))
     <div class="in">
       <div class="bar">
         <h2 class="big" id="when-title">
-          When
+          When <span class="land">in the UAE</span>
         </h2>
         <p>
           Deadlines, new registrations, published APIs and standards releases, on one line. Each
@@ -147,6 +147,15 @@ const news = (await getCollection('news'))
     color: var(--color-text-secondary);
     font-size: var(--text-md);
     max-width: 34rem;
+  }
+  .land {
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+    color: #a8621b;
+    white-space: nowrap;
+  }
+  :global([data-theme='dark']) .land {
+    color: #e8a85c;
   }
   .gap {
     height: var(--section-space);
