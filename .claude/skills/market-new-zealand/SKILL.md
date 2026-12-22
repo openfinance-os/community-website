@@ -26,21 +26,23 @@ python3 tools/markets/collect.py new-zealand --out "$MARKET_WATCH_DIR"
 inside it. Read `tools/markets/README.md` first for the shared steps, wording and publishing rules.
 
 The ministry's site turns automated readers away, so the collector only checks whether that has
-changed. Do not get around the block with another browser or a disguised request.
+changed. Never disguise a request. The monthly figures are read by opening the page, see below.
 
 | Source | What it gives | Updated |
 | --- | --- | --- |
 | [Uptake](https://www.mbie.govt.nz/business-and-employment/business/consumer-data-right/consumer-data-right-in-aotearoa-new-zealand/uptake-of-consumer-data-right) | Payment requests, their value, data requests | Monthly |
 | [Register](https://www.mbie.govt.nz/business-and-employment/business/consumer-data-right/register) | Banks and accredited requestors | As approvals are made |
 
-## Get the monthly figures by search
+## Get the monthly figures by opening the page
 
-Search for `MBIE uptake of consumer data right open banking payment requests`. Search results can
-be a month behind the page, so check which month a figure belongs to. Save a figure you find with its source and how you saw it:
+The ministry updates the uptake page around the middle of each month. When the last full month is
+not saved yet, open the page once in the built-in browser on the maintainer's computer. The data
+tables behind the four charts hold every month since May 2026, and are in the page even when a
+chart is showing. Save each new month, and correct a month the ministry has revised:
 
 ```bash
 python3 tools/markets/collect.py record --market new-zealand --out "$MARKET_WATCH_DIR" \
-  --metric payment_requests --period 2026-11 --value 918900 --unit requests \
+  --metric payment_requests --period 2026-11 --value 918903 --unit requests \
   --source "<address of the page>" --method opened
 ```
 
@@ -50,8 +52,10 @@ the figure was seen only in a search result.
 Keep to these names: `payment_requests`, `payment_value_nzd`, `data_requests`,
 `accredited_requestors`.
 
-When a new month is out and only a search result shows it, ask for a person to open the page and
-confirm the figure.
+The payment and data tables give no year; the first row is May 2026. If the browser is offline or the
+site asks for a check, stop and report it. A search for `MBIE uptake of consumer data right open
+banking payment requests` can then show whether a new month is out, but it is a lead until someone
+opens the page.
 
 ## Check by search each week
 

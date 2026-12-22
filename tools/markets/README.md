@@ -27,9 +27,9 @@ This is a plain reading of the published terms on 22 December 2026, not legal ad
 | --- | --- | --- |
 | Brazil | Directory and dashboard are open; the news page blocks it | Unclear for the data; ask the association |
 | United Kingdom | Monthly CSV is offered for download | Not for commercial use without a licence; ask OBL |
-| Australia | Register API is open; the performance page does not answer | Website is CC BY 3.0 AU; the API is not mentioned |
-| New Zealand | Blocked | CC BY 4.0 with credit |
-| India | Sahamati forbids it; RBI's press feed is open | Not without Sahamati's consent |
+| Australia | Register API is open; the performance page needs a browser | Website is CC BY 3.0 AU; the API is not mentioned |
+| New Zealand | Refused to servers; the page opens in a browser | CC BY 4.0 with credit |
+| India | Sahamati's terms restrict it, so no reader here; RBI's press feed is open | Not without Sahamati's consent |
 
 ## Rules for every market
 

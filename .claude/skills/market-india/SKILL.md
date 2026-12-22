@@ -1,7 +1,7 @@
 ---
 name: market-india
 description: >-
-  Follow the Account Aggregator framework in India: RBI rules, official announcements and published totals. Use for the weekly market watch, for questions about open finance or account aggregators in India, or before editing an India edition. Does not collect from the Sahamati website.
+  Follow the Account Aggregator framework in India: RBI rules, official announcements and published totals. Use for the weekly market watch, for questions about open finance or account aggregators in India, or before editing an India edition.
 ---
 
 # Account aggregators in India
@@ -29,12 +29,16 @@ inside it. Read `tools/markets/README.md` first for the shared steps, wording an
 | --- | --- | --- |
 | [RBI press releases](https://www.rbi.org.in/pressreleases_rss.xml) | Releases that mention account aggregators | Daily; the feed holds only recent items, so most weeks find none |
 
-## Do not collect from Sahamati
+## Sahamati's figures
 
-The [Sahamati terms](https://sahamati.org.in/terms-and-conditions/) forbid data mining, harvesting
-and extraction, and republishing. So no script, browser or scheduled run may read figures from
-sahamati.org.in, including its dashboard, until Sahamati agrees in writing. When it does, record
-that agreement in this file and add a parser.
+Sahamati publishes a monthly table of accounts linked, consents and data deliveries. Its
+[terms](https://sahamati.org.in/terms-and-conditions/) restrict collecting and republishing, so
+this repository holds no reader for it, and nothing from it may be published until Sahamati agrees
+in writing. The maintainer decides separately on any private trial; follow the instructions given
+with the run. When Sahamati agrees, record that here and add a parser.
+
+The [Ministry of Finance](https://financialservices.gov.in/account-aggregator-framework) repeats
+some totals now and then. Those can be cited, with their date.
 
 ## Check by search each week
 
@@ -53,8 +57,6 @@ python3 tools/markets/collect.py record --market india --out "$MARKET_WATCH_DIR"
 
 Use `--method opened` only when you or a person read the page itself, and `--method search` when
 the figure was seen only in a search result.
-
-Skip a search result whose source is sahamati.org.in.
 
 ## What may be published
 

@@ -28,17 +28,23 @@ inside it. Read `tools/markets/README.md` first for the shared steps, wording an
 | [Data recipients](https://api.cdr.gov.au/cdr-register/v1/all/data-recipients) | Accredited firms and their status | Continuously |
 | [Standards](https://consumerdatastandardsaustralia.github.io/standards/) | Current version | At each release |
 
-The [performance page](https://www.cdr.gov.au/performance) does not answer cloud servers. Its
-figures need a person to open the page. Save a figure you find with its source and how you saw it:
+The [performance page](https://www.cdr.gov.au/performance) does not answer cloud servers. Each week,
+open it once in the built-in browser on the maintainer's computer, scroll to the dashboard, wait for
+it to load and read the six figures from a screenshot. Leave the filters at all sectors and the last
+30 days, and use the last day shown as the period:
 
 ```bash
 python3 tools/markets/collect.py record --market australia --out "$MARKET_WATCH_DIR" \
-  --metric api_calls_day --period 2026-12-21 --value <number> --unit calls \
+  --metric active_authorisations --period 2026-12-22 --value 1801829 --unit authorisations \
   --source "<address of the page>" --method opened
 ```
 
 Use `--method opened` only when you or a person read the page itself, and `--method search` when
 the figure was seen only in a search result.
+
+Keep to these names: `active_authorisations`, `api_calls_30_days`, `availability_30_days`,
+`high_priority_within_threshold_30_days`, `high_priority_response_30_days`,
+`server_error_rate_30_days`. If the browser is offline, report it and skip the page that week.
 
 ## Check by search each week
 
