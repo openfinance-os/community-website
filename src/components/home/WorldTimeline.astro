@@ -2,8 +2,9 @@
 /** The world map on a time line: each country lights up when customers can use it. */
 import { countries, shortName } from '@lib/countries/countries';
 import { steps } from '@lib/countries/history';
+import { isVisible } from '@lib/editions';
 import { TODAY } from '@lib/market-changes';
-import { shortDate } from '@lib/markets';
+import { markets, shortDate } from '@lib/markets';
 import { WORLD_LAND_PATH } from '@lib/world-land-path';
 import { WORLD_MAP_HEIGHT, WORLD_MAP_WIDTH, projectEquirectangular } from '@lib/news-country';
 
@@ -24,8 +25,11 @@ const now = at(TODAY);
 const END = 2028;
 const pct = (v: number) => ((v - START) / (END - START)) * 100;
 const years = Array.from({ length: END - START + 1 }, (_, i) => START + i);
+const names = Object.fromEntries(countries.map((m) => [m.code, shortName(m)]));
+const edition = (code: string) => markets.find((m) => m.code === code && isVisible(m));
 const rows = steps.map((s) => ({
   c: s.code,
+  n: names[s.code],
   at: at(s.date),
   state: s.state,
   when: s.about ?? shortDate(s.date),
@@ -43,23 +47,43 @@ const open = Object.values(today).filter((v) => v === 'open').length;
 
 <div class="stage" data-where data-now={now}>
   <div class="map">
-    <svg class="world" viewBox="0 40 960 320" aria-hidden="true" focusable="false">
-      <path class="land" d={WORLD_LAND_PATH} />
-      {spots.map((s) => (
-        <g
-          class:list={['mk', { hit: s.code === latest.c }]}
-          data-spot={s.code}
-          data-on={today[s.code] ?? ''}
-          text-anchor={s.left ? 'end' : 'start'}
-        >
-          <circle class="halo" cx={s.x} cy={s.y} r="17" />
-          <circle class="dot" cx={s.x} cy={s.y} r="6" />
-          <text x={s.x + (s.left ? -12 : 12)} y={s.y + s.dy}>
-            {s.name}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <div class="spots" data-spots>
+      <svg class="world" viewBox="0 40 960 320" aria-hidden="true" focusable="false">
+        <path class="land" d={WORLD_LAND_PATH} />
+        {spots.map((s) => (
+          <g
+            class:list={['mk', { hit: s.code === latest.c }]}
+            data-spot={s.code}
+            data-on={today[s.code] ?? ''}
+            text-anchor={s.left ? 'end' : 'start'}
+          >
+            <circle class="halo" cx={s.x} cy={s.y} r="17" />
+            <circle class="dot" cx={s.x} cy={s.y} r="6" />
+            <text x={s.x + (s.left ? -12 : 12)} y={s.y + s.dy}>
+              {s.name}
+            </text>
+          </g>
+        ))}
+      </svg>
+      {spots.map((s) => {
+        const own = edition(s.code);
+        return (
+          <button
+            type="button"
+            class="spot"
+            data-pick={s.code}
+            data-name={s.name}
+            data-href={own ? `/markets/${own.slug}` : `/markets?country=${s.code}#dates`}
+            data-link={own ? `Open the ${s.name} edition` : `Every date for ${s.name}`}
+            aria-label={s.name}
+            aria-expanded="false"
+            aria-controls="world-tip"
+            style={`left:${(s.x / 960) * 100}%;top:${((s.y - 40) / 320) * 100}%`}
+            hidden
+          />
+        );
+      })}
+    </div>
     <div class="year">
       <strong data-year>{Math.floor(now)}</strong>
       <span data-tally>
@@ -71,10 +95,10 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     <button type="button" data-play aria-label="Play the years from 2016">
       Play
     </button>
-    <div class="slide">
+    <div class="slide" data-slide>
       <div class="ticks" aria-hidden="true">
         {rows.map((r) => (
-          <i class={r.state ?? ''} style={`left:${pct(r.at)}%`} />
+          <i class={r.state ?? ''} data-c={r.c} style={`left:${pct(r.at)}%`} />
         ))}
         <b style={`left:${pct(now)}%`}>Today</b>
       </div>
@@ -96,7 +120,10 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   </div>
   <div class="says">
     <p data-say>
-      <b data-d>{latest.when}.</b> <span data-t>{latest.text}</span>{' '}
+      <b data-d>
+        {latest.when}, {names[latest.c]}.
+      </b>{' '}
+      <span data-t>{latest.text}</span>{' '}
       <a data-s href={latest.href}>
         {latest.source}
       </a>
@@ -106,11 +133,24 @@ const open = Object.values(today).filter((v) => v === 'open').length;
       <a href="/markets#dates">Every date and source</a>
     </p>
   </div>
+  <div class="tip" id="world-tip" role="group" aria-label="Details" hidden>
+    <strong data-tip="name"></strong>
+    <span data-tip="state"></span>
+    <p data-tip="text"></p>
+    <p data-tip="next"></p>
+    <p class="near" data-near></p>
+    <a data-tip-link></a>
+    <em>Click for more</em>
+    <button type="button" data-close aria-label="Close">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
 </div>
 <script type="application/json" id="world-steps" set:html={JSON.stringify(rows)} />
 <script>
   interface Row {
     c: string;
+    n: string;
     at: number;
     state?: string;
     when: string;
@@ -125,7 +165,8 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   const now = Number(stage.dataset.now);
   const rows: Row[] = JSON.parse(document.getElementById('world-steps')!.textContent!);
   const spots = [...stage.querySelectorAll<SVGGElement>('[data-spot]')];
-  const draw = () => {
+  /** `only` picks one step when several share a date. */
+  const draw = (only?: Row) => {
     const v = Number(range.value);
     const state: Record<string, string> = {};
     let latest: Row | undefined;
@@ -134,6 +175,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
       if (r.state) state[r.c] = r.state;
       latest = r;
     }
+    if (only) latest = only;
     for (const s of spots) {
       s.dataset.on = state[s.dataset.spot!] ?? '';
       s.classList.toggle('hit', s.dataset.spot === latest?.c);
@@ -148,13 +190,14 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     const source = $<HTMLAnchorElement>('[data-s]');
     source.hidden = !latest;
     $('[data-d]').textContent = latest
-      ? `${latest.when}${latest.at > now ? ' (planned)' : ''}.`
+      ? `${latest.when}, ${latest.n}${latest.at > now ? ' (planned)' : ''}.`
       : '';
     $('[data-t]').textContent = latest?.text ?? 'None of these countries has rules yet.';
     if (latest) {
       source.textContent = latest.source;
       source.href = latest.href;
     }
+    if (shown?.dataset.pick) fillCountry(shown);
   };
   let frame = 0;
   const stop = () => {
@@ -164,6 +207,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     play.setAttribute('aria-label', 'Play the years from 2016');
   };
   play.addEventListener('click', () => {
+    hide();
     if (frame) return stop();
     if (Number(range.value) >= now - 0.05) range.value = range.min;
     play.textContent = 'Pause';
@@ -185,20 +229,367 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     stop();
     range.step = '0.1';
   });
-  range.addEventListener('input', draw);
+  range.addEventListener('input', () => draw());
+
+  // The card for a country or a date. Hover shows it, a click keeps it open.
+  const tip = $('.tip');
+  const tipLink = $<HTMLAnchorElement>('[data-tip-link]');
+  const near = $('[data-near]');
+  const box = $('[data-spots]');
+  const slide = $('[data-slide]');
+  const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const marks = [...slide.querySelectorAll<HTMLElement>('.ticks i')];
+  let shown: HTMLElement | undefined;
+  let kept = false;
+  buttons.forEach((b) => (b.hidden = false));
+
+  const put = (part: string, text = '') => {
+    const el = $(`[data-tip="${part}"]`);
+    el.textContent = text;
+    el.hidden = !text;
+  };
+  function fillCountry(b: HTMLElement) {
+    const v = Number(range.value) + 0.001;
+    const own = rows.filter((r) => r.c === b.dataset.pick);
+    const past = own.filter((r) => r.at <= v);
+    const state = past.findLast((r) => r.state)?.state;
+    const last = past.at(-1);
+    const next = own.find((r) => r.at > v);
+    const plan = (r: Row) => (r.at > now ? ' (planned)' : '');
+    put('name', b.dataset.name);
+    put(
+      'state',
+      state === 'open'
+        ? 'Customers can use it'
+        : state === 'rules'
+          ? 'Rules are set, not open to customers yet'
+          : 'Not open to customers yet'
+    );
+    put('text', last && `${last.when}${plan(last)}: ${last.text}`);
+    put('next', next && `Next, ${next.when}${plan(next)}: ${next.text}`);
+    tipLink.textContent = b.dataset.link!;
+    tipLink.href = b.dataset.href!;
+  }
+  function fillDate(r: Row) {
+    put('name', r.n);
+    put('state', `${r.when}${r.at > now ? ' (planned)' : ''}`);
+    put('text', r.text);
+    put('next');
+    tipLink.textContent = r.source;
+    tipLink.href = r.href;
+  }
+  const centre = (el: Element) => {
+    const a = el.getBoundingClientRect();
+    return { x: a.left + a.width / 2, y: a.top + a.height / 2 };
+  };
+  const hide = () => {
+    tip.hidden = true;
+    shown = undefined;
+    kept = false;
+    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    stage.removeAttribute('data-only');
+    marks.forEach((m) => m.classList.remove('own'));
+    spots.forEach((s) => s.classList.remove('own'));
+  };
+  const show = (el: HTMLElement, keep: boolean) => {
+    if (kept && !keep) return;
+    if (el === shown && keep === kept) return;
+    hide();
+    shown = el;
+    kept = keep;
+    const code = el.dataset.pick ?? el.dataset.c!;
+    if (el.dataset.pick) {
+      fillCountry(el);
+      el.setAttribute('aria-expanded', 'true');
+    } else fillDate(rows[marks.indexOf(el)]);
+    marks.forEach((m) =>
+      m.classList.toggle('own', el.dataset.pick ? m.dataset.c === code : m === el)
+    );
+    spots.forEach((s) => s.classList.toggle('own', s.dataset.spot === code));
+    stage.dataset.only = '';
+    tip.classList.toggle('kept', keep);
+    // Dots that a finger cannot tell apart are offered by name.
+    const at = centre(el);
+    near.replaceChildren();
+    if (keep && el.dataset.pick) {
+      for (const b of buttons) {
+        const c = centre(b);
+        if (b === el || Math.hypot(c.x - at.x, c.y - at.y) > 20) continue;
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.textContent = b.dataset.name!;
+        go.addEventListener('click', () => {
+          show(b, true);
+          tipLink.focus({ preventScroll: true });
+        });
+        near.append(near.childNodes.length ? '' : 'Close by:', go);
+      }
+    }
+    near.hidden = !near.childNodes.length;
+    tip.hidden = false;
+    const home = stage.getBoundingClientRect();
+    const left = at.x - home.left - tip.offsetWidth / 2;
+    tip.style.left = `${Math.max(0, Math.min(home.width - tip.offsetWidth, left))}px`;
+    const y = at.y - home.top;
+    const above = y - tip.offsetHeight - 18;
+    // Stay inside the stage, and never cover the dot itself.
+    const over = !el.dataset.pick || (above > 0 && y > box.offsetHeight / 2);
+    tip.style.top = `${over ? above : y + 18}px`;
+  };
+
+  /** The country under the pointer: its dot or its name. */
+  const countryAt = (e: MouseEvent) => {
+    let best: HTMLElement | undefined;
+    let least = 22;
+    for (const b of buttons) {
+      const c = centre(b);
+      let d = Math.hypot(c.x - e.clientX, c.y - e.clientY);
+      const t = spots[buttons.indexOf(b)].querySelector('text')!.getBoundingClientRect();
+      if (
+        d > 9 &&
+        e.clientX >= t.left &&
+        e.clientX <= t.right &&
+        e.clientY >= t.top &&
+        e.clientY <= t.bottom
+      )
+        d = Math.min(d, 9);
+      if (d < least) [best, least] = [b, d];
+    }
+    return best;
+  };
+  const markAt = (e: MouseEvent) => {
+    let best: HTMLElement | undefined;
+    let least = 10;
+    for (const m of marks) {
+      const d = Math.abs(centre(m).x - e.clientX);
+      if (d < least) [best, least] = [m, d];
+    }
+    return best;
+  };
+  const hover = (area: HTMLElement, find: (e: MouseEvent) => HTMLElement | undefined) => {
+    area.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || kept) return;
+      const el = e.buttons ? undefined : find(e);
+      area.classList.toggle('over', !!el);
+      if (el) show(el, false);
+      else if (shown) hide();
+    });
+    area.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch' && !kept) hide();
+    });
+  };
+  hover(box, countryAt);
+  hover(slide, markAt);
+
+  let byKey: HTMLElement | undefined;
+  let returning = false;
+  /** Focus goes back to the dot without opening its card again. */
+  const giveBack = () => {
+    returning = true;
+    byKey?.focus({ preventScroll: true });
+    returning = false;
+  };
+  box.addEventListener('click', (e) => {
+    // A click without a pointer comes from the keyboard or a screen reader.
+    const key = e.detail === 0;
+    const el = key ? (e.target as HTMLElement).closest<HTMLElement>('[data-pick]') : countryAt(e);
+    if (!el || (el === shown && kept)) return hide();
+    byKey = key ? el : undefined;
+    show(el, true);
+    if (key) tipLink.focus({ preventScroll: true });
+  });
+  for (const b of buttons) {
+    b.addEventListener('focus', () => !returning && b.matches(':focus-visible') && show(b, false));
+    b.addEventListener('blur', () => !kept && shown === b && hide());
+  }
+
+  const goTo = (e: MouseEvent, el = markAt(e)) => {
+    stop();
+    range.step = 'any';
+    if (el) {
+      const row = rows[marks.indexOf(el)];
+      range.value = String(row.at);
+      draw(row);
+      show(el, true);
+      return;
+    }
+    hide();
+    if (e.target === range) return;
+    const line = $('.ticks').getBoundingClientRect();
+    const part = (e.clientX - line.left) / line.width;
+    range.value = String(Number(range.min) + part * (Number(range.max) - Number(range.min)));
+    draw();
+  };
+  let from = 0;
+  slide.addEventListener('pointerdown', (e) => {
+    from = e.clientX;
+    hide();
+  });
+  // A slider gives no click on touch. A press in one place picks a date, a drag
+  // does not. Wait until the slider has set its own value.
+  slide.addEventListener('pointerup', (e) => {
+    if (e.button === 0 && Math.abs(e.clientX - from) < 5) setTimeout(() => goTo(e));
+  });
+
+  $('[data-close]').addEventListener('click', () => {
+    hide();
+    giveBack();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !shown) return;
+    const inside = tip.contains(document.activeElement);
+    hide();
+    if (inside) giveBack();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as Node;
+    if (kept && !tip.contains(t) && !box.contains(t) && !slide.contains(t)) hide();
+  });
+  addEventListener('resize', hide);
 </script>
 
 <style>
   .stage {
+    position: relative;
     color: #e9f3ec;
   }
   .map {
     position: relative;
     margin-top: 6px;
   }
+  .spots {
+    position: relative;
+  }
+  .over,
+  .over input {
+    cursor: pointer;
+  }
   .map svg {
     display: block;
     width: 100%;
+  }
+  .spot {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    -webkit-tap-highlight-color: transparent;
+    margin: -14px 0 0 -14px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .mk,
+  .ticks i {
+    transition: opacity 0.15s;
+  }
+  [data-only] .mk:not(.own) {
+    opacity: 0.55;
+  }
+  [data-only] .ticks i:not(.own) {
+    opacity: 0.3;
+  }
+  .own .halo {
+    opacity: 0.6;
+  }
+  .own .dot {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  .tip {
+    position: absolute;
+    z-index: 5;
+    width: min(320px, 100%);
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f7faf6;
+    color: #14302f;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    box-shadow: 0 10px 30px rgb(0 20 20 / 40%);
+    pointer-events: none;
+  }
+  .tip.kept {
+    pointer-events: auto;
+  }
+  .tip strong {
+    display: block;
+    padding-right: 28px;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .tip span[data-tip] {
+    display: block;
+    color: #7a4a08;
+    font-weight: 600;
+  }
+  .tip p {
+    margin-top: 6px;
+  }
+  .tip [hidden] {
+    display: none;
+  }
+  .tip em {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-style: normal;
+    color: #4a6664;
+  }
+  .kept em,
+  .tip:not(.kept) a {
+    display: none;
+  }
+  .tip a {
+    display: inline-block;
+    margin-top: 8px;
+    color: #0c4f50;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .near {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .near :global(button) {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid #6f9b97;
+    border-radius: 6px;
+    background: none;
+    color: #0c4f50;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  [data-close] {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: #14302f;
+    font-size: 1.375rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .kept [data-close] {
+    display: block;
+  }
+  .tip a:focus-visible,
+  .tip button:focus-visible,
+  .near :global(button:focus-visible) {
+    outline: 3px solid #0c4f50;
+    outline-offset: 2px;
   }
   .land {
     fill: #1d5654;
@@ -402,9 +793,8 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     box-sizing: border-box;
   }
   @media (max-width: 800px) {
-    .map svg {
+    .spots {
       width: calc(100% + 24px);
-      max-width: none;
       margin-left: -12px;
     }
     .map text {
