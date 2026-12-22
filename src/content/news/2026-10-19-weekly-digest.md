@@ -18,7 +18,7 @@ Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Obse
 - **19 Oct** — Zurich joined the production registry (LFI)
 - **15 Oct** — Mercury added a role (Cert_Management)
 - **15 Oct** — Emirates NBD had additional API families first observed (collection coverage can change) (atm)
-- **15 Oct** — Emirates NBD had resource declarations change (observation, not deployment evidence) (Before: accounts v2.1; certification=Self-Certified; complete=false | accounts v2.1; certification=Self-Certified; complete=false | cop v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=false | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=true | products v2.1; certification=Self-Certified; complete=true. After: accounts v2.1; certification=Self-Certified; complete=false | accounts v2.1; certification=Self-Certified; complete=false | atm v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | cop v2.1; certification=Self-Certified; complete=true | payments v2.1; certification=Self-Certified; complete=false | payments v2.1; certification=Self-Certified; complete=false | products v2.1; certification=Self-Certified; complete=true | products v2.1; certification=Self-Certified; complete=true.)
+- **15 Oct** — Emirates NBD had resource declarations change (observation, not deployment evidence) (ATM v2.1 added)
 
 ## Ecosystem activity
 

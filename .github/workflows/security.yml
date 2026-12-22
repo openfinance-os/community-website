@@ -121,8 +121,10 @@ jobs:
         uses: trufflesecurity/trufflehog@v3.100.1
         with:
           path: ./
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
+          # No base or head: the action then scans the new commits on a push or
+          # pull request, and the whole history on scheduled and manual runs.
+          # Setting them to main and HEAD made those runs compare main with
+          # itself, which scans nothing and fails.
           extra_args: --only-verified
 
   # ============================================

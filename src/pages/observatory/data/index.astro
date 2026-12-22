@@ -4,10 +4,16 @@ import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
 import ObservatoryBand from '@components/observatory/ObservatoryBand.astro';
 import history from '../../../../data/observatory/history.json';
 import latest from '../../../../data/observatory/snapshots/production/latest.json';
-import { getRegistryChangelog, getTrackingSince, getSnapshotCount } from '@lib/registry-changelog';
+import {
+  getRegistryChangelog,
+  getTrackingSince,
+  getSnapshotCount,
+  getSnapshotGaps,
+} from '@lib/registry-changelog';
 
 const trackingSince = getTrackingSince();
 const snapshotCount = getSnapshotCount();
+const missingDays = getSnapshotGaps().reduce((total, gap) => total + gap.days, 0);
 const changelogCount = getRegistryChangelog().length;
 const historyPoints = history.dataPoints.length;
 const participantCount = latest.summary.totalParticipants;
@@ -118,7 +124,7 @@ const citation = `Open Finance OS, "UAE Open Finance Registry" (dataset), openfi
             The record behind the Observatory, published as open data you can cite, download and
             build on. Everything is derived from the public UAE Open Finance trust-framework
             directory and committed to this site daily, tracking since {trackingSince} across{' '}
-            {snapshotCount} snapshots.
+            {snapshotCount} snapshots. {missingDays} days are missing.
           </p>
         </ObservatoryBand>
       </header>
@@ -190,6 +196,8 @@ const citation = `Open Finance OS, "UAE Open Finance Registry" (dataset), openfi
           <li>
             <strong>Dates.</strong> Because collection is daily, changelog dates are
             <em>observation</em> dates and may lag a real-world change by up to a collection gap.
+            The methodology lists the{' '}
+            <a href="/observatory/methodology#missing-days">days with no snapshot</a>.
           </li>
         </ul>
 

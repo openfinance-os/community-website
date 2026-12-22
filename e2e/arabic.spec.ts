@@ -10,8 +10,11 @@ const pages = [
 
 test('the Arabic home is right-to-left and links both editions', async ({ page }) => {
   await page.goto('/ar/');
-  await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('main')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  // The header and footer are English on every page.
+  await expect(page.getByRole('banner')).toHaveCSS('direction', 'ltr');
+  await expect(page.getByRole('contentinfo')).toHaveCSS('direction', 'ltr');
   await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/$/);
   await expect(page.locator('link[hreflang="ar"]')).toHaveAttribute('href', /\/ar\/$/);
 });
@@ -21,7 +24,7 @@ for (const [english, arabic] of pages) {
     await page.goto(english);
     await page.locator('.language-switch a').click();
     await expect(page).toHaveURL(new RegExp(`${arabic}$`));
-    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.locator('.language-switch a').click();
     await expect(page).toHaveURL(new RegExp(`${english}$`));
   });

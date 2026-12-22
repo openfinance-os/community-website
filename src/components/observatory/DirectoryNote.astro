@@ -1,0 +1,75 @@
+---
+/** The closing note on a directory page: where the data comes from and its limits. */
+interface Props {
+  title: string;
+  tone?: 'plain' | 'sandbox';
+}
+
+const { title, tone = 'plain' } = Astro.props;
+---
+
+<footer class="page-footer">
+  <div class:list={['disclaimer', { 'sandbox-disclaimer': tone === 'sandbox' }]}>
+    <h3>{title}</h3>
+    <slot />
+  </div>
+</footer>
+
+<style>
+  .page-footer {
+    max-width: 1200px;
+    margin: var(--space-12) auto 0;
+    padding: 0 var(--space-4);
+  }
+
+  .disclaimer {
+    background: var(--color-soft);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+  }
+
+  .disclaimer h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--space-3);
+  }
+
+  .disclaimer :global(p) {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-2);
+  }
+
+  .disclaimer :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .disclaimer :global(a) {
+    color: var(--color-brand-ink);
+  }
+
+  :global([data-theme='dark']) .disclaimer {
+    background: var(--color-soft);
+    border-color: var(--color-border);
+  }
+
+  :global([data-theme='dark']) .disclaimer h3 {
+    color: var(--color-text);
+  }
+
+  :global([data-theme='dark']) .disclaimer :global(p) {
+    color: var(--color-text-secondary);
+  }
+
+  .sandbox-disclaimer {
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+  :global([data-theme='dark']) .sandbox-disclaimer {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+</style>

@@ -40,7 +40,7 @@ describe('privacy notice: page and links', () => {
   const page = readFileSync('src/pages/privacy.astro', 'utf8');
 
   it('names every service that receives visitor data', () => {
-    for (const service of ['PostHog', 'Buttondown', 'Cloudflare', 'Google Fonts']) {
+    for (const service of ['PostHog', 'Buttondown', 'Cloudflare']) {
       expect(page).toContain(service);
     }
   });

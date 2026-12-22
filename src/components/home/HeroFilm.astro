@@ -28,6 +28,7 @@ const heightRatio = poster.height / poster.width;
         id="shared-horizon-video"
         class="hero-film-video"
         data-src="/media/shared-horizon-hero.mp4"
+        data-src-small="/media/shared-horizon-hero-small.mp4"
         width={poster.width}
         height={poster.height}
         preload="none"
@@ -62,7 +63,11 @@ const heightRatio = poster.height / poster.width;
     const play = async () => {
       if (!playbackAllowed() || !video.paused) return;
       // Keep motion-reduced and data-saving visits on the still without fetching the film.
-      if (!video.getAttribute('src')) video.src = video.dataset.src!;
+      // Phones show it 700px wide behind the text, so they get the 960px version.
+      if (!video.getAttribute('src')) {
+        const small = window.matchMedia('(max-width: 700px)').matches;
+        video.src = (small ? video.dataset.srcSmall : video.dataset.src)!;
+      }
       video.muted = true;
       try {
         await video.play();

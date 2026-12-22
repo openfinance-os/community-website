@@ -12,6 +12,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import nameMappings from '../../data/participants/name-mappings.json';
 
 export type ChangelogEventType =
   | 'joined'
@@ -181,6 +182,55 @@ export function diffSnapshots(
   return events;
 }
 
+/** Some registrations carry only a dash where the name belongs. That is not a name. */
+const hasName = (name: string | undefined): name is string => /[\p{L}\p{N}]/u.test(name ?? '');
+
+/**
+ * Name events whose snapshot had no name, using the newest name on record for
+ * the same registration ID. Takes events oldest first. Exported for tests.
+ */
+export function nameEvents(
+  events: ChangelogEvent[],
+  known: Record<string, string> = {}
+): ChangelogEvent[] {
+  const newest = new Map<string, string>();
+  for (const event of events) {
+    if (hasName(event.name)) newest.set(event.participantId, event.name);
+  }
+  return events.map((event) =>
+    hasName(event.name)
+      ? event
+      : {
+          ...event,
+          name:
+            newest.get(event.participantId) ?? known[event.participantId] ?? 'Unnamed registration',
+        }
+  );
+}
+
+export interface SnapshotGap {
+  /** First and last missing date (YYYY-MM-DD), inclusive */
+  from: string;
+  to: string;
+  days: number;
+}
+
+/** Runs of days without a snapshot between consecutive dates. Exported for tests. */
+export function findGaps(dates: string[]): SnapshotGap[] {
+  const DAY = 24 * 60 * 60 * 1000;
+  const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
+  return dates.slice(1).flatMap((date, index) => {
+    const previous = Date.parse(dates[index]);
+    const days = Math.round((Date.parse(date) - previous) / DAY) - 1;
+    return days > 0 ? [{ from: iso(previous + DAY), to: iso(Date.parse(date) - DAY), days }] : [];
+  });
+}
+
+/** Days with no saved snapshot since tracking began. A change in a gap is dated to its end. */
+export function getSnapshotGaps(environment: Environment = 'production'): SnapshotGap[] {
+  return findGaps(listSnapshotDates(environment));
+}
+
 const cache = new Map<Environment, ChangelogEvent[]>();
 
 /**
@@ -192,16 +242,18 @@ export function getRegistryChangelog(environment: Environment = 'production'): C
   if (cached) return cached;
 
   const dates = listSnapshotDates(environment);
-  const events: ChangelogEvent[] = [];
+  const observed: ChangelogEvent[] = [];
   let prev: SnapshotLike | null = null;
 
   for (const date of dates) {
     const snap = readSnapshot(date, environment);
     if (prev) {
-      events.push(...diffSnapshots(prev, snap, date));
+      observed.push(...diffSnapshots(prev, snap, date));
     }
     prev = snap;
   }
+
+  const events = nameEvents(observed, nameMappings);
 
   // Newest first; stable within a date by event significance then name
   const order: Record<ChangelogEventType, number> = {

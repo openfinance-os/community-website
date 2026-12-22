@@ -160,8 +160,11 @@ jobs:
           echo "| Observed At | $observed_at |" >> $GITHUB_STEP_SUMMARY
           echo "| Age | ${age_hours}h |" >> $GITHUB_STEP_SUMMARY
 
-          if [ "$age_hours" -gt 72 ]; then
-            echo "::warning::Observatory snapshot is ${age_hours} hours old (last observed $observed_at)"
+          # The collector has three chances a day, so two days means it is broken.
+          # Failing here raises the issue and the Slack alert below.
+          if [ "$age_hours" -gt 48 ]; then
+            echo "::error::Observatory snapshot is ${age_hours} hours old (last observed $observed_at)"
+            exit 1
           fi
 
       - name: Simulate failure (test mode only)

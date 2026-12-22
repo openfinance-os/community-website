@@ -6,7 +6,7 @@ const videoSelector = '#shared-horizon-video';
 function watchFilmRequests(page: Page) {
   const requests: string[] = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/media/shared-horizon-hero.mp4') {
+    if (/^\/media\/shared-horizon-hero.*\.mp4$/.test(new URL(request.url()).pathname)) {
       requests.push(request.url());
     }
   });
@@ -114,6 +114,8 @@ test.describe('Homepage background film', () => {
     await page.goto('/');
     await expectPlaying(page);
     expect(requests.length).toBeGreaterThan(0);
+    // Phones never download the full-size film.
+    expect(requests.every((url) => url.endsWith('-small.mp4'))).toBe(true);
     expect(
       await page.locator(videoSelector).evaluate((video: HTMLVideoElement) => ({
         muted: video.muted,
