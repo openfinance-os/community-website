@@ -38,8 +38,8 @@ BR_DASHBOARD = "https://dashboard.openfinancebrasil.org.br/"
 BR_SERIES = [
     # path, field on the page, metric name, unit
     ("transactional-data/active-consents/receivers", "value", "active_consents", "consents"),
-    ("transactional-data/unique-consents/receivers", "cpf", "people_with_consent", "people"),
-    ("transactional-data/unique-consents/receivers", "cnpj", "companies_with_consent", "companies"),
+    ("transactional-data/unique-consents/receivers", "cpf", "personal_customers_by_institution", "customer links"),
+    ("transactional-data/unique-consents/receivers", "cnpj", "business_customers_by_institution", "customer links"),
     ("transactional-data/api-requests/evolution", "total", "data_api_calls_week", "calls"),
     ("payment-initiation/api-requests/evolution", "total", "payment_api_calls_week", "calls"),
 ]

@@ -27,7 +27,7 @@ inside it. Read `tools/markets/README.md` first for the shared steps, wording an
 | Source | What it gives | Updated |
 | --- | --- | --- |
 | [Directory](https://data.directory.openbankingbrasil.org.br/participants) | Every institution and its API families | Continuously |
-| [Citizen dashboard](https://dashboard.openfinancebrasil.org.br/transactional-data/active-consents/receivers) | Active consents, people and companies with a consent, data and payment API calls | Weekly points, up to four weeks behind |
+| [Citizen dashboard](https://dashboard.openfinancebrasil.org.br/transactional-data/active-consents/receivers) | Active consents, customers counted at each institution, data and payment API calls | Weekly points, up to four weeks behind |
 
 ## Check by search each week
 
@@ -41,8 +41,11 @@ Search in Portuguese as well as English, for example `Open Finance resolução B
 
 ## Read the figures with care
 
-- `active_consents` counts consents, not people. One person can hold many. Use
-  `people_with_consent` for people; it is counted from tax numbers.
+- No figure here is a number of people. `active_consents` counts consents, and one person can hold
+  many. `personal_customers_by_institution` and `business_customers_by_institution` count a customer
+  once at each institution that receives their data, so someone who shares with three institutions
+  is counted three times. The dashboard calls this "consentimentos únicos". Never write it as
+  people.
 - The dashboard counts missing or inconsistent reports as zero, so a sudden fall is often a
   reporting gap. Say so before calling it a trend.
 - The most recent weeks can be revised. The collector reports revisions.
