@@ -115,6 +115,13 @@ export const toolsMenu: DataMenuGroup[] = [
         href: '/back-office',
         description: 'Consents, disputes, reconciliation and reporting after go-live',
       },
+      {
+        label: 'Arcade',
+        icon: 'gamepad',
+        href: 'https://arcade.openfinance-os.org/?src=tools',
+        description: 'A quick game with four new Open Finance questions every day',
+        external: true,
+      },
     ],
   },
 ];

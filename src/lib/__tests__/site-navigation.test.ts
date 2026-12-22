@@ -24,6 +24,7 @@ describe('site navigation', () => {
     expect(tools.menu!.flatMap((group) => group.links.map((link) => link.href))).toEqual([
       '/data-sandbox',
       '/back-office',
+      'https://arcade.openfinance-os.org/?src=tools',
     ]);
   });
 
