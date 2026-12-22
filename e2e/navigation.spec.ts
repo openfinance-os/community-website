@@ -210,9 +210,7 @@ test.describe('Observatory submenu', () => {
     );
   });
 
-  test('Tools groups the Data Sandbox, Back Office and Arcade, on desktop and phone', async ({
-    page,
-  }) => {
+  test('Tools groups the Data Sandbox and Back Office, on desktop and phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/back-office/');
     const tools = page.locator('.nav-desktop button[aria-controls="tools-menu"]');
@@ -221,7 +219,7 @@ test.describe('Observatory submenu', () => {
     const panel = page.locator('#tools-menu');
     expect(
       await panel.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    ).toEqual(['/data-sandbox', '/back-office', 'https://arcade.openfinance-os.org/?src=tools']);
+    ).toEqual(['/data-sandbox', '/back-office']);
     await expect(panel.locator('a[href="/back-office"]')).toHaveAttribute('aria-current', 'page');
     await panel.locator('a[href="/data-sandbox"]').click();
     await expect(page).toHaveURL(/\/data-sandbox\/?$/);
