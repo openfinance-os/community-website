@@ -382,6 +382,13 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   hover(slide, markAt);
 
   let byKey: HTMLElement | undefined;
+  let returning = false;
+  /** Focus goes back to the dot without opening its card again. */
+  const giveBack = () => {
+    returning = true;
+    byKey?.focus({ preventScroll: true });
+    returning = false;
+  };
   box.addEventListener('click', (e) => {
     // A click without a pointer comes from the keyboard or a screen reader.
     const key = e.detail === 0;
@@ -392,7 +399,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     if (key) tipLink.focus({ preventScroll: true });
   });
   for (const b of buttons) {
-    b.addEventListener('focus', () => b.matches(':focus-visible') && show(b, false));
+    b.addEventListener('focus', () => !returning && b.matches(':focus-visible') && show(b, false));
     b.addEventListener('blur', () => !kept && shown === b && hide());
   }
 
@@ -426,13 +433,13 @@ const open = Object.values(today).filter((v) => v === 'open').length;
 
   $('[data-close]').addEventListener('click', () => {
     hide();
-    byKey?.focus({ preventScroll: true });
+    giveBack();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !shown) return;
     const inside = tip.contains(document.activeElement);
     hide();
-    if (inside) byKey?.focus({ preventScroll: true });
+    if (inside) giveBack();
   });
   document.addEventListener('pointerdown', (e) => {
     const t = e.target as Node;
