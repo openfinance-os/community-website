@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import { participantUrl } from '@lib/participant-identity';
 import { glossaryData, glossaryAnchor } from '@lib/glossary';
 import { roleLabels } from '@lib/taxonomy';
-import { V22_DEADLINE } from '@lib/v22-deadline';
+import { v22Deadline } from '@lib/v22-deadline';
 
 export interface SearchItem {
   type: 'participant' | 'news' | 'page' | 'resource';
@@ -21,6 +21,7 @@ export interface SearchItem {
 }
 
 export async function buildSearchIndex() {
+  const v22Copy = v22Deadline();
   // Load profiles for city data (used by both production and sandbox)
   const profilesPath = join(process.cwd(), 'data/participants/profiles.json');
   let profiles: Record<string, any> = {};
@@ -150,10 +151,10 @@ export async function buildSearchIndex() {
       ),
       {
         type: 'page' as const,
-        title: V22_DEADLINE.title,
-        description: V22_DEADLINE.searchDescription,
-        url: V22_DEADLINE.path,
-        searchTerms: [V22_DEADLINE.title, V22_DEADLINE.searchDescription, 'V2.2', 'deadline'],
+        title: v22Copy.title,
+        description: v22Copy.searchDescription,
+        url: v22Copy.path,
+        searchTerms: [v22Copy.title, v22Copy.searchDescription, 'V2.2', 'deadline'],
       },
     ],
     participants: [

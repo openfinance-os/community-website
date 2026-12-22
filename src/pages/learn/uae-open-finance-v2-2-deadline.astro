@@ -6,17 +6,10 @@ import PageLayout from '@layouts/PageLayout.astro';
 import Breadcrumb from '@components/common/Breadcrumb.astro';
 import OperatorPointer from '@components/learn/OperatorPointer.astro';
 import { pngSize } from '@lib/png-size';
-import { countV22, deadlinePassed, v22Copy, v22StructuredData } from '@lib/v22-deadline';
-import { getObservatorySnapshot } from '@lib/observatory-data';
+import { v22Deadline, v22DeadlinePassed, v22StructuredData } from '@lib/v22-deadline';
 
-const { participants, timestamp } = getObservatorySnapshot('production');
-const passed = deadlinePassed(new Date());
-const copy = v22Copy(new Date(), {
-  observedAt: timestamp,
-  registrations: participants.length,
-  withV22: countV22(participants),
-});
-
+const passed = v22DeadlinePassed();
+const copy = v22Deadline();
 const ogFile = join(process.cwd(), 'public', copy.ogPath.replace(/^\//, ''));
 const ogSize = pngSize(readFileSync(ogFile));
 const pageUrl = new URL(copy.path, Astro.site).toString();
@@ -43,7 +36,8 @@ const structuredData = v22StructuredData({ pageUrl, imageUrl, publisherUrl, publ
       <header class="page-intro guide-intro">
         <p class="eyebrow">{copy.kicker}</p>
         <h1>{copy.title}</h1>
-        <PageUpdated date="2026-12-22" />
+        {passed ? null : <PageUpdated date="2026-12-22" />}
+        {passed && <PageUpdated date="2027-01-01" />}
         <p class="lead">{copy.lead}</p>
         <nav class="guide-jumps" aria-label="On this page">
           <a href="#story">The story</a>
@@ -57,11 +51,7 @@ const structuredData = v22StructuredData({ pageUrl, imageUrl, publisherUrl, publ
       <section class="guide-section" id="story" aria-labelledby="story-title">
         <div class="section-heading">
           <p class="eyebrow">The story</p>
-          <h2 id="story-title">
-            {passed
-              ? 'The deadline was set before the text was final.'
-              : 'A release with a date, and a contract still to come.'}
-          </h2>
+          <h2 id="story-title">A release with a date, and a contract still to come.</h2>
         </div>
         <div class="prose">
           {copy.story.map((paragraph) => (
@@ -85,11 +75,6 @@ const structuredData = v22StructuredData({ pageUrl, imageUrl, publisherUrl, publ
             </article>
           ))}
         </div>
-        {copy.registryNote && (
-          <p class="after-dates">
-            {copy.registryNote} <a href="/observatory/watch/changes/">Open the standards watch</a>
-          </p>
-        )}
         <p class="after-dates">{copy.afterDates}</p>
       </section>
 

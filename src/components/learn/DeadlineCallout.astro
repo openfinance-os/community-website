@@ -1,18 +1,12 @@
 ---
-import { countV22, v22Copy } from '@lib/v22-deadline';
-import { getObservatorySnapshot } from '@lib/observatory-data';
+import { v22Deadline } from '@lib/v22-deadline';
 
 interface Props {
   placement: 'home' | 'learn';
 }
 
 const { placement } = Astro.props;
-const { participants, timestamp } = getObservatorySnapshot('production');
-const copy = v22Copy(new Date(), {
-  observedAt: timestamp,
-  registrations: participants.length,
-  withV22: countV22(participants),
-});
+const copy = v22Deadline();
 const titleId = `v22-callout-title-${placement}`;
 ---
 
