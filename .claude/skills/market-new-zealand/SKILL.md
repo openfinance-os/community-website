@@ -35,10 +35,11 @@ changed. Never disguise a request. The monthly figures are read by opening the p
 
 ## Get the monthly figures by opening the page
 
-The ministry updates the uptake page around the middle of each month. When the last full month is
-not saved yet, open the page once in the built-in browser on the maintainer's computer. The data
-tables behind the four charts hold every month since May 2026, and are in the page even when a
-chart is showing. Save each new month, and correct a month the ministry has revised:
+The ministry updates the uptake page around the middle of each month. It turns cloud servers away,
+so the weekly run leaves it out. When the maintainer asks for a refresh and their computer is on,
+open the page once in the built-in browser there. The data tables behind the four charts hold every
+month since May 2026, so one visit fills every month missed. They are in the page even when a chart
+is showing. Save each new month, and correct a month the ministry has revised:
 
 ```bash
 python3 tools/markets/collect.py record --market new-zealand --out "$MARKET_WATCH_DIR" \
@@ -52,8 +53,8 @@ the figure was seen only in a search result.
 Keep to these names: `payment_requests`, `payment_value_nzd`, `data_requests`,
 `accredited_requestors`.
 
-The payment and data tables give no year; the first row is May 2026. If the browser is offline or the
-site asks for a check, stop and report it. A search for `MBIE uptake of consumer data right open
+The payment and data tables give no year; the first row is May 2026. If the site asks for a
+check, stop and report it. A search for `MBIE uptake of consumer data right open
 banking payment requests` can then show whether a new month is out, but it is a lead until someone
 opens the page.
 

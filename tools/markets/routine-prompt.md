@@ -6,9 +6,10 @@ Send nothing, publish nothing and change nothing in this repository.
 
 1. Read `tools/markets/README.md`. Set `MARKET_WATCH_DIR` to the private folder you were given.
 2. Run `python3 tools/markets/collect.py all --out "$MARKET_WATCH_DIR"`.
-3. Read the two pages that need a browser, as their skills describe: Australia's performance
-   dashboard every week, New Zealand's uptake page when a new month is due. Open each page once. If
-   the browser is offline or a site asks for a check, report it and go on.
+3. The run is cloud only: never open anything on a person's computer. Two pages do not answer cloud
+   servers: Australia's performance dashboard and New Zealand's uptake page. Leave their saved
+   figures as they are, and give the date of the figure whenever you mention one. Search can show
+   that a new month is out; report that as a lead. This is expected, so do not list it as a failure.
 4. For each market, open `.claude/skills/market-<name>/SKILL.md` and do its "check by search" list
    for the days since the last report. Open the page before you rely on it. Prefer the regulator's
    own page to the press. Give each item its date and link.

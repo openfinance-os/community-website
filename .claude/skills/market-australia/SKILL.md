@@ -28,9 +28,10 @@ inside it. Read `tools/markets/README.md` first for the shared steps, wording an
 | [Data recipients](https://api.cdr.gov.au/cdr-register/v1/all/data-recipients) | Accredited firms and their status | Continuously |
 | [Standards](https://consumerdatastandardsaustralia.github.io/standards/) | Current version | At each release |
 
-The [performance page](https://www.cdr.gov.au/performance) does not answer cloud servers. Each week,
-open it once in the built-in browser on the maintainer's computer, scroll to the dashboard, wait for
-it to load and read the six figures from a screenshot. Leave the filters at all sectors and the last
+The [performance page](https://www.cdr.gov.au/performance) does not answer cloud servers, so
+the weekly run leaves it out. When the maintainer asks for a refresh and their computer is on, open
+it once in the built-in browser there, scroll to the dashboard, wait for it to load and read the six
+figures from a screenshot. Leave the filters at all sectors and the last
 30 days, and use the last day shown as the period:
 
 ```bash
@@ -44,7 +45,8 @@ the figure was seen only in a search result.
 
 Keep to these names: `active_authorisations`, `api_calls_30_days`, `availability_30_days`,
 `high_priority_within_threshold_30_days`, `high_priority_response_30_days`,
-`server_error_rate_30_days`. If the browser is offline, report it and skip the page that week.
+`server_error_rate_30_days`. The dashboard shows the last 30 days
+by default, so a week that is not read is a gap. Leave the gap; never fill it with an estimate.
 
 ## Check by search each week
 
