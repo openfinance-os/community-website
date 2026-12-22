@@ -705,7 +705,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     max-width: 860px;
   }
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 500;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -713,20 +713,20 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     margin: 0 0 var(--space-2);
   }
   h1 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-size: var(--text-title);
     letter-spacing: -0.03em;
     line-height: 1.05;
     margin: 0 0 var(--space-3);
   }
   .lede {
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     line-height: 1.55;
     color: var(--color-text-secondary);
     margin: 0;
   }
   .evidence {
     margin: var(--space-4) 0 0;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     line-height: 1.55;
     color: var(--color-text-secondary);
   }
@@ -745,7 +745,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     margin-bottom: var(--space-4);
   }
   .flows-toolbar h2 {
-    font-size: 1rem;
+    font-size: var(--text-md);
     margin: 0;
   }
   .controls {
@@ -755,7 +755,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   select,
   #flows-reset {
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--color-text);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -786,7 +786,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     padding: 4px 10px 4px 7px;
     border: 1px solid var(--color-border);
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: var(--color-text-secondary);
     cursor: pointer;
     list-style: none;
@@ -818,7 +818,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     border-radius: var(--radius-md);
     background: var(--color-card);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-text-secondary);
   }
@@ -856,7 +856,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   .flows-mode legend {
     float: left;
     margin-right: 6px;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -875,7 +875,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   .flows-mode span {
     display: inline-block;
     padding: 6px 12px;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
     background: var(--color-surface);
@@ -903,7 +903,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   .col-heads {
     display: flex;
     justify-content: space-between;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -989,7 +989,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     gap: 2px;
     max-width: 260px;
     padding: 8px 10px;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     line-height: 1.4;
     background: var(--color-card);
     border: 1px solid var(--color-border);
@@ -1009,19 +1009,19 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   }
   .flows-panel :global(.kicker) {
     margin: 0;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-secondary);
   }
   .flows-panel :global(.title) {
-    font-size: 1.375rem;
+    font-size: var(--text-xl);
     margin: 4px 0 0;
     letter-spacing: -0.02em;
   }
   .flows-panel :global(.big) {
-    font-size: 1.75rem;
+    font-size: var(--text-3xl);
     font-weight: 500;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -1030,24 +1030,24 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   .flows-panel :global(.big small) {
     display: block;
     margin-top: 2px;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     letter-spacing: 0;
     color: var(--color-text-secondary);
   }
   .flows-panel :global(.meta),
   .flows-panel :global(.hint) {
     margin: 4px 0 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
   .flows-panel :global(h3:not(.title)) {
     margin: var(--space-5) 0 var(--space-2);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
   .flows-panel :global(.rank em) {
     grid-column: 1 / -1;
     font-style: normal;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: var(--color-text-secondary);
   }
   .flows-panel :global(.rank) {
@@ -1064,7 +1064,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     gap: 2px 8px;
     padding: 6px 8px;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text);
     background: none;
     border: 0;
@@ -1093,7 +1093,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   }
   .flows-note {
     margin: var(--space-5) 0 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-text-secondary);
   }
@@ -1102,7 +1102,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     padding: var(--space-2) var(--space-3);
     border-left: 3px solid var(--color-primary-500);
     background: var(--color-surface);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     line-height: 1.45;
   }
   .flows-panel :global(.behind-link p) {
@@ -1154,11 +1154,11 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   }
   .behind h2 {
     margin: 0 0 var(--space-2);
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
   }
   .behind p,
   .behind li {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     line-height: 1.55;
     color: var(--color-text-secondary);
   }
@@ -1181,7 +1181,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   }
   .flows-table {
     margin-top: var(--space-4);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
   .flows-table summary {
     cursor: pointer;
@@ -1203,7 +1203,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     border-bottom: 1px solid var(--color-border);
   }
   .flows-table th {
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-text-secondary);

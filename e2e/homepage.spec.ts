@@ -10,7 +10,7 @@ test.describe('Homepage', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open finance. In full view.');
     await expect(page.locator('header.header')).toBeVisible();
     await expect(page.locator('footer.footer')).toBeVisible();
-    for (const name of ['Where', 'When', 'Who']) {
+    for (const name of ['Where', 'When in the UAE', 'Who in the UAE']) {
       await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
     }
   });

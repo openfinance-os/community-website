@@ -14,7 +14,9 @@ const entries = [...uae.entries].sort(
   <div class="in">
     <div class="top">
       <div>
-        <h2 id="who-t">Who</h2>
+        <h2 id="who-t">
+          Who <span class="land">in the UAE</span>
+        </h2>
         <p class="lead">
           {entries.length} registrations in the UAE production directory, read by us every day. Each
           one opens its own page.
@@ -87,6 +89,12 @@ const entries = [...uae.entries].sort(
 </script>
 
 <style>
+  .land {
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+    color: #e8a85c;
+    white-space: nowrap;
+  }
   .who {
     scroll-margin-top: 60px;
     background: #072b2b;
@@ -104,7 +112,7 @@ const entries = [...uae.entries].sort(
     align-items: end;
   }
   #who-t {
-    font-size: clamp(3rem, 6vw, 5rem);
+    font-size: var(--text-display);
     font-weight: 500;
     letter-spacing: -0.06em;
     line-height: 0.95;
@@ -113,13 +121,13 @@ const entries = [...uae.entries].sort(
   .lead {
     margin-top: 12px;
     color: #cfe3d9;
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     line-height: 1.55;
     max-width: 32rem;
   }
   label {
     display: block;
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     color: #cfe3d9;
     margin-bottom: 8px;
   }
@@ -131,7 +139,7 @@ const entries = [...uae.entries].sort(
     background: #f1f7f1;
     color: #0b2f30;
     padding: 0 18px;
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
   }
   input::placeholder {
     color: #55706b;
@@ -158,7 +166,7 @@ const entries = [...uae.entries].sort(
     border: 1px solid #3a6766;
     background: none;
     color: #f1f7f1;
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     cursor: pointer;
   }
   .filters b {
@@ -212,7 +220,7 @@ const entries = [...uae.entries].sort(
   }
   .names strong {
     display: block;
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     font-weight: 500;
     letter-spacing: -0.015em;
     line-height: 1.3;
@@ -222,7 +230,7 @@ const entries = [...uae.entries].sort(
     color: #b9d2cb;
   }
   .names small {
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: #7dd4c4;
   }
   .names .bare small {
@@ -230,12 +238,12 @@ const entries = [...uae.entries].sort(
   }
   .hits {
     margin-top: 16px;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: #cfe3d9;
   }
   .foot {
     margin-top: 6px;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     line-height: 1.6;
     color: #f5c989;
   }
@@ -254,7 +262,7 @@ const entries = [...uae.entries].sort(
       gap: 0 18px;
     }
     .names strong {
-      font-size: 0.9375rem;
+      font-size: var(--text-base);
     }
     .foot a {
       display: block;

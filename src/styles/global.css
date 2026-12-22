@@ -152,28 +152,44 @@
   --font-display: var(--font-sans);
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 
+  /* Text sizes. Every font size on the site is one of these, so the whole
+     site is made larger or smaller here. Reading text never goes below 14px
+     and small labels never below 11px. */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-title: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --text-display: clamp(1.75rem, 1.45rem + 1.3vw, 2.5rem);
+  --text-giant: clamp(2.25rem, 1.7rem + 2.2vw, 3.75rem);
+
   /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-14: 3.5rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
+  --space-5: 1.125rem;
+  --space-6: 1.25rem;
+  --space-8: 1.5rem;
+  --space-10: 1.875rem;
+  --space-12: 2.25rem;
+  --space-14: 2.5rem;
+  --space-16: 2.75rem;
+  --space-20: 3.5rem;
+  --space-24: 4rem;
 
   /* Page rhythm. Sections that sit on the page surface stack with
      --section-space between them (bottom padding only), so two neighbours
      never add their paddings together. Full-bleed bands with their own
      background use --band-space as inner top and bottom padding.
      --section-gutter is the side padding around the 1224px content column. */
-  --section-space: clamp(2.5rem, 1.75rem + 2vw, 3.5rem);
-  --band-space: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  --section-space: clamp(2rem, 1.5rem + 1.2vw, 2.5rem);
+  --band-space: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
   --section-gutter: 24px;
 
   /* Border radius */
@@ -357,6 +373,7 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-size: var(--text-md);
   line-height: 1.6;
   color: var(--color-text);
   background-color: var(--color-surface);
@@ -411,16 +428,16 @@ h2 {
 }
 
 h1 {
-  font-size: 2.5rem;
+  font-size: var(--text-title);
 }
 h2 {
-  font-size: 2rem;
+  font-size: var(--text-3xl);
 }
 h3 {
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
 }
 h4 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 
 a {
@@ -522,5 +539,14 @@ main :where(button, select, input:not([type='checkbox']):not([type='radio'])) {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Phones zoom in on a field whose text is smaller than 16px. */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
