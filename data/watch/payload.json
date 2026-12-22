@@ -779,14 +779,14 @@
  "repos": [
   [
    "community-standards",
-   "66bc095",
-   "3 commits 8–14 Dec: errata §6–§8 registered, OFP-023 proposal page, products & leads guides, CAAP consent-management UI, certificate rotation, metrics.",
-   "https://github.com/Nebras-Open-Finance/community-standards/compare/93b84e42dac4ec9ea51755fa0d4761db034c49e1...66bc0955eb4c42d0e7fbe92ab2fbc961cb522c1b"
+   "d2e9aab",
+   "1 commit 16 Dec: homepage header/footer tweaks only (no standards content).",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd"
   ],
   [
    "api-specs",
    "431c7fb",
-   "main unchanged. v2.2-rc2-nebras 4b0827a → eed19fd (8 Dec, identifier/PII formats, 34 files). Other branches unchanged.",
+   "No change on main or any branch (v2.2-rc2-nebras still eed19fd).",
    "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
   ],
   [
@@ -1716,9 +1716,49 @@
  },
  "changeLog": [
   {
+   "layer": "GitHub",
+   "title": "Website: homepage header and footer",
+   "status": "changed",
+   "since": "2026-12-22",
+   "text": "community-standards main 66bc095 → d2e9aab (16 Dec, 'homepage tweaks'): page header, footer and homepage only. No standards, errata, release-note or proposal content changed.",
+   "url": "https://github.com/Nebras-Open-Finance/community-standards/commit/d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd"
+  },
+  {
+   "layer": "Operations",
+   "title": "Logs not advanced",
+   "status": "nochange",
+   "since": "2026-12-22",
+   "text": "Public logs still end 13 Dec (API, auth and payment logs). Fresh recompute matches last week to the digit: Dec to date 651,562 calls, 3.6% errors, 96.6% of payments accepted.",
+   "url": "https://nebras-open-finance.com/metrics"
+  },
+  {
+   "layer": "Adoption",
+   "title": "Production directory and What's Live",
+   "status": "nochange",
+   "since": "2026-12-22",
+   "text": "14 directory orgs; no family or version changed status. What's Live unchanged: 8 banks and 0 insurers commercially live, 7 TPPs live.",
+   "url": "https://data.directory.openfinance.ae/participants"
+  },
+  {
+   "layer": "Standards",
+   "title": "api-specs main and website branch",
+   "status": "nochange",
+   "since": "2026-12-22",
+   "text": "All 101 tracked spec files unchanged on main; v2.2-rc2-nebras still at eed19fd. No new successor spec folders found. Branch heads on all five repos unchanged.",
+   "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/v2.2-rc2-nebras"
+  },
+  {
+   "layer": "Regulation",
+   "title": "Confluence, Roadmap and news",
+   "status": "nochange",
+   "since": "2026-12-22",
+   "text": "No OF-space page changed since the Limitation of Liability Model v24 (8 Dec); Roadmap still version 31. No new dated CBUAE or go-live news found.",
+   "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008"
+  },
+  {
    "layer": "Standards",
    "title": "v2.1-errata3: three new items",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "§6 AccountId: maxLength 40→100, pattern ^[A-Za-z0-9_-]+$, opaque and case-sensitive. §7 PaymentId: same pattern, no longer described as a UUID. §8 CAAP decoded payment PII now matches v2.1 Domestic/International Payment PII. Effective 8 Dec; not on main.",
    "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/"
@@ -1726,7 +1766,7 @@
   {
    "layer": "Standards",
    "title": "Website branch: identifier and PII formats",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "eed19fd (8 Dec): AccountId 100 chars + base64url pattern in Standards v2.2-rc2, API Hub CM v2.1.11/v2.2.8 and Ozone Connect v2.1.x/v2.2.x; shared AEAddress pattern for Domestic Payment PII; CAAP v2.1.7/v2.2.10 PII schemas restructured. No endpoints added or removed.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
@@ -1734,7 +1774,7 @@
   {
    "layer": "Standards",
    "title": "v2.2-rc2: lead needs email or phone",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Product API v2.2-rc2 and Ozone Connect Bank Products Data v2.2.4: a lead submission now needs Email or PhoneNumber (anyOf), not always Email. The v2.2-rc2 changelog grows 29 → 31 entries.",
    "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/"
@@ -1742,7 +1782,7 @@
   {
    "layer": "Regulation",
    "title": "Limitation of Liability Model v24",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "8 Dec: for a payment initiated outside VRP, future-dated, bulk, part-payment or refund consent, where the processing error is the LFI copying the consent wrongly from the OFP, the liable and responsible party is now the LFI (was TPP). Compensation AED 250 is unchanged.",
    "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/124944402"
@@ -1750,7 +1790,7 @@
   {
    "layer": "GitHub",
    "title": "Website: errata, OFP-023, payment guides",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "community-standards 93b84e4 → 66bc095 (8–14 Dec): errata §6–§8 registered, v2.2 changelog entries, new proposal OFP-023 (forward only three validated TPP request headers to LFIs), products & leads guides, CAAP consent-management UI, certificate rotation.",
    "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/93b84e42dac4ec9ea51755fa0d4761db034c49e1...66bc0955eb4c42d0e7fbe92ab2fbc961cb522c1b"
@@ -1758,7 +1798,7 @@
   {
    "layer": "Operations",
    "title": "December to date",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "To 13 Dec: 651,562 calls (3.6% 4xx/5xx), 18,230 payments, 96.6% accepted, AED 71.9M. Full months (through Nov) are unchanged on re-derivation.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1766,7 +1806,7 @@
   {
    "layer": "Operations",
    "title": "New insurer key and pairings",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "uae-eminsco and TPP EMIRATES INSURANCE COMPANY appear in the API log (7 Dec, 3 insurance-quote calls); uae-mashsme in the auth log (13 Dec, 15 calls, all 4xx). First-seen pairings: WIO BANK → ADCB (1,129 calls, all 2xx) and the insurer calling itself.",
    "url": "https://nebras-open-finance.com/metrics"
@@ -1774,42 +1814,10 @@
   {
    "layer": "Adoption",
    "title": "What's Live changes",
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Mashreq SME server appears (testing); HSBC testing server now v2.1; WIO payment types listed; EMIRATES INSURANCE COMPANY enters the 30-day TPP window (testing). Live: 8 banks, 0 insurers, 7 TPPs.",
    "url": "https://nebras-open-finance.com/program/whats-live"
-  },
-  {
-   "layer": "Adoption",
-   "title": "Production directory",
-   "status": "nochange",
-   "since": "2026-12-15",
-   "text": "14 orgs; no new Active family, version or org. Tier-1 counts per release unchanged.",
-   "url": "https://data.directory.openfinance.ae/participants"
-  },
-  {
-   "layer": "Standards",
-   "title": "api-specs main",
-   "status": "nochange",
-   "since": "2026-12-15",
-   "text": "main 431c7fb unchanged: specdiff 101/101 files unchanged, probe 0/141 new paths.",
-   "url": "https://github.com/Nebras-Open-Finance/api-specs/tree/main"
-  },
-  {
-   "layer": "Standards",
-   "title": "Release notes",
-   "status": "nochange",
-   "since": "2026-12-15",
-   "text": "API Hub 2026.22.0 (6 Jul) still latest; Trust Framework 2.4.0 released, 2.5.0 planned.",
-   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/"
-  },
-  {
-   "layer": "Regulation",
-   "title": "CBUAE / news",
-   "status": "nochange",
-   "since": "2026-12-15",
-   "text": "No dated CBUAE rulebook change or new go-live news found. OF Roadmap page unchanged (v31).",
-   "url": "https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation"
   },
   {
    "layer": "Operations",
@@ -2350,43 +2358,43 @@
  ],
  "alerts": [
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "v2.1-errata3 grows from 5 to 8 items (effective 8 Dec): AccountId up to 100 chars, account and payment IDs limited to base64url, CAAP payment PII aligned. On the website and spec branch, not on api-specs main.",
    "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/erratas/v2.1/"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Website spec branch v2.2-rc2-nebras moved 4b0827a → eed19fd (8 Dec): identifier formats tightened in 18 files across Standards, API Hub and Ozone Connect (v2.1.x, v2.2.x); 3 errata3 files added on the branch only.",
    "url": "https://github.com/Nebras-Open-Finance/api-specs/compare/4b0827a9206e87a8d4e4801118e7c13f3b48ea75...eed19fd95ad423b63b681bceccc63fb3a27171be"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Limitation of Liability Model v24 (8 Dec): a payment-section item moves from TPP to LFI, covering payments made outside VRP, future-dated, bulk, part-payment or refund consents when the LFI copies the consent wrongly.",
    "url": "https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/124944402"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Log key uae-eminsco (Emirates Insurance Company, unconfirmed) enters the API log with a new TPP name, EMIRATES INSURANCE COMPANY, calling itself: 3 v2.1 insurance-quote calls on 7 Dec, 1 successful. No directory org.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "Auth log shows a first-seen identifier, uae-mashsme (15 calls, all 4xx, 13 Dec). Shown as 'Mashreq SME (unconfirmed)'; What's Live lists a Mashreq SME server in production testing.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "First-seen TPP–bank pairing: WIO BANK (as TPP) → ADCB, 1,129 v2.1 account-information calls from 7 Dec, all successful.",
    "url": "https://nebras-open-finance.com/metrics"
   },
   {
-   "status": "new",
+   "status": "standing",
    "since": "2026-12-15",
    "text": "What's Live: Mashreq SME server added (in production testing); HSBC's testing server moves from v2.0 to v2.1; WIO now lists 8 payment types. Live counts unchanged: 8 banks, 0 insurers, 7 TPPs.",
    "url": "https://nebras-open-finance.com/program/whats-live"
@@ -3261,9 +3269,9 @@
   ]
  },
  "checked": {
-  "date": "2026-12-15",
-  "result": "alert",
-  "note": "15 Dec: logs advanced to 13 Dec (full months unchanged); errata3 grew to 8 items, the spec branch and liability model changed, What's Live and directory re-checked."
+  "date": "2026-12-22",
+  "result": "no change",
+  "note": "22 Dec: logs still end 13 Dec (metrics recomputed, unchanged); specs, What's Live, directory, Confluence, Roadmap and news re-checked; only a cosmetic website commit moved."
  },
  "audit": {
   "run": "2026-12-15 weekly run. guard ADVANCED (asOfData 2026-12-06 → 2026-12-13). of_watch_metrics.compute on one fetch (766,357 api rows) + auth/payments logs. Full months Nov-2025..Nov-2026 unchanged at 3,634,647. Per-entity blocks (lfi/tpp/families/unattBreakdown/payWho) independently re-aggregated from a separate snapshot: all equal; family/LFI/TPP sums = totalFull. New API-log key uae-eminsco + TPP EMIRATES INSURANCE COMPANY (7 Dec); pairings WIO BANK→uae-adcbrt, EMIRATES INSURANCE→uae-eminsco. Directory 14 orgs unchanged. api-specs main 431c7fb unchanged (specdiff 101/101, probe 0/141); website branch 4b0827a→eed19fd diffed with git (34 files, 18 spec M + 3 A). community-standards 93b84e4→66bc095. LoL v23→v24. GitHub REST API unavailable for the org; refs via git ls-remote + blobless clones. Previous run 2026-12-08.",
@@ -3275,33 +3283,33 @@
  "summary": [
   {
    "area": "Standards",
-   "status": "new",
+   "status": "standing",
    "href": "#standards",
-   "text": "Errata3 adds 3 items (8 Dec): AccountId up to 100 chars, base64url IDs, CAAP PII aligned. On the website and its spec branch, not yet api-specs main."
+   "text": "No change this week. Errata3 (8 items) is on the website and its spec branch but not yet on api-specs main. V2.2 Final is still unpublished."
   },
   {
    "area": "Operations",
-   "status": "changed",
+   "status": "nochange",
    "href": "#operations",
-   "text": "Full months unchanged (Nov 1,374,791 calls, 9.0% errors). December to 13 Dec: 651,562 calls, 96.6% of payments accepted. New pairing WIO BANK → ADCB."
+   "text": "No change. The public logs still end 13 Dec: Nov 1,374,791 calls (9.0% errors); Dec to date 651,562 calls, 96.6% of payments accepted."
   },
   {
    "area": "Adoption",
-   "status": "changed",
+   "status": "nochange",
    "href": "#adoption",
-   "text": "Still 8 banks commercially live, 0 insurers. Mashreq SME server in production testing; an insurer key (uae-eminsco) shows its first API traffic."
+   "text": "No change. 8 banks and 0 insurers are commercially live, with 7 TPPs live. No production-directory registration moved."
   },
   {
    "area": "Deadlines",
    "status": "standing",
    "href": "#compliance",
-   "text": "V2.2 uplift falls due for Tier 1 at the end of this month (Dec 2026). No bank or insurer registers v2.2, and V2.2 Final is not yet published."
+   "text": "The V2.2 uplift falls due for Tier 1 at the end of this month (Dec 2026). No bank or insurer registers v2.2, and V2.2 Final is not yet published."
   },
   {
    "area": "Alerts",
-   "status": "new",
+   "status": "nochange",
    "href": "#alerts",
-   "text": "7 new: errata3 §6–§8, spec branch moved, liability item TPP→LFI, two new keys (insurer, Mashreq SME), pairing WIO→ADCB, What's Live changes."
+   "text": "No new alerts. The logs have not advanced for 9 days; a stale-feed alert fires if they still end 13 Dec at the next check."
   }
  ],
  "economicsUnavailable": {
@@ -3310,7 +3318,7 @@
   "checked": "2026-10-19"
  },
  "whatsLive": {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-22",
   "source": "https://nebras-open-finance.com/program/whats-live",
   "rules": "https://github.com/Nebras-Open-Finance/community-standards/blob/main/src/pages/program/whats-live.vue",
   "counts": {
