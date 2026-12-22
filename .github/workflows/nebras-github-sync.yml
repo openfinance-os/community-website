@@ -1,0 +1,70 @@
+name: Nebras GitHub Sync
+
+# The weekly Watch routine (tools/watch/routine-prompt.md §3a) must list every
+# Nebras-Open-Finance repo, branch, open pull request, issue, tag and release.
+# Its Claude session is bound to this repository, so the GitHub API refuses
+# the Nebras org there. This job's token can read public repos in any org, so
+# it snapshots the org each day into data/watch/nebras-github.json for the
+# routine to read.
+#
+# It only makes GET calls to the GitHub REST API and never runs upstream code.
+# The file has no timestamp, so a commit lands only when the org changed.
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check only (no commit)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Snapshot the Nebras GitHub org
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/watch/of_watch_github.py snapshot --out data/watch/nebras-github.json
+
+      - name: Validate and test
+        run: |
+          python3 tools/watch/of_watch_github.py validate data/watch/nebras-github.json
+          python3 tools/watch/test_of_watch_github.py
+
+      - name: Commit and push changes
+        if: inputs.dry_run != true
+        run: |
+          if git diff --quiet -- data/watch/nebras-github.json && git ls-files --error-unmatch data/watch/nebras-github.json >/dev/null 2>&1; then
+            echo "No change in the Nebras org."
+            exit 0
+          fi
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/watch/nebras-github.json
+          git commit -m "chore(watch): sync Nebras GitHub snapshot $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            sleep 5
+          done
+
+      - name: Log result
+        run: |
+          echo "### Nebras GitHub" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json;d=json.load(open('data/watch/nebras-github.json'));print('\n'.join(f'- {n}: {len(r[\"branches\"])} branches, {len(r[\"openPulls\"])} open PRs' for n,r in d['repos'].items()))" >> "$GITHUB_STEP_SUMMARY"
