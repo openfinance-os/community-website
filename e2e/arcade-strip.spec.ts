@@ -19,3 +19,30 @@ test('homepage strip links out to the arcade and explains every answer', async (
   expect(seen.size).toBe(3);
   expect(seen.has('')).toBe(false);
 });
+
+for (const width of [360, 390, 1024, 1280]) {
+  test(`the falcon in the header opens the arcade at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/learn');
+    const falcon = page.locator('header').getByRole('link', { name: /arcade game/ });
+    await expect(falcon).toBeVisible();
+    await expect(falcon).toHaveAttribute('href', 'https://arcade.openfinance-os.org/?src=header');
+    const inner = page.locator('.header-inner');
+    expect(await inner.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+}
+
+test('the falcon rests after a few flaps and stays still with reduced motion', async ({ page }) => {
+  const flaps = () =>
+    page
+      .locator('.arcade-falcon .wing')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.animationName, style.animationIterationCount];
+      });
+  await page.goto('/learn');
+  expect((await flaps())[1]).toBe('6');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await flaps())[0]).toBe('none');
+});

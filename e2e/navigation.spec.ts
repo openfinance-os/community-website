@@ -148,7 +148,7 @@ test.describe('Observatory submenu', () => {
     await expect(panel).toBeHidden();
   });
 
-  for (const width of [1024, 1280, 1440]) {
+  for (const width of [1024, 1280, 1366, 1440]) {
     test(`desktop: header and every submenu fit at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
