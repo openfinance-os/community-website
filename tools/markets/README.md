@@ -8,6 +8,7 @@ Australia, New Zealand and India. The UAE has its own, deeper job in [`tools/wat
 | `collect.py` | Reads the public sources, compares with the last run and saves the result |
 | `test_collect.py` | Tests, no network needed: `python3 tools/markets/test_collect.py` |
 | `routine-prompt.md` | The instructions for the weekly run |
+| `.claude/skills/market-watch/SKILL.md` | All markets at once: the global update, and the refresh of pages cloud servers cannot read |
 | `.claude/skills/market-*/SKILL.md` | One skill per market: how it works, sources, traps, what may be published |
 
 ## Where the data goes
