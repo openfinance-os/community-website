@@ -73,10 +73,18 @@ describe('Cloudflare Pages cache headers', () => {
     );
   });
 
-  it('tells Cloudflare to edge-cache HTML separately from the browser', () => {
-    expect(headers).toMatch(
-      /\/\*[\s\S]*?Cache-Control: public, max-age=0, must-revalidate[\s\S]*?Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=60/
-    );
+  it('never serves stored HTML unchecked, because a deploy removes the old hashed files', () => {
+    for (const path of ['/', '/observatory/']) {
+      expect(resolvedHeaders(headers, path)['cloudflare-cdn-cache-control']).toBe(
+        'public, max-age=0, must-revalidate'
+      );
+    }
+  });
+
+  it('leaves the edge policy off hashed assets so a 404 is not stored', () => {
+    const resolved = resolvedHeaders(headers, '/_astro/PageLayout.abc123.css');
+    expect(resolved['cloudflare-cdn-cache-control']).toBeUndefined();
+    expect(resolved['cache-control']).toBe('public, max-age=31536000, immutable');
   });
 
   it('detaches the catch-all cache policy before setting a specific one', () => {
@@ -97,7 +105,9 @@ describe('Cloudflare Pages cache headers', () => {
       const resolved = resolvedHeaders(headers, path);
       expect(resolved['cache-control'], path).not.toContain('max-age=0, must-revalidate, public');
       expect(resolved['cache-control']?.split('public').length, path).toBe(2);
-      expect(resolved['cloudflare-cdn-cache-control']?.split('public').length, path).toBe(2);
+      if (!path.startsWith('/_astro/')) {
+        expect(resolved['cloudflare-cdn-cache-control']?.split('public').length, path).toBe(2);
+      }
     }
 
     expect(resolvedHeaders(headers, '/sitemap.xml')['cache-control']).toBe('public, max-age=3600');
