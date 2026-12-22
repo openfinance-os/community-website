@@ -441,13 +441,13 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .page-header h1 {
-    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-size: var(--text-title);
     margin-bottom: var(--space-2);
   }
 
   .page-header p {
     color: var(--color-text-secondary);
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
   }
 
   .content-section {
@@ -455,7 +455,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .content-section h2 {
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
     font-weight: 600;
     color: var(--color-text);
     margin-bottom: var(--space-4);
@@ -486,7 +486,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
 
   .content-section code {
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     background: var(--color-soft);
     padding: 2px 6px;
     border-radius: var(--radius-sm);
@@ -497,7 +497,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .environment-info h3 {
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--color-text);
     margin-bottom: var(--space-3);
@@ -556,14 +556,14 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .env-card p {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     margin-bottom: var(--space-2);
   }
 
   .env-card code {
     overflow-wrap: anywhere;
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: var(--color-text-secondary);
   }
 
@@ -572,7 +572,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .metric-category h3 {
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--color-text);
     margin-bottom: var(--space-4);
@@ -592,7 +592,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
 
   .metric-definition h4 {
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     font-weight: 600;
     color: var(--color-text);
     margin-bottom: var(--space-2);
@@ -600,7 +600,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
 
   .metric-definition p {
     margin-bottom: var(--space-2);
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
   }
 
   .metric-definition p:last-child,
@@ -613,7 +613,7 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
   }
 
   .note {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-style: italic;
     color: var(--color-text-secondary);
     margin-top: var(--space-2);

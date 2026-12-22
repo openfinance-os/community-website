@@ -765,7 +765,7 @@ const headingId = (menuId: string, heading: string) =>
     justify-content: space-between;
     max-width: 1272px;
     margin: 0 auto;
-    padding: 14px 24px;
+    padding: 10px 24px;
     gap: var(--space-4);
   }
 
@@ -800,7 +800,7 @@ const headingId = (menuId: string, heading: string) =>
 
   .logo-text {
     font-family: var(--font-sans);
-    font-size: 1.3125rem;
+    font-size: var(--text-xl);
     font-weight: 700;
     letter-spacing: -0.04em;
     white-space: nowrap;
@@ -817,7 +817,7 @@ const headingId = (menuId: string, heading: string) =>
     border-radius: var(--radius-full);
     background: var(--color-soft);
     color: var(--color-brand-ink);
-    font-size: 0.625rem;
+    font-size: var(--text-2xs);
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.08em;
@@ -848,7 +848,7 @@ const headingId = (menuId: string, heading: string) =>
     position: relative;
     display: block;
     padding: var(--space-2) var(--space-3);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--color-text-secondary);
     text-decoration: none;
@@ -873,7 +873,7 @@ const headingId = (menuId: string, heading: string) =>
       flex-shrink: 0;
     }
     .nav-desktop .nav-link {
-      font-size: 0.875rem;
+      font-size: var(--text-sm);
     }
   }
   @media (min-width: 64em) and (max-width: 79.99em) {
@@ -896,7 +896,7 @@ const headingId = (menuId: string, heading: string) =>
       display: none;
     }
     .nav-desktop .nav-menu-panel {
-      grid-template-columns: repeat(var(--menu-columns, 3), 212px);
+      grid-template-columns: repeat(var(--menu-columns, 3), 200px);
     }
   }
   /* The Learn panel ends at the row's right edge, so narrower columns keep its
@@ -916,7 +916,7 @@ const headingId = (menuId: string, heading: string) =>
       gap: 0;
     }
     .nav-desktop .nav-link {
-      font-size: 0.9375rem;
+      font-size: var(--text-base);
       padding-inline: 8px;
     }
     .nav-desktop .nav-link--menu {
@@ -1042,7 +1042,7 @@ const headingId = (menuId: string, heading: string) =>
     border-radius: var(--radius-lg);
     background: var(--color-brand-ink);
     color: var(--color-surface);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -1255,7 +1255,7 @@ const headingId = (menuId: string, heading: string) =>
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 500;
     color: var(--color-text);
     text-decoration: none;
@@ -1310,7 +1310,7 @@ const headingId = (menuId: string, heading: string) =>
   /* Primary sections read as the main list; utilities sit below a rule. */
   .nav-list-mobile > li:not(.nav-mobile-footer) > .nav-link-mobile,
   .nav-mobile-menu-row > .nav-link-mobile {
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--color-text);
   }
@@ -1335,7 +1335,7 @@ const headingId = (menuId: string, heading: string) =>
     min-height: 48px;
     background: var(--color-brand-ink);
     color: var(--color-surface);
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 600;
   }
 
@@ -1362,7 +1362,7 @@ const headingId = (menuId: string, heading: string) =>
     border: 1px solid var(--color-border);
     background: none;
     color: var(--color-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     font-family: inherit;
     line-height: 1.2;
@@ -1422,7 +1422,7 @@ const headingId = (menuId: string, heading: string) =>
       gap: 10px;
     }
     .logo-text {
-      font-size: 1.125rem;
+      font-size: var(--text-lg);
     }
     .logo-icon {
       width: 30px;
@@ -1441,7 +1441,7 @@ const headingId = (menuId: string, heading: string) =>
       gap: 8px;
     }
     .logo-text {
-      font-size: 1rem;
+      font-size: var(--text-md);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1580,7 +1580,7 @@ const headingId = (menuId: string, heading: string) =>
     gap: var(--space-2);
     margin: 0 0 var(--space-2);
     padding: 0 var(--space-3);
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1643,7 +1643,7 @@ const headingId = (menuId: string, heading: string) =>
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-text);
   }
@@ -1653,7 +1653,7 @@ const headingId = (menuId: string, heading: string) =>
   }
 
   .nav-menu-desc {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     line-height: 1.4;
     color: var(--color-text-secondary);
   }
@@ -1662,7 +1662,7 @@ const headingId = (menuId: string, heading: string) =>
     display: inline-flex;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 0.625rem;
+    font-size: var(--text-2xs);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -1742,7 +1742,7 @@ const headingId = (menuId: string, heading: string) =>
 
   .nav-link-mobile-sub {
     padding-block: var(--space-2);
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
   }
 
   .nav-link-mobile-sub[aria-current='page'] {
@@ -1788,7 +1788,7 @@ const headingId = (menuId: string, heading: string) =>
     margin: 0;
     padding: var(--space-2) var(--space-3);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--color-text-secondary);
   }
@@ -1799,7 +1799,7 @@ const headingId = (menuId: string, heading: string) =>
   }
   @media (min-width: 80em) {
     .nav-desktop .nav-menu-toggle.nav-menu-toggle--label {
-      font-size: 0.9375rem;
+      font-size: var(--text-base);
       padding-inline: 8px 10px;
     }
   }
@@ -1834,7 +1834,7 @@ const headingId = (menuId: string, heading: string) =>
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
     font: inherit;
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--color-text);
     text-align: left;

@@ -98,7 +98,7 @@ const news = (await getCollection('news'))
   .where {
     background: #0c3d3e;
     color: #f1f7f1;
-    padding: 30px var(--section-gutter) 26px;
+    padding: 24px var(--section-gutter) 22px;
     overflow: hidden;
   }
   .top {
@@ -109,18 +109,18 @@ const news = (await getCollection('news'))
   }
   h1 {
     color: #f1f7f1;
-    font-size: clamp(1.9rem, 3.3vw, 2.75rem);
+    font-size: var(--text-title);
     font-weight: 500;
     letter-spacing: -0.055em;
     line-height: 1.05;
   }
   .top p {
     color: #cfe3d9;
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     line-height: 1.5;
   }
   .big {
-    font-size: clamp(3rem, 6vw, 5rem);
+    font-size: var(--text-display);
     font-weight: 500;
     letter-spacing: -0.06em;
     line-height: 0.95;
@@ -133,7 +133,7 @@ const news = (await getCollection('news'))
     pointer-events: none;
   }
   .when {
-    padding: 44px var(--section-gutter) 52px;
+    padding: 32px var(--section-gutter) 36px;
     scroll-margin-top: 60px;
   }
   .bar {
@@ -145,7 +145,7 @@ const news = (await getCollection('news'))
   }
   .bar p {
     color: var(--color-text-secondary);
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     max-width: 34rem;
   }
   .gap {
@@ -159,15 +159,15 @@ const news = (await getCollection('news'))
     align-items: start;
   }
   .also h2 {
-    font-size: 1.5rem;
+    font-size: var(--text-2xl);
     letter-spacing: -0.04em;
   }
   .also article p {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
   .also h3 {
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     font-weight: 500;
     line-height: 1.35;
     letter-spacing: -0.015em;
@@ -177,7 +177,7 @@ const news = (await getCollection('news'))
   }
   .more {
     font-weight: 600;
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     text-decoration: underline;
     text-underline-offset: 4px;
   }

@@ -42,7 +42,7 @@ const { currentEnvironment, productionCount = 0, sandboxCount = 0 } = Astro.prop
   }
 
   .toggle-label {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--color-text-secondary);
   }
@@ -67,7 +67,7 @@ const { currentEnvironment, productionCount = 0, sandboxCount = 0 } = Astro.prop
     background: transparent;
     border: none;
     border-radius: var(--radius-full);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--color-text-secondary);
     cursor: pointer;
@@ -125,7 +125,7 @@ const { currentEnvironment, productionCount = 0, sandboxCount = 0 } = Astro.prop
 
   .env-count {
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     padding: 2px 6px;
     background: var(--color-card);

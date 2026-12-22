@@ -89,7 +89,7 @@ import PageLayout from '@layouts/PageLayout.astro';
 
   .error-code {
     font-family: var(--font-mono);
-    font-size: 8rem;
+    font-size: var(--text-giant);
     font-weight: 700;
     line-height: 1;
     background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%);
@@ -101,14 +101,14 @@ import PageLayout from '@layouts/PageLayout.astro';
   }
 
   h1 {
-    font-size: 2rem;
+    font-size: var(--text-3xl);
     font-weight: 500;
     margin-bottom: var(--space-3);
     color: var(--color-text);
   }
 
   .description {
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     color: var(--color-text-secondary);
     margin-bottom: var(--space-8);
   }
@@ -128,7 +128,7 @@ import PageLayout from '@layouts/PageLayout.astro';
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5);
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     font-weight: 500;
     border-radius: var(--radius-lg);
     text-decoration: none;
@@ -166,7 +166,7 @@ import PageLayout from '@layouts/PageLayout.astro';
   }
 
   .helpful-links h2 {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-family: var(--font-sans);
     font-weight: 600;
     text-transform: uppercase;
@@ -209,7 +209,7 @@ import PageLayout from '@layouts/PageLayout.astro';
   }
 
   .helpful-links span {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
 
@@ -278,11 +278,11 @@ import PageLayout from '@layouts/PageLayout.astro';
 
   @media (max-width: 480px) {
     .error-code {
-      font-size: 5rem;
+      font-size: var(--text-giant);
     }
 
     h1 {
-      font-size: 1.5rem;
+      font-size: var(--text-2xl);
     }
 
     .actions {

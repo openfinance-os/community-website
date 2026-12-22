@@ -281,7 +281,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
 <style>
   .from {
     margin-top: 16px;
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     color: var(--color-text-secondary);
   }
   .from a {
@@ -293,7 +293,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     margin: 0 auto;
   }
   section {
-    padding: 44px var(--section-gutter);
+    padding: 32px var(--section-gutter);
   }
   .ask {
     background: #cfe6da;
@@ -309,7 +309,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
   }
   h1 {
     color: #0b2f30;
-    font-size: clamp(2.5rem, 8.4vw, 7.25rem);
+    font-size: var(--text-giant);
     font-weight: 500;
     letter-spacing: -0.065em;
     line-height: 1.12;
@@ -329,7 +329,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     line-height: 1.05;
   }
   h1 option {
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     letter-spacing: 0;
     color: #0b2f30;
     background: #fff;
@@ -346,18 +346,18 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     border: 0;
     background: #0b2f30;
     color: #f1f7f1;
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 600;
     cursor: pointer;
   }
   h2 {
-    font-size: clamp(2.6rem, 5vw, 4rem);
+    font-size: var(--text-display);
     font-weight: 500;
     letter-spacing: -0.055em;
     line-height: 1;
   }
   .words h2 {
-    font-size: 1.75rem;
+    font-size: var(--text-3xl);
     letter-spacing: -0.035em;
   }
   dl {
@@ -376,14 +376,14 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
   }
   dd {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
     letter-spacing: -0.02em;
   }
   .words .a {
     color: var(--color-text-secondary);
   }
   .words .b {
-    font-size: 1.625rem;
+    font-size: var(--text-2xl);
     font-weight: 600;
   }
   .same .b {
@@ -391,7 +391,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     color: var(--color-text-secondary);
   }
   .lead {
-    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    font-size: var(--text-2xl);
     line-height: 1.4;
     letter-spacing: -0.02em;
     margin: 16px 0;
@@ -416,7 +416,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     margin: 8px 0;
   }
   .t {
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     font-weight: 600;
   }
   .pair [data-side='a'] {
@@ -428,7 +428,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     gap: 12px 64px;
     padding-top: 20px;
     border-top: 1px solid #2c5c5d;
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     line-height: 1.5;
   }
   [data-new] {
@@ -459,7 +459,7 @@ const first = [data[0], data.find((d) => d.code === 'BR') ?? data[1]];
     flex-wrap: wrap;
     gap: 8px 28px;
     align-items: baseline;
-    font-size: 1.375rem;
+    font-size: var(--text-xl);
     letter-spacing: -0.02em;
   }
   @media (max-width: 760px) {

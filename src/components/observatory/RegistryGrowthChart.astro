@@ -303,14 +303,14 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   }
 
   .growth-head h2 {
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
     font-weight: 500;
     color: var(--color-text);
     margin-bottom: var(--space-1);
   }
 
   .growth-head p {
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
     max-width: 620px;
   }
@@ -321,7 +321,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
 
@@ -428,7 +428,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   .y-tick,
   .x-tick {
     position: absolute;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
     pointer-events: none;
@@ -472,14 +472,14 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
     position: absolute;
     left: calc(100% + 14px);
     transform: translateY(-50%);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
     white-space: nowrap;
     pointer-events: none;
   }
 
   .end-label b {
-    font-size: 1rem;
+    font-size: var(--text-md);
     font-weight: 500;
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
@@ -512,7 +512,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
     white-space: nowrap;
     pointer-events: none;
@@ -525,7 +525,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
 
   .tip-date {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     color: var(--color-text-secondary);
   }
 
@@ -536,7 +536,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   }
 
   .plot-note {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: var(--color-text-secondary);
     margin-left: 30px;
   }
@@ -556,7 +556,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   }
 
   .arrivals h3 {
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -600,13 +600,13 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
 
   .arrivals time {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     color: var(--color-text-secondary);
   }
 
   .arrivals li a,
   .arrivals li span {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--color-text);
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -619,7 +619,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   .arrivals-more {
     display: inline-block;
     margin-top: var(--space-5);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: var(--color-brand-ink);
   }
 
@@ -627,7 +627,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
     margin-top: var(--space-5);
     border-top: 1px solid var(--color-border);
     padding-top: var(--space-4);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
 
   .data-table summary {
@@ -657,7 +657,7 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   }
 
   .data-table thead th {
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--color-text-secondary);

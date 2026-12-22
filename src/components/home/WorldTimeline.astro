@@ -460,6 +460,13 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   .spots {
     position: relative;
   }
+  /* On wide screens the map leaves room for the year beside it. */
+  @media (min-width: 1000px) {
+    .spots {
+      width: 84%;
+      margin-left: auto;
+    }
+  }
   .over,
   .over input {
     cursor: pointer;
@@ -506,7 +513,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     border-radius: 10px;
     background: #f7faf6;
     color: #14302f;
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     line-height: 1.45;
     box-shadow: 0 10px 30px rgb(0 20 20 / 40%);
     pointer-events: none;
@@ -517,7 +524,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   .tip strong {
     display: block;
     padding-right: 28px;
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     font-weight: 600;
   }
   .tip span[data-tip] {
@@ -534,7 +541,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   .tip em {
     display: block;
     margin-top: 8px;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-style: normal;
     color: #4a6664;
   }
@@ -578,7 +585,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     border-radius: 6px;
     background: none;
     color: #14302f;
-    font-size: 1.375rem;
+    font-size: var(--text-xl);
     line-height: 1;
     cursor: pointer;
   }
@@ -635,7 +642,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   }
   .year strong {
     display: block;
-    font-size: clamp(4rem, 9vw, 7.5rem);
+    font-size: var(--text-giant);
     font-weight: 500;
     letter-spacing: -0.07em;
     line-height: 0.9;
@@ -645,7 +652,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   .year span {
     display: block;
     margin-top: 10px;
-    font-size: 1.125rem;
+    font-size: var(--text-lg);
     color: #f5c989;
   }
   .ctl {
@@ -653,16 +660,16 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     grid-template-columns: auto 1fr;
     gap: 32px;
     align-items: center;
-    margin-top: 22px;
+    margin-top: 14px;
   }
   .ctl button {
-    width: 92px;
-    height: 52px;
+    width: 76px;
+    height: 44px;
     border: 0;
     border-radius: 9px;
     background: #f3b562;
     color: #0b2f30;
-    font-size: 1.0625rem;
+    font-size: var(--text-md);
     font-weight: 600;
     cursor: pointer;
   }
@@ -705,13 +712,13 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     position: absolute;
     top: -14px;
     transform: translateX(-50%);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     font-weight: 600;
   }
   .yrs {
     bottom: 0;
     height: 18px;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     color: #a9c5bf;
   }
   .yrs span {
@@ -756,7 +763,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
   }
   [data-say] {
     min-height: 2.8em;
-    font-size: clamp(1.0625rem, 1.7vw, 1.3125rem);
+    font-size: var(--text-xl);
     line-height: 1.4;
     letter-spacing: -0.015em;
   }
@@ -765,7 +772,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     font-weight: 600;
   }
   .says a {
-    font-size: 0.9375rem;
+    font-size: var(--text-base);
     letter-spacing: 0;
     color: #c3d8d0;
     text-decoration: underline;
@@ -777,7 +784,7 @@ const open = Object.values(today).filter((v) => v === 'open').length;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: #c3d8d0;
   }
   .key i {
