@@ -35,6 +35,44 @@ test.describe('Homepage', () => {
     await expect(page.getByRole('button', { name: 'Play the years' })).toBeVisible();
   });
 
+  test('a country dot shows a card on hover and keeps it on click', async ({ page }) => {
+    const card = page.locator('#world-tip');
+    const brazil = page.getByRole('button', { name: 'Brazil', exact: true });
+    await expect(card).toBeHidden();
+    await brazil.hover();
+    await expect(card).toContainText('Brazil');
+    await expect(card).toContainText('Customers can use it');
+    await page.getByRole('heading', { level: 1 }).hover();
+    await expect(card).toBeHidden();
+    await brazil.click();
+    await page.getByRole('heading', { level: 1 }).hover();
+    await expect(card.getByRole('link')).toHaveAttribute('href', '/markets?country=BR#dates');
+    await card.getByRole('button', { name: 'Close' }).click();
+    await expect(card).toBeHidden();
+  });
+
+  test('a country card opens and closes from the keyboard', async ({ page }) => {
+    const uae = page.getByRole('button', { name: 'UAE', exact: true });
+    await uae.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#world-tip').getByRole('link')).toBeFocused();
+    await expect(uae).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#world-tip')).toBeHidden();
+    await expect(uae).toBeFocused();
+  });
+
+  test('a mark on the time line moves the map to its date', async ({ page }) => {
+    const mark = page.locator('.ticks i[data-c="AU"]').first();
+    const { x, y } = (await mark.boundingBox())!;
+    await page.mouse.move(x + 1, y + 3);
+    await expect(page.locator('#world-tip')).toContainText('1 Jul 2020');
+    await page.mouse.click(x + 1, y + 3);
+    await expect(page.locator('[data-year]')).toHaveText('2020');
+    await expect(page.locator('[data-say]')).toContainText('1 Jul 2020, Australia.');
+    await expect(page.locator('#world-tip').getByRole('link')).toHaveAttribute('href', /^https:/);
+  });
+
   test('links to the UAE edition', async ({ page }) => {
     await page.getByRole('link', { name: 'Open the UAE edition' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open finance in the UAE');
