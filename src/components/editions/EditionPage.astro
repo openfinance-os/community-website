@@ -100,6 +100,7 @@ const translated = glossaries.some((g) => g.code === market.code) && translateOp
           <span>
             <a href={count.sourceUrl}>{`${count.noun}, read ${count.observed}`}</a>
             <small>{count.second}</small>
+            {count.credit && <small>{count.credit}</small>}
           </span>
         </p>
       </div>

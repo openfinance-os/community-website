@@ -16,7 +16,15 @@ export interface Market {
   authority: string;
   framework: string;
   model: string;
-  count: { value: number; noun: string; observed: string; sourceUrl: string; second: string };
+  count: {
+    value: number;
+    noun: string;
+    observed: string;
+    sourceUrl: string;
+    second: string;
+    /** Credit the source's licence asks for. */
+    credit?: string;
+  };
   sourceUrl: string;
   lon: number;
   lat: number;
@@ -86,6 +94,7 @@ export const markets: Market[] = [
       observed: shortDate(australia.observed),
       sourceUrl: australia.source,
       second: `${australia.recipients} accredited data recipients`,
+      credit: '© Commonwealth of Australia, CC BY 3.0 AU',
     },
     sourceUrl: 'https://www.cdr.gov.au/what-is-cdr',
     lon: 134,
