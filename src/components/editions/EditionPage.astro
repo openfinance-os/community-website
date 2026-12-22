@@ -1,0 +1,735 @@
+---
+/** One country's edition: Where, When, Who, its news and what you can use there. */
+import { getCollection } from 'astro:content';
+import EditionBar from '@components/editions/EditionBar.astro';
+import Wire from '@components/editions/Wire.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import { compareOpen, edition, glossaries, translateOpen } from '@lib/editions';
+import { TODAY } from '@lib/market-changes';
+import { EDITION_RULES, shortDate, type Market } from '@lib/markets';
+import { newsCountries, type NewsCountryCode } from '@lib/news-country';
+
+interface Props {
+  market: Market;
+}
+const { market } = Astro.props;
+const e = edition(market);
+const { count } = market;
+const the = e.country.inText;
+const SHOWN = 32;
+const news = (await getCollection('news'))
+  .filter((n) => newsCountries(n.data.country).includes(market.code as NewsCountryCode))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+/** Lower case without accents, so "itau" finds Itaú. */
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const word = (i: 0 | 1 | 2) => e.words?.[i];
+const translated = glossaries.some((g) => g.code === market.code) && translateOpen;
+---
+
+<PageLayout
+  title={`Open finance in ${the}`}
+  description={`Open finance in ${the}: where a request goes, what changes next and who takes part, with a source and date for every fact.`}
+  robots={market.open ? undefined : 'noindex'}
+>
+  <EditionBar current={market.slug} />
+  {!market.open && (
+    <section class="draft" aria-label="Draft edition">
+      <div class="in">
+        <p>
+          <strong>Draft edition.</strong> It opens when all three are ready.
+        </p>
+        <ul>
+          {EDITION_RULES.map((rule, i) => (
+            <li class:list={[{ done: e.ready[i].done }]}>
+              <b>
+                {rule.title}: {e.ready[i].done ? 'ready' : 'missing'}
+              </b>
+              {e.ready[i].text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <article class:list={['ed', market.code]} data-ed={market.code}>
+    <section class="where" aria-labelledby="where">
+      <div class="in">
+        <div class="say">
+          <h1>Open finance in {the}</h1>
+          <h2 id="where">
+            Where
+            {word(0) && (
+              <span lang={e.lang} dir={e.dir}>
+                {word(0)}
+              </span>
+            )}
+          </h2>
+          <p class="lead">{e.route.text}</p>
+          <Wire kind={e.kind} />
+          <dl>
+            <div>
+              <dt>Status</dt>
+              <dd>{e.country.state}</dd>
+            </div>
+            <div>
+              <dt>Covers</dt>
+              <dd>{e.country.covers.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Rules set by</dt>
+              <dd>{market.authority}</dd>
+            </div>
+            <div>
+              <dt>Framework</dt>
+              <dd>
+                <a href={market.sourceUrl}>{market.framework}</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <svg
+          class="land"
+          viewBox={`-4 -4 ${e.shape.w + 8} ${e.shape.h + 8}`}
+          role="img"
+          aria-label={`Outline of ${the}`}
+        >
+          <path d={e.shape.d} />
+        </svg>
+        <p class="big">
+          <strong>{count.value}</strong>
+          <span>
+            <a href={count.sourceUrl}>{`${count.noun}, read ${count.observed}`}</a>
+            <small>{count.second}</small>
+            {count.credit && <small>{count.credit}</small>}
+          </span>
+        </p>
+      </div>
+    </section>
+    <section class="when" aria-labelledby="when">
+      <div class="in">
+        <h2 id="when">
+          When
+          {word(1) && (
+            <span lang={e.lang} dir={e.dir}>
+              {word(1)}
+            </span>
+          )}
+        </h2>
+        <ol>
+          {e.dates.map((d) => (
+            <li class:list={[{ ahead: d.date >= TODAY }]}>
+              <time datetime={d.date}>{d.about ?? shortDate(d.date)}</time>
+              <p>{d.text}</p>
+              <a href={d.href}>{d.source}</a>
+            </li>
+          ))}
+        </ol>
+        <p class="all">
+          <a href={market.open ? '/#when' : `/markets?country=${market.code}#dates`}>
+            {market.open ? 'The full calendar' : `Every date for ${the}`}
+          </a>
+        </p>
+      </div>
+    </section>
+    <section class="who" aria-labelledby="who">
+      <div class="in">
+        <div class="head">
+          <h2 id="who">
+            Who
+            {word(2) && (
+              <span lang={e.lang} dir={e.dir}>
+                {word(2)}
+              </span>
+            )}
+          </h2>
+          <label>
+            Search {e.list.length} names
+            <input type="search" placeholder={`Try ${e.hint}`} autocomplete="off" />
+          </label>
+        </div>
+        <div class="fil" role="group" aria-label="Show who publishes">
+          {e.groups.map((g) => (
+            <button type="button" data-g={g} aria-pressed="false">
+              {g} <b>{e.list.filter((x) => x.publishes.includes(g)).length}</b>
+            </button>
+          ))}
+        </div>
+        <ul>
+          {e.list.map((x, n) => (
+            <li
+              data-n={plain([x.name, x.registered, ...(x.brands ?? [])].join(' '))}
+              data-p={x.publishes.join('|')}
+              hidden={n >= SHOWN}
+            >
+              {x.href ? <a href={x.href}>{x.name || 'Name not published'}</a> : x.name}
+            </li>
+          ))}
+        </ul>
+        <div class="foot">
+          <p data-more aria-live="polite">
+            {e.list.length > SHOWN
+              ? `Showing ${SHOWN} of ${e.list.length}.`
+              : `Showing all ${e.list.length}.`}
+          </p>
+          <button type="button" data-all hidden={e.list.length <= SHOWN}>
+            Show all
+          </button>
+        </div>
+        <p class="note">
+          Being listed shows that an organisation has registered or publishes an API. It does not
+          show that customers use it.
+        </p>
+      </div>
+    </section>
+    <section class="use" aria-labelledby="use">
+      <div class="in">
+        <div>
+          <h2>News</h2>
+          <ul class="news">
+            {news.slice(0, 4).map(({ id, data }) => (
+              <li>
+                <time datetime={data.date.toISOString().slice(0, 10)}>
+                  {shortDate(data.date.toISOString().slice(0, 10))}
+                </time>
+                <a href={data.external && data.source ? data.source : `/news/${id}`}>
+                  {data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {news.length === 0 ? (
+            <p>No story yet.</p>
+          ) : (
+            <a class="go" href={`/news/country/${market.code.toLowerCase()}/`}>
+              All {news.length} stories
+            </a>
+          )}
+        </div>
+        <div>
+          <h2 id="use">What you can use here</h2>
+          <ul class="tools">
+            {e.use.map((item) => (
+              <li>
+                <a href={item.href} lang={item.lang}>
+                  {item.title}
+                </a>
+                <p>{item.text}</p>
+              </li>
+            ))}
+            {translated && market.code !== 'AE' && (
+              <li>
+                <a href={`/markets/from-your-market?from=AE&to=${market.code}`}>
+                  {e.short} in UAE terms
+                </a>
+                <p>Your words, and theirs, for the same five jobs.</p>
+              </li>
+            )}
+            {compareOpen && (
+              <li>
+                <a
+                  href={`/markets/compare?countries=${market.code === 'AE' ? 'AE,BR,AU' : `AE,${market.code}`}`}
+                >
+                  Compare with {market.code === 'AE' ? 'other countries' : 'the UAE'}
+                </a>
+                <p>The same questions, side by side.</p>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="in">
+        <p>
+          {market.open
+            ? 'Maintained by the Open Finance OS core team.'
+            : `Nobody looks after ${the} yet.`}
+        </p>
+        <p>
+          <a href="/commons/contribute">
+            {market.open ? 'Suggest a correction or addition' : 'Offer to look after it'}
+          </a>
+        </p>
+      </div>
+    </footer>
+  </article>
+</PageLayout>
+
+<script>
+  const ed = document.querySelector<HTMLElement>('[data-ed]')!;
+  const input = ed.querySelector('input')!;
+  const rows = [...ed.querySelectorAll<HTMLElement>('.who li')];
+  const filters = [...ed.querySelectorAll<HTMLButtonElement>('[data-g]')];
+  const more = ed.querySelector<HTMLElement>('[data-more]')!;
+  const all = ed.querySelector<HTMLButtonElement>('[data-all]')!;
+  let group = '';
+  let limit = 32;
+  const run = () => {
+    const q = input.value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    let hits = 0;
+    for (const r of rows) {
+      const ok = r.dataset.n!.includes(q) && (!group || r.dataset.p!.split('|').includes(group));
+      r.hidden = !ok || hits >= limit;
+      if (ok) hits += 1;
+    }
+    all.hidden = hits <= limit;
+    more.textContent = !hits
+      ? 'No name matches.'
+      : hits > limit
+        ? `Showing ${limit} of ${hits}.`
+        : hits === rows.length
+          ? `Showing all ${hits}.`
+          : `Showing ${hits} of ${rows.length}.`;
+  };
+  input.addEventListener('input', run);
+  all.addEventListener('click', () => {
+    limit = Infinity;
+    run();
+  });
+  filters.forEach((b) =>
+    b.addEventListener('click', () => {
+      group = group === b.dataset.g ? '' : b.dataset.g!;
+      filters.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.g === group)));
+      run();
+    })
+  );
+</script>
+
+<style>
+  .ed {
+    --bg: #0c3d3e;
+    --deep: #072b2b;
+    --tone: #e8a85c;
+    --shape: #1d5e5b;
+  }
+  .BR {
+    --bg: #123f2b;
+    --deep: #0a2b1d;
+    --tone: #e6d35a;
+    --shape: #22694a;
+  }
+  .AU {
+    --bg: #4a2119;
+    --deep: #32150f;
+    --tone: #f5b48a;
+    --shape: #7d3b2a;
+  }
+  .in {
+    max-width: 1224px;
+    margin: 0 auto;
+  }
+  h2 {
+    font-size: clamp(3.2rem, 7vw, 6rem);
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: inherit;
+  }
+  h2 span {
+    font-size: 0.42em;
+    letter-spacing: -0.02em;
+    color: var(--tone);
+    margin-left: 0.4em;
+  }
+  h2 span[lang='ar'] {
+    font-family: system-ui, 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif;
+  }
+  .where {
+    background: var(--bg);
+    color: #f6f4ec;
+    padding: 44px var(--section-gutter) 40px;
+  }
+  .where .in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: 1fr auto;
+    gap: 0 56px;
+  }
+  .say {
+    grid-row: 1 / 3;
+  }
+  h1 {
+    color: var(--tone);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+  }
+  .lead {
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    margin: 20px 0 22px;
+    max-width: 34rem;
+    color: #e4e6da;
+  }
+  .land {
+    width: 100%;
+    height: 420px;
+    justify-self: end;
+  }
+  .land path {
+    fill: var(--shape);
+    stroke: var(--tone);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+  .big strong {
+    font-size: 5.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+  .big span {
+    color: #e4e6da;
+    max-width: 19rem;
+    line-height: 1.5;
+  }
+  .big small {
+    display: block;
+    font-size: 0.9375rem;
+  }
+  .big a,
+  dd a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 40px;
+    margin: 24px 0 0;
+  }
+  dt {
+    font-size: 0.875rem;
+    color: #cfd6ca;
+  }
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  .when h2 span {
+    color: #a8621b;
+  }
+  .BR .when h2 span {
+    color: #2f7a55;
+  }
+  :global([data-theme='dark']) .ed .when h2 span,
+  :global([data-theme='dark']) .BR .when h2 span {
+    color: var(--tone);
+  }
+  .when {
+    padding: 44px var(--section-gutter);
+  }
+  ol {
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-top: 2px solid var(--color-text);
+  }
+  ol li {
+    position: relative;
+    padding: 24px 22px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  ol li::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-text);
+    box-sizing: border-box;
+  }
+  ol .ahead::before {
+    background: var(--color-bg);
+    border: 3px solid #b8742a;
+  }
+  time {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  ol p {
+    margin: 4px 0 6px;
+    color: var(--color-text-secondary);
+  }
+  ol a {
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .who {
+    background: var(--deep);
+    color: #f6f4ec;
+    padding: 44px var(--section-gutter);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px 60px;
+  }
+  label {
+    flex: 0 1 430px;
+    color: #dfe4d8;
+  }
+  input {
+    display: block;
+    width: 100%;
+    height: 54px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: #f6f4ec;
+    color: #0b2f30;
+    padding: 0 18px;
+    font-size: 1.125rem;
+  }
+  input::placeholder {
+    color: #55665f;
+  }
+  input:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 2px;
+  }
+  .fil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 22px 0 14px;
+  }
+  .fil button {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .fil b {
+    font-weight: 500;
+    color: var(--tone);
+    margin-left: 4px;
+  }
+  .fil button[aria-pressed='true'],
+  .fil button[aria-pressed='true'] b {
+    background: var(--tone);
+    color: #1c1a12;
+  }
+  .who ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+  .who li {
+    padding: 10px 0;
+    border-top: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+  .who li[hidden] {
+    display: none;
+  }
+  .who li a {
+    color: inherit;
+  }
+  .who li a:focus-visible,
+  .where a:focus-visible,
+  .who button:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 2px;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 14px;
+  }
+  .foot button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--tone);
+    color: #1c1a12;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .foot button[hidden] {
+    display: none;
+  }
+  .foot,
+  .note {
+    color: #dfe4d8;
+  }
+  .note {
+    margin-top: 12px;
+    font-size: 0.875rem;
+  }
+  .all,
+  .go {
+    display: inline-block;
+    margin-top: 18px;
+    font-weight: 600;
+  }
+  .all a,
+  .go,
+  .tools a,
+  footer a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .use {
+    padding: 48px var(--section-gutter);
+  }
+  .use .in {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px 72px;
+  }
+  .use h2 {
+    font-size: 1.75rem;
+    letter-spacing: -0.035em;
+    margin-bottom: 14px;
+  }
+  .use ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .use li {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border);
+    line-height: 1.45;
+  }
+  .use time {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+  .news a {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  .tools a {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .tools a[lang='ar'] {
+    font-family: system-ui, 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif;
+  }
+  .use p {
+    margin-top: 3px;
+    color: var(--color-text-secondary);
+  }
+  footer {
+    padding: 0 var(--section-gutter) var(--section-space);
+  }
+  footer .in {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 18px;
+    border-top: 2px solid var(--color-text);
+  }
+  .draft {
+    background: #f5c989;
+    color: #0b2f30;
+    padding: 18px var(--section-gutter);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .draft .in {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 14px 40px;
+  }
+  .draft strong {
+    display: block;
+    font-size: 1.125rem;
+  }
+  .draft ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 28px;
+  }
+  .draft li {
+    position: relative;
+    padding-left: 26px;
+  }
+  .draft li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid #0b2f30;
+    border-radius: 50%;
+  }
+  .draft .done::before {
+    background: #0b2f30;
+  }
+  .draft b {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    .where .in,
+    ol {
+      display: block;
+    }
+    .use .in,
+    .draft .in,
+    .draft ul {
+      grid-template-columns: 1fr;
+    }
+    .land {
+      height: 260px;
+      margin-top: 24px;
+    }
+    .big {
+      justify-content: flex-start;
+      margin-top: 8px;
+    }
+    ol {
+      border-top: 0;
+      border-left: 2px solid var(--color-text);
+      margin-left: 8px;
+    }
+    ol li {
+      padding: 0 0 22px 24px;
+    }
+    ol li::before {
+      left: -9px;
+      top: 4px;
+    }
+    .who ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

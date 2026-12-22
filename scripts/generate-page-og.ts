@@ -48,6 +48,8 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/learn/faq/', 'Learn', 'UAE Open Finance: frequently asked questions'],
   ['/learn/glossary/', 'Learn', 'UAE Open Finance glossary'],
   ['/global/', 'Global perspective', 'How the UAE compares with other markets'],
+  ['/markets/', 'Country editions', 'The UAE today, Brazil and Australia next'],
+  ['/markets/uae/', 'UAE edition', 'Who takes part and what is changing'],
   ['/global/uk/', 'Global perspective', 'UK Open Banking, compared with the UAE'],
   ['/global/eu/', 'Global perspective', 'PSD2, PSD3 and FiDA, compared with the UAE'],
   ['/global/gcc/', 'Global perspective', 'Open Finance across the GCC'],

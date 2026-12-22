@@ -1,0 +1,29 @@
+---
+/** The editions a build contains, and the pages that open with a second one. */
+import ComparePage from '@components/editions/ComparePage.astro';
+import EditionPage from '@components/editions/EditionPage.astro';
+import TranslatePage from '@components/editions/TranslatePage.astro';
+import { compareOpen, translateOpen, visibleMarkets } from '@lib/editions';
+import type { Market } from '@lib/markets';
+
+export function getStaticPaths() {
+  return [
+    ...visibleMarkets.map((market) => ({ params: { slug: market.slug }, props: { market } })),
+    ...(compareOpen ? [{ params: { slug: 'compare' }, props: {} }] : []),
+    ...(translateOpen ? [{ params: { slug: 'from-your-market' }, props: {} }] : []),
+  ];
+}
+interface Props {
+  market?: Market;
+}
+const { market } = Astro.props;
+const { slug } = Astro.params;
+---
+
+{market ? (
+  <EditionPage market={market} />
+) : slug === 'compare' ? (
+  <ComparePage />
+) : (
+  <TranslatePage />
+)}

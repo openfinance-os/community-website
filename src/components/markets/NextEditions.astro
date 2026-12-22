@@ -1,0 +1,56 @@
+---
+/** The countries planned next, with what we already read for each. */
+import { isVisible } from '@lib/editions';
+import { nextEditions } from '@lib/markets';
+---
+
+<ol>
+  {nextEditions.map((m) => (
+    <li id={m.slug}>
+      <h3>{isVisible(m) ? <a href={`/markets/${m.slug}`}>{m.name}</a> : m.name}</h3>
+      <p>
+        <a href={m.sourceUrl}>{m.framework}</a>, {m.authority}
+      </p>
+      <p>
+        We already read its directory: <strong>{m.count.value}</strong> {m.count.noun}.{' '}
+        <a href={m.count.sourceUrl}>Read {m.count.observed}</a>
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 16px 0;
+    border-top: 1px solid var(--color-border);
+  }
+  li:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  h3 {
+    font-size: 1.375rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  p {
+    margin-top: 4px;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  strong {
+    color: var(--color-text);
+  }
+  p:last-child a {
+    white-space: nowrap;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

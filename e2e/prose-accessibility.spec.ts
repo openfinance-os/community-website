@@ -5,7 +5,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
     for (const [route, selector] of [
-      ['/', '.data-disclaimer a, .briefing-next a'],
+      ['/', '#who .field a, .also .more'],
       ['/observatory/', '.measurement-note a, .disclaimer p a'],
       ['/observatory/watch/', '.watch-page .foot a, .watch-page .note a'],
     ]) {
@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.news-card h3.card-title').first()).toBeVisible();
     await expect(page.locator('.news-card h2.card-title')).toHaveCount(0);
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 2, name: 'Latest News' })).toBeVisible();
-    await expect(page.locator('.news-card h3.card-title').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'In the news' })).toBeVisible();
+    await expect(page.locator('.also article h3').first()).toBeVisible();
   });
 }

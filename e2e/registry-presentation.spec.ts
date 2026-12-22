@@ -25,7 +25,7 @@ for (const theme of ['light', 'dark'] as const) {
         expect(layout.gap).toBeGreaterThanOrEqual(16);
         expect(layout.overflow).toBe(false);
       }
-      for (const path of ['/', '/observatory/']) {
+      for (const path of ['/observatory/']) {
         await page.goto(path);
         const rows = page.locator('.registry-event');
         expect(await rows.count()).toBeGreaterThan(0);
