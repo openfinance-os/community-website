@@ -80,7 +80,7 @@ jobs:
 
       - name: Validate Watch logic
         run: |
-          for test_file in tools/watch/test_of_watch_*.py; do
+          for test_file in tools/watch/test_of_watch_*.py tools/markets/test_*.py; do
             python3 "$test_file" || exit 1
           done
 
