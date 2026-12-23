@@ -46,7 +46,7 @@
         <input
           type="search"
           class="search-input"
-          placeholder="Search participants, news, pages..."
+          placeholder="Search participants, news, standards..."
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
@@ -125,6 +125,26 @@
             Pages
           </h2>
           <ul class="results-list pages-list"></ul>
+        </div>
+        <div class="results-section results-standards" hidden>
+          <h2 class="results-heading">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Standards changes
+          </h2>
+          <ul class="results-list standards-list"></ul>
         </div>
         <div class="results-section results-resources" hidden>
           <h2 class="results-heading">
@@ -238,6 +258,7 @@
 
 <script>
   import { trackEvent } from '../../scripts/analytics';
+  import { searchItems, type SearchItem } from '../../lib/search-match';
 
   function trackSearchEvent(event: string, properties?: Record<string, unknown>): void {
     trackEvent(event, properties);
@@ -253,16 +274,6 @@
   const emptyState = document.querySelector('.search-empty');
   const initialState = document.querySelector('.search-initial');
 
-  // Searchable data types
-  interface SearchItem {
-    type: 'participant' | 'news' | 'page' | 'resource';
-    title: string;
-    description?: string;
-    url: string;
-    meta?: string;
-    searchTerms?: string[];
-  }
-
   // The participant/news/commons/glossary index lives at /search-index.json.
   // It is fetched once, on first intent (hover/focus of the trigger, Ctrl+K,
   // or opening the dialog), instead of being inlined into every page.
@@ -271,6 +282,7 @@
     news: SearchItem[];
     commons: SearchItem[];
     concepts: SearchItem[];
+    standards?: SearchItem[];
   };
   let indexRequest: Promise<void> | null = null;
 
@@ -287,6 +299,8 @@
           ...index.commons,
           ...index.concepts,
           ...pages,
+          // A stored copy of the index from before a release may lack the newer list.
+          ...(index.standards ?? []),
         ];
       })
       .catch((e) => {
@@ -316,6 +330,13 @@
       title: 'Ecosystem Watch',
       description: 'Dated activity, standards, deadlines and alerts',
       url: '/observatory/watch/',
+    },
+    {
+      type: 'page',
+      title: 'Standards changes',
+      description: 'Every erratum, API Hub release and V2.2 change, for banks, insurers and TPPs',
+      url: '/observatory/watch/changes/',
+      searchTerms: ['errata', 'release notes', 'changelog'],
     },
     {
       type: 'page',
@@ -428,139 +449,39 @@
   // Static pages are searchable immediately; the fetched index is added on load.
   let searchData: SearchItem[] = [...pages];
 
-  // Fuzzy matching function - checks if query matches with some tolerance
-  function fuzzyMatch(text: string, query: string): { match: boolean; score: number } {
-    if (!text || !query) return { match: false, score: 0 };
-
-    const lowerText = text.toLowerCase();
-    const lowerQuery = query.toLowerCase();
-
-    // Exact match
-    if (lowerText === lowerQuery) return { match: true, score: 100 };
-
-    // Contains match
-    if (lowerText.includes(lowerQuery)) {
-      // Boost score if it starts with the query
-      if (lowerText.startsWith(lowerQuery)) return { match: true, score: 90 };
-      return { match: true, score: 70 };
-    }
-
-    // Word-boundary match (e.g., searching "ADCB" matches "Abu Dhabi Commercial Bank")
-    const words = lowerText.split(/\s+/);
-    const queryWords = lowerQuery.split(/\s+/);
-
-    // Check if any word starts with any query word
-    for (const queryWord of queryWords) {
-      if (queryWord.length < 2) continue;
-      for (const word of words) {
-        if (word.startsWith(queryWord)) {
-          return { match: true, score: 60 };
-        }
-      }
-    }
-
-    // Check acronym match (e.g., "ADCB" for "Abu Dhabi Commercial Bank")
-    if (lowerQuery.length >= 2 && lowerQuery.length <= 6) {
-      const initials = words
-        .map((w) => w.charAt(0))
-        .join('')
-        .toLowerCase();
-      if (initials.includes(lowerQuery)) {
-        return { match: true, score: 75 };
-      }
-    }
-
-    // Simple typo tolerance: allow 1 character difference for queries of 4+ chars
-    if (lowerQuery.length >= 4) {
-      for (const word of words) {
-        if (word.length >= lowerQuery.length - 1) {
-          let differences = 0;
-          const minLen = Math.min(word.length, lowerQuery.length);
-          for (let i = 0; i < minLen; i++) {
-            if (word[i] !== lowerQuery[i]) differences++;
-          }
-          differences += Math.abs(word.length - lowerQuery.length);
-          if (differences <= 1) {
-            return { match: true, score: 40 };
-          }
-        }
-      }
-    }
-
-    return { match: false, score: 0 };
-  }
-
-  // Search function with fuzzy matching
-  function search(query: string): SearchItem[] {
-    if (!query.trim()) return [];
-    const q = query.toLowerCase().trim();
-
-    // Score each item
-    const scored = searchData
-      .map((item) => {
-        let bestScore = 0;
-
-        // Check title
-        const titleResult = fuzzyMatch(item.title, q);
-        if (titleResult.match) bestScore = Math.max(bestScore, titleResult.score);
-
-        // Check description
-        if (item.description) {
-          const descResult = fuzzyMatch(item.description, q);
-          if (descResult.match) bestScore = Math.max(bestScore, descResult.score * 0.8);
-        }
-
-        // Check meta
-        if (item.meta) {
-          const metaResult = fuzzyMatch(item.meta, q);
-          if (metaResult.match) bestScore = Math.max(bestScore, metaResult.score * 0.6);
-        }
-
-        // Check search terms (for pre-indexed items)
-        if (item.searchTerms) {
-          for (const term of item.searchTerms) {
-            const termResult = fuzzyMatch(term, q);
-            if (termResult.match) bestScore = Math.max(bestScore, termResult.score * 0.9);
-          }
-        }
-
-        return { item, score: bestScore };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 15);
-
-    return scored.map((x) => x.item);
-  }
-
   // Render results
   function renderResults(results: SearchItem[]) {
     const participantsList = document.querySelector('.participants-list');
     const newsList = document.querySelector('.news-list');
     const pagesList = document.querySelector('.pages-list');
+    const standardsList = document.querySelector('.standards-list');
     const resourcesList = document.querySelector('.resources-list');
     const participantsSection = document.querySelector('.results-participants');
     const newsSection = document.querySelector('.results-news');
     const pagesSection = document.querySelector('.results-pages');
+    const standardsSection = document.querySelector('.results-standards');
     const resourcesSection = document.querySelector('.results-resources');
 
-    if (!participantsList || !newsList || !pagesList) return;
+    if (!participantsList || !newsList || !pagesList || !standardsList) return;
 
     // Clear previous results
     participantsList.innerHTML = '';
     newsList.innerHTML = '';
     pagesList.innerHTML = '';
+    standardsList.innerHTML = '';
     if (resourcesList) resourcesList.innerHTML = '';
 
     const participants = results.filter((r) => r.type === 'participant');
     const news = results.filter((r) => r.type === 'news');
     const pageResults = results.filter((r) => r.type === 'page');
+    const standards = results.filter((r) => r.type === 'standard');
     const resources = results.filter((r) => r.type === 'resource');
 
     // Show/hide sections based on results
     participantsSection?.toggleAttribute('hidden', participants.length === 0);
     newsSection?.toggleAttribute('hidden', news.length === 0);
     pagesSection?.toggleAttribute('hidden', pageResults.length === 0);
+    standardsSection?.toggleAttribute('hidden', standards.length === 0);
     resourcesSection?.toggleAttribute('hidden', resources.length === 0);
 
     // Helper to create result item with tracking
@@ -596,6 +517,8 @@
           position: index,
           query: input?.value || '',
         });
+        // A result can point to a place on the page you are already on.
+        closeSearch();
       });
       return li;
     }
@@ -615,11 +538,17 @@
       pagesList.appendChild(createResultItem(item, participants.length + news.length + index));
     });
 
+    // Render standards changes
+    const beforeStandards = participants.length + news.length + pageResults.length;
+    standards.forEach((item, index) => {
+      standardsList.appendChild(createResultItem(item, beforeStandards + index));
+    });
+
     // Render resources (commons)
     if (resourcesList) {
       resources.forEach((item, index) => {
         resourcesList.appendChild(
-          createResultItem(item, participants.length + news.length + pageResults.length + index)
+          createResultItem(item, beforeStandards + standards.length + index)
         );
       });
     }
@@ -674,7 +603,7 @@
   const handleSearch = debounce(async (query: string) => {
     await loadSearchIndex();
     if (input && input.value !== query) return; // a newer keystroke will search
-    const results = search(query);
+    const results = searchItems(searchData, query);
     updateSearchUI(query, results);
     // Track with longer debounce
     trackSearchQuery(query, results.length);

@@ -10,15 +10,36 @@ import { participantUrl } from '@lib/participant-identity';
 import { glossaryData, glossaryAnchor } from '@lib/glossary';
 import { roleLabels } from '@lib/taxonomy';
 import { v22Deadline } from '@lib/v22-deadline';
+import { countryName, newsCountries } from '@lib/news-country';
+import { FAMILY_LABEL } from '@lib/standards-families';
+import type { SearchItem } from '@lib/search-match';
+import type { StandardsChanges } from '@lib/standards-changes';
+import standardsChanges from '../../data/watch/standards-changes.json';
 
-export interface SearchItem {
-  type: 'participant' | 'news' | 'page' | 'resource';
-  title: string;
-  description?: string;
-  url: string;
-  meta?: string;
-  searchTerms?: string[];
-}
+const KIND_LABEL = { hub: 'API Hub release', errata: 'Errata', v22: 'Coming with V2.2' };
+const plain = (s: string) => s.replace(/`/g, '');
+
+/** Every entry on /observatory/watch/changes/, each linking to its own place there. */
+const standards: SearchItem[] = (standardsChanges as StandardsChanges).entries.map((e) => ({
+  type: 'standard',
+  title: plain(e.title),
+  meta: [
+    KIND_LABEL[e.kind],
+    e.version,
+    e.date &&
+      new Date(`${e.date}T00:00:00Z`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+  ]
+    .filter(Boolean)
+    .join(' • '),
+  url: `/observatory/watch/changes/#${e.id}`,
+  searchTerms: [KIND_LABEL[e.kind], e.version, ...e.families.map((f) => FAMILY_LABEL[f])],
+  body: plain([e.text, ...e.endpoints].join(' ')),
+}));
 
 export async function buildSearchIndex() {
   const v22Copy = v22Deadline();
@@ -103,12 +124,20 @@ export async function buildSearchIndex() {
     title: string;
     slug: string;
     type: string;
+    body: string;
   }> = [];
 
   try {
-    const allNews = await getCollection('news');
+    // Newest first: results with the same score keep this order.
+    const allNews = (await getCollection('news')).sort(
+      (a, b) => b.data.date.getTime() - a.data.date.getTime()
+    );
     newsArticles = allNews.map((article) => ({
       title: article.data.title,
+      body: [
+        article.data.description,
+        ...newsCountries(article.data.country).map((c) => countryName(c)),
+      ].join(' '),
       slug: article.id,
       type: article.data.type || 'news',
     }));
@@ -139,6 +168,7 @@ export async function buildSearchIndex() {
   }
 
   return {
+    standards,
     concepts: [
       ...glossaryData.flatMap((section) =>
         section.terms.map((term) => ({
@@ -192,7 +222,7 @@ export async function buildSearchIndex() {
       title: n.title,
       meta: n.type,
       url: `/news/${n.slug}`,
-      searchTerms: [n.title.toLowerCase()],
+      body: n.body,
     })),
     commons: commonsItems.map((c) => ({
       type: 'resource' as const,
