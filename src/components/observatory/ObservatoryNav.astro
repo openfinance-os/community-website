@@ -1,7 +1,7 @@
 ---
 /**
  * Pill row at the top of every Observatory page. It reads the same groups as
- * the header submenu, so names and order match. Activity and Directory are
+ * the header submenu, so names, icons and order match. Activity and Directory are
  * pills; Open data sits at the end as quieter links.
  */
 import { observatoryMenu } from '@lib/observatory-navigation';
@@ -24,9 +24,10 @@ const QUIET = 'Open data';
         {group.heading}
       </span>
       <ul aria-labelledby={`observatory-nav-${group.heading.toLowerCase().replace(/\s+/g, '-')}`}>
-        {group.links.map(({ key, label, pill, href }) => (
+        {group.links.map(({ key, label, pill, icon, href }) => (
           <li>
             <a href={href} aria-current={current === key ? 'page' : undefined}>
+              <NavIcon name={icon} size={16} />
               {pill ?? label}
             </a>
           </li>
@@ -96,10 +97,12 @@ const QUIET = 'Open data';
     padding: 0;
   }
   a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--color-brand-ink);
     border: 1px solid var(--color-border);
-    padding: 10px 14px;
+    padding: 10px 12px;
     border-radius: var(--radius-lg);
     text-decoration: none;
     font-size: var(--text-sm);
