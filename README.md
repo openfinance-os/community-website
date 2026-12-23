@@ -11,7 +11,7 @@ An independent website, founded and run by MiddleLeap, providing visibility into
 
 ## What is this?
 
-Open Finance OS.org is a grassroots initiative that provides:
+Open Finance OS.org is an open-source initiative that provides:
 
 - **Observatory** — Daily snapshots of the public directory, showing ecosystem participants, roles, and API coverage
 - **Ecosystem Watch** — Independent weekly monitor of volumes, standards changes, and CBUAE release compliance ([/observatory/watch/](https://openfinance-os.org/observatory/watch/), see [tools/watch/README.md](tools/watch/README.md))
@@ -175,7 +175,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-Built by the community, for the community.
+Open source and open to everyone.
 
 ## Brand and design
 

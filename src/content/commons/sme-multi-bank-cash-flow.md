@@ -105,6 +105,6 @@ Open the synthetic demo, select the clinic and Median profile, and inspect accou
 - [Official Open Finance documentation](https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview) — technical documentation; check the relevant release and errata.
 - [Official consolidated errata](https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/1366294554) — authoritative corrections for standards v2.1 and API Hub v8.
 
-AI-assisted drafting and source review by Codex, 10 October 2026. Editorial contact: [@michartmann](https://github.com/michartmann).
+AI-assisted drafting and source review by Codex, 10 October 2026. Editorial contact: [contact@middleleap.com](mailto:contact@middleleap.com).
 
-Open Finance OS is a community initiative and is not affiliated with, endorsed by, or officially connected to the CBUAE, Al Tareq Platform, or any financial institution. Always verify information with official sources.
+Open Finance OS is independent and is not affiliated with, endorsed by, or officially connected to the CBUAE, Al Tareq Platform, or any financial institution. Always verify information with official sources.
