@@ -219,7 +219,8 @@ const open = Object.values(today).filter((v) => v === 'open').length;
       range.value = String(Math.min(now, Number(range.value) + ((t - last) / 1000) * 0.9));
       last = t;
       draw();
-      if (Number(range.value) >= now) return stop();
+      // The slider rounds long decimals, so on some dates it never reaches `now` exactly.
+      if (Number(range.value) >= now - 1e-6) return stop();
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

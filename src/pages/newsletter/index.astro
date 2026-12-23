@@ -3,6 +3,8 @@ import PageLayout from '@layouts/PageLayout.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
 import { assertIssues, sortIssuesNewestFirst } from '@lib/newsletter-archive';
+import registry from '../../../data/observatory/snapshots/latest.json';
+import watch from '../../../data/watch/payload.json';
 import rawIssues from '@data/newsletter/issues.json';
 import SlackJoin from '@components/common/SlackJoin.astro';
 import { ISSUE_OG_HEIGHT, ISSUE_OG_WIDTH, NEWSLETTER_OG_PATH } from '@lib/newsletter-images.mjs';
@@ -16,12 +18,24 @@ const ogAlt =
   'Open Finance OS weekly briefing: the 5-minute weekly on UAE Open Finance, for the people building it.';
 const pageDescription = 'The 5-minute weekly on UAE Open Finance, for the people building it';
 const leadMagnet =
-  'Subscribe and get the UAE Open Finance registry snapshot: every licensed LFI and TPP on one page.';
+  'Subscribe and get the UAE Open Finance registry snapshot: every bank, insurer and TPP registered in production, on one page.';
+
+// Read from the same saved data as the Observatory, so these never go stale.
+const { liveInProduction: withIssuer, totalParticipants: registered } = registry.production.summary;
+const snapshotDate = registry.production.timestamp.slice(0, 10);
+const shortDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 const faq = [
   {
     question: 'How often does it arrive?',
-    answer: 'Once a week. One email, about a five-minute read.',
+    answer:
+      'We aim for once a week, and skip a week when there is little to report. One email, about a five-minute read.',
   },
   {
     question: 'Who writes it?',
@@ -98,20 +112,19 @@ const faqSchema = {
           <figcaption>In the briefing</figcaption>
           <ul class="stat-chips">
             <li>
-              <strong>12 of 30</strong>
+              <strong>
+                {withIssuer} of {registered}
+              </strong>
               <span>production registrations publish an authorization server</span>
-              <small>Directory snapshot, 28 Oct 2026</small>
+              <small>Directory snapshot, {shortDate(snapshotDate)}</small>
             </li>
             <li>
-              <strong>1.42M</strong>
-              <span>cumulative API calls, Nov 2025 to Sep 2026</span>
-              <small>Al Tareq logs via Ecosystem Watch, observed 26 Oct 2026</small>
+              <strong>{(watch.headline.totalAll / 1e6).toFixed(1)}M</strong>
+              <span>API calls logged from Nov 2025 to {shortDate(watch.asOfData)}</span>
+              <small>Public API log on nebras-open-finance.com, a community site</small>
             </li>
           </ul>
-          <a
-            class="stat-source"
-            href="/news/2026-10-29-12-of-30-uae-open-finance-authorization-servers/"
-          >
+          <a class="stat-source" href="/observatory/methodology">
             How we count these numbers
           </a>
         </figure>

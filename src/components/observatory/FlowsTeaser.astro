@@ -2,7 +2,7 @@
 /**
  * Pointer to the Who calls whom explorer, shown near the top of the production
  * Observatory page. Same source and caveats as the explorer: pair counts from
- * the Nebras public API log (payload.whatsLive.pairs), any response code, no
+ * the public API log on nebras-open-finance.com (payload.whatsLive.pairs), any response code, no
  * environment label. See src/lib/tpp-lfi-flows.ts.
  */
 import { buildFlowModel } from '@lib/tpp-lfi-flows';
@@ -49,8 +49,8 @@ const peak = top[0]?.calls ?? 0;
         ))}
       </ol>
       <p class="note">
-        Calls in the Nebras public API log, any response code. The log carries no environment label,
-        so traffic is not proof of commercial go-live.
+        Calls in the public API log on nebras-open-finance.com, a community site, any response code.
+        The log carries no environment label, so traffic is not proof of commercial go-live.
       </p>
     </div>
   </section>

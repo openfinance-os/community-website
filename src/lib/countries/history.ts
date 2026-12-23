@@ -161,6 +161,13 @@ const unsorted: Step[] = [
     href: 'https://www.mbie.govt.nz/about/news/open-banking-regulations-now-in-force',
   },
   {
+    code: 'SA',
+    date: '2026-03-26',
+    text: 'Saudi Arabia licenses its first two companies for account information.',
+    source: 'SAMA',
+    href: 'https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1136.aspx',
+  },
+  {
     code: 'AE',
     date: '2025-12-23',
     about: 'December 2025',

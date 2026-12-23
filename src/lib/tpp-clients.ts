@@ -1,6 +1,6 @@
 /**
  * Platform TPPs call Open Finance APIs on behalf of their own business clients,
- * and the Nebras public API log names only the licensed TPP. This file records
+ * and the public API log names only the licensed TPP. This file records
  * the clients a platform has named in public, so the who-calls-whom explorer
  * can say who may sit behind its traffic. Each entry needs a public source; a
  * named client says nothing about how many of the platform's calls it makes.

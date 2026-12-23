@@ -1,7 +1,7 @@
 ---
 /**
  * Who calls whom: which TPPs call which LFIs, by call volume. Pair counts come
- * from the Nebras public API log via the weekly Watch job (whats_live.py ->
+ * from the public API log on nebras-open-finance.com via the weekly Watch job (whats_live.py ->
  * payload.whatsLive.pairs); see src/lib/tpp-lfi-flows.ts.
  */
 import PageLayout from '@layouts/PageLayout.astro';
@@ -35,7 +35,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
 
 <PageLayout
   title="Who calls whom — UAE Open Finance TPP and LFI traffic"
-  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over a rolling 30-day window, from the Nebras public API log."
+  description="Which TPPs call which banks and insurers on UAE Open Finance, by API call volume over a rolling 30-day window, from the public API log on nebras-open-finance.com."
 >
   <ObservatoryNav current="flows" />
   <main class="flows-page">
@@ -48,9 +48,9 @@ const behind = Object.entries(PLATFORM_CLIENTS)
         to <time datetime={to}>{longDate(to)}</time>.
       </p>
       <p class="evidence">
-        Counts are calls to the Open Finance APIs in the Nebras public API log, any response code,
-        grouped by the TPP name and LFI key the log records. The log carries no environment label,
-        so traffic is not proof of commercial go-live; the{' '}
+        Counts are calls to the Open Finance APIs in the public API log on nebras-open-finance.com,
+        a community site, any response code, grouped by the TPP name and LFI key the log records.
+        The log carries no environment label, so traffic is not proof of commercial go-live; the{' '}
         <a href="/observatory/watch/#adoption">What's Live table</a> covers that.
         {unkeyed > 0 && (
           <>
@@ -198,8 +198,10 @@ const behind = Object.entries(PLATFORM_CLIENTS)
       <p class="flows-note">
         Line widths are scaled to the largest pair on screen, so a small participant's lines stay
         readable when it is selected; exact numbers are in the panel. Source:{' '}
-        <a href="https://nebras-open-finance.com/api/api-log-index.json">Nebras public API log</a>,
-        rebuilt each week by the Ecosystem Watch, snapshot of{' '}
+        <a href="https://nebras-open-finance.com/api/api-log-index.json">
+          public API log on nebras-open-finance.com
+        </a>
+        , rebuilt each week by the Ecosystem Watch, snapshot of{' '}
         <time datetime={model.asOf}>{longDate(model.asOf)}</time>.
       </p>
       {behind.map((b) => (

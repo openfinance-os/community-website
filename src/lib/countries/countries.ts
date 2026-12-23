@@ -135,7 +135,7 @@ const unsorted: Country[] = [
     framework: 'Open Banking Framework',
     state: 'Licensing under way',
     covers: ['Bank data', 'Payments'],
-    sourceUrl: 'https://www.sama.gov.sa/en-us/mediacenter/news/pages/news-1036.aspx',
+    sourceUrl: 'https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1136.aspx',
     lon: 45.6,
     lat: 21.6,
   },
