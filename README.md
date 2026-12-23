@@ -23,7 +23,7 @@ Open Finance OS.org is an open-source initiative that provides:
 
 - Not an official regulator or scheme operator site
 - Not affiliated with any single bank or TPP
-- Not a vendor showcase
+- Not a place for paid promotion
 
 We link to official sources. We don't replace them.
 
@@ -175,7 +175,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-Open source and open to everyone.
+Open source and open to contributors.
 
 ## Brand and design
 
