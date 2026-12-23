@@ -9,14 +9,15 @@ const production = JSON.parse(
 ) as ObservatorySnapshot;
 import { participantUrl } from '../src/lib/participant-identity';
 
-test('homepage distinguishes registrations from use', async ({ page }) => {
+test('homepage distinguishes registrations and published metadata', async ({ page }) => {
   await page.goto('/');
-  const who = page.locator('#who');
-  await expect(who).toContainText(
-    `${production.summary.totalParticipants} registrations in the UAE production directory`
+  await expect(page.locator('#directory-panel-production .hero-stat')).toContainText(
+    'production directory registrations'
   );
-  await expect(who).toContainText('Being listed shows registration. It does not show use.');
-  await expect(who).not.toContainText('Live in Production');
+  const coverage = page.locator('.observatory-preview');
+  await expect(coverage).toContainText('Distinct registration IDs');
+  await expect(coverage).toContainText('Registration does not establish usage');
+  await expect(coverage).not.toContainText('Live in Production');
   await page.goto('/observatory');
   await expect(
     page.locator('.stat-card').filter({ hasText: 'Registrations With Issuer' })
