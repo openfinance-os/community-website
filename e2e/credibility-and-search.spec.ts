@@ -83,6 +83,19 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('search finds standards changes and opens the exact entry', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  await page.locator('.search-input').fill('errata');
+  const results = page.locator('.standards-list a');
+  await expect(results).toHaveCount(6);
+  await expect(page.locator('.pages-list a[href="/observatory/watch/changes/"]')).toBeVisible();
+  const href = (await results.first().getAttribute('href'))!;
+  await results.first().click();
+  await expect(page).toHaveURL(new RegExp('/observatory/watch/changes/#'));
+  await expect(page.locator(`[id="${href.split('#')[1]}"]`)).toBeInViewport();
+});
+
 test('search keeps colliding registrations distinct', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Control+k');
