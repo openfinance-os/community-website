@@ -8,7 +8,7 @@ author: OpenFinance-OS
 description: "Saudi open banking vs UAE Open Finance in 2026: SAMA licenses providers on a shared standard, while the UAE routes every call through one hub. What differs for builders."
 image: /news/saudi-vs-uae-open-finance/hero.svg
 imageAlt: "Two side-by-side panels headed Licences first, hub first. Saudi Arabia: a shared standard certified in SAMA's Lab, with a licensed provider connecting to each bank, account information first and payments next. UAE: every call runs through one API Hub that holds consent and tokens, with payments and data launched together."
-imageCaption: "Two connection models, not a scoreboard. Saudi side is our reading of SAMA's framework and payments rules; UAE side from the Open Finance UAE skill."
+imageCaption: "Two connection models, not a scoreboard. Saudi side is our reading of SAMA's framework and payments rules; UAE side from the integration guide linked in the text."
 ---
 
 Saudi Arabia and the UAE are both building regulated open banking in 2026, and they are doing it in almost opposite ways. Saudi Arabia started with a standard, a test lab and a sandbox, and in March 2026 it began turning sandbox firms into licensed providers ([SAMA, 26 Mar 2026](https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1135.aspx)). The UAE started with a single, centrally run API Hub that every call has to pass through ([LFI Integration Guide](https://nebras-open-finance.com/tech/lfi-api-hub)).
@@ -26,7 +26,7 @@ A note on the "33" figure you may have seen: when SAMA licensed Malaa, it said t
 
 <figure class="post-visual">
 <img src="/news/saudi-vs-uae-open-finance/topology.svg" alt="Two diagrams. Saudi Arabia: a licensed provider connects to Bank A, Bank B and Bank C, each implementing SAMA's standard and certified in the Open Banking Lab. UAE: a TPP connects only to the API Hub, which holds consents and issues tokens, and the Hub connects to each LFI." />
-<figcaption>Where the connection runs. Saudi side is our reading of SAMA's published framework and payments regulations; UAE side from the Open Finance UAE skill.</figcaption>
+<figcaption>Where the connection runs. Saudi side is our reading of SAMA's published framework and payments regulations; UAE side from the integration guide linked in the text.</figcaption>
 </figure>
 
 ## Two architectures
@@ -43,7 +43,7 @@ The practical difference is where state lives. In the UAE, one place knows every
 
 <figure class="post-visual">
 <img src="/news/saudi-vs-uae-open-finance/timeline.svg" alt="Two timelines. Saudi Arabia: Open Banking Framework release 1 for account information in November 2022, release 2 for payment initiation in September 2024, licensing starts 26 March 2026 with two account-information licences, Tatbiq Darahem 10 May, Malaa 22 July, and a SAMA bank forum on payment-initiation readiness 16 September 2026. UAE: Open Finance Regulation (Circular 7/2023) issued 31 December 2023, Circular 3/2025 in force 10 July 2025, Retail release 1 covering payments and data due September 2025, the Ecosystem Watch monthly series starting November 2025, and October 2026 as the busiest month in the public logs so far." />
-<figcaption>Saudi Arabia went data first and is now preparing payments; the UAE launched payments and data together on the Hub. Sources: SAMA, Saudi Compliance, KSA.com, Open Finance UAE skill, Ecosystem Watch.</figcaption>
+<figcaption>Saudi Arabia went data first and is now preparing payments; the UAE launched payments and data together on the Hub. Sources: SAMA, Saudi Compliance, KSA.com, the UAE integration guide, Ecosystem Watch.</figcaption>
 </figure>
 
 Saudi Arabia went data first. Release 1 of the framework covered account information in November 2022, and release 2 added payment initiation in September 2024 ([Saudi Compliance timeline](https://saudicompliance.com/en/licensing/open-banking-licence/); [Zero to One, 3 Sep 2024](https://zto.sa/en/3339)). Every licence announced so far is for account information.

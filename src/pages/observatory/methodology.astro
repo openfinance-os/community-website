@@ -5,7 +5,9 @@ import ObservatoryBand from '@components/observatory/ObservatoryBand.astro';
 import { roleLabels, taxonomySource } from '@lib/taxonomy';
 import { getSnapshotCount, getSnapshotGaps, getTrackingSince } from '@lib/registry-changelog';
 import { longDate } from '@lib/observatory-visuals';
+import watch from '../../../data/watch/payload.json';
 
+const counts = watch.whatsLive.counts;
 const gaps = getSnapshotGaps();
 const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
 ---
@@ -75,6 +77,45 @@ const missingDays = gaps.reduce((total, gap) => total + gap.days, 0);
           families can reflect this collection correction rather than a new deployment. Capability
           flags are source declarations, and an unmarked flag has not been tested. The Watch uses
           separate traffic logs with explicit reporting periods.
+        </p>
+      </section>
+
+      <section class="content-section" id="live">
+        <h2>Registered, seen in the log, commercially live</h2>
+        <p>
+          These are three different things, and their counts differ. We never use one as proof of
+          another.
+        </p>
+        <ul>
+          <li>
+            <strong>Registered</strong>: listed in the production directory. It does not mean the
+            institution's APIs are open.
+          </li>
+          <li>
+            <strong>Seen in the log</strong>: its name appears on at least one call in the public
+            API log, in any completed month. Failed calls count, and one bank can appear under more
+            than one name.
+          </li>
+          <li>
+            <strong>Commercially live</strong>: for a bank or insurer, the directory holds a
+            certified, unexpired Commercial Go-Live Approval. For a TPP, the directory records its
+            go-live date and it appears in the log in the last 30 days.
+          </li>
+        </ul>
+        <p>
+          On {longDate(watch.whatsLive.asOf)}, the Watch counted {counts.banksLive} banks,{' '}
+          {counts.insurersLive} insurers and {counts.tppsLive} TPPs as commercially live. The
+          completed months in the log held {watch.headline.liveLFIs} LFI names and{' '}
+          {watch.headline.liveTPPs} TPP names.
+        </p>
+        <h3>Where the log comes from</h3>
+        <p>
+          <a href="https://nebras-open-finance.com/metrics" rel="noopener">
+            nebras-open-finance.com
+          </a>{' '}
+          publishes the public API log. That site describes itself as community-driven and not
+          official. We have not established who supplies the log, so we name the site and do not
+          present its figures as official.
         </p>
       </section>
 

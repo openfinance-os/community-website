@@ -7,7 +7,7 @@ author: Open Finance OS
 description: "UAE Open Finance: 27 production registrations, 12 with published authorization servers; one registry change. Dated traffic measures with explicit reporting windows."
 ---
 
-Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Observatory](/observatory) and the [Ecosystem Watch](/observatory/watch/). Every figure below is computed from public data — the trust-framework directory and the Al Tareq platform's own logs — with our [methodology](/observatory/methodology) in the open.
+Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Observatory](/observatory) and the [Ecosystem Watch](/observatory/watch/). Every figure below is computed from public data — the trust-framework directory and the public API log on nebras-open-finance.com, a community site — with our [methodology](/observatory/methodology) in the open.
 
 ## The registry
 
@@ -23,7 +23,7 @@ Ecosystem Watch observation: **2026-10-05**; source data through **2026-09-29**.
 
 - **1,011,740** cumulative API calls across **2025-11 through 2026-08**, excluding partial September 2026
 - Payment success **96%** and API error rate **23.5%**, across completed months
-- **16** LFIs and **16** TPPs with successful traffic in the source's last two completed months
+- **16** LFI names and **16** TPP names in the log across completed months, counting any call, including failed ones ([what this does and does not show](/observatory/methodology#live))
 
 These are cumulative and period-based measures, not activity during the digest week. Changes between observation totals are not reported as weekly growth.
 

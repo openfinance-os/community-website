@@ -259,11 +259,11 @@ Registrations grew by 13 between 26 December 2025 and 28 October 2026, while reg
 
 ## What the 12 are doing with it
 
-A published issuer isn't traffic. The Ecosystem Watch, which draws on the Al Tareq platform's own logs, shows what the ecosystem is doing in practice:
+A published issuer isn't traffic. The Ecosystem Watch, which draws on the public API log on nebras-open-finance.com, a community site, shows what the ecosystem is doing in practice:
 
 - **1,416,887** cumulative API calls across full months (November 2025 to September 2026)
 - **95.3%** payment success and an **18.4%** API error rate across completed months
-- **16 LFIs and 17 TPPs** with successful traffic in the source's last two completed months
+- **16 LFI names and 17 TPP names** in the log across completed months, counting any call, including failed ones
 - October is partial: logs run to 21 October, and **431,788** October calls already exceed September's total
 
 ([Ecosystem Watch](/observatory/watch/), [26 Oct digest](/news/2026-10-26-weekly-digest))
