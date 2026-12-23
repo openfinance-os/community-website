@@ -195,11 +195,25 @@ test.describe('combined news order', () => {
     expect(hidden).toBeGreaterThan(0);
   });
 
-  test('homepage news is newest first', async ({ page }) => {
+  test('homepage latest news is the same newest-first mix', async ({ page }) => {
     await page.goto('/');
-    const dates = await datetimes(page.locator('.also time'));
-    expect(dates).toHaveLength(3);
+
+    const dates = await datetimes(page.locator('.latest-news-section time'));
+    expect(dates).toHaveLength(4);
     expect(isNewestFirst(dates)).toBe(true);
+
+    const cards = page.locator('.latest-news-section .news-card');
+    await expect(cards.first().locator('.author')).toHaveText(/Analysis ·|Weekly digest ·|via /);
+    const origins = await cards.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('data-origin'))
+    );
+    expect(
+      origins.every((origin) => ['external', 'digest', 'analysis'].includes(origin || ''))
+    ).toBe(true);
+
+    await page.goto('/updates/');
+    const updatesFirst = await page.locator('#news-grid time').first().getAttribute('datetime');
+    expect(Date.parse(updatesFirst || '')).toBe(dates[0]);
   });
 
   test('a country query opens the updates list already filtered', async ({ page }) => {

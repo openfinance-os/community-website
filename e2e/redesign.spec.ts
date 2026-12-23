@@ -1,4 +1,56 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const snapshot = JSON.parse(
+  readFileSync(new URL('../data/observatory/snapshots/latest.json', import.meta.url), 'utf8')
+);
+
+test('directory preview switches environment without conflating saved observations', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const production = page.locator('#directory-panel-production');
+  const sandbox = page.locator('#directory-panel-sandbox');
+  await expect(production).toContainText(`${snapshot.production.summary.totalParticipants}`);
+  await expect(production).toContainText('production directory registrations');
+  await page.getByRole('tab', { name: 'Sandbox directory', exact: true }).click();
+  await expect(production).toBeHidden();
+  await expect(sandbox).toContainText(`${snapshot.sandbox.summary.totalParticipants}`);
+  await expect(sandbox).toContainText('sandbox directory registrations');
+  await expect(sandbox.locator('.families .family-name')).toHaveText(
+    snapshot.sandbox.summary.apiFamilies
+  );
+  await expect(sandbox).toContainText(
+    'Directory registration does not establish operational status'
+  );
+  await expect(sandbox.locator('time')).toHaveAttribute('datetime', snapshot.sandbox.timestamp);
+  await page.getByRole('tab', { name: 'Sandbox directory', exact: true }).press('Home');
+  await expect(page.getByRole('tab', { name: 'Production', exact: true })).toBeFocused();
+  await expect(production).toBeVisible();
+});
+
+test('offscreen and data-saving animation avoid automatic video requests', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', {
+      value: { saveData: true },
+      configurable: true,
+    })
+  );
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('permission-connection.mp4')) requests.push(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('#open-circuit-video')).not.toHaveAttribute('src');
+  await page.locator('[data-open-circuit]').scrollIntoViewIfNeeded();
+  await expect(page.locator('.circuit-poster')).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#open-circuit-video')).not.toHaveAttribute('src');
+  await expect(page.locator('#open-circuit-video')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.circuit-control')).toHaveCount(0);
+  expect(requests).toHaveLength(0);
+});
 
 for (const theme of ['light', 'dark']) {
   test(`redesign stays usable in ${theme} mode on mobile and desktop`, async ({ page }) => {
@@ -11,7 +63,7 @@ for (const theme of ['light', 'dark']) {
         /^\s*Open finance\.\s*In full view\.\s*$/
       );
       await expect(
-        page.getByRole('link', { name: 'Open the UAE edition', exact: true })
+        page.getByRole('link', { name: 'Explore the Observatory', exact: true })
       ).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width
@@ -42,7 +94,7 @@ for (const theme of ['light', 'dark']) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`mobile map stays put when heavier fonts load in ${theme} mode`, async ({ page }) => {
+  test(`mobile hero stays stable when CTA fonts load in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
     let releaseFonts!: () => void;
@@ -69,7 +121,7 @@ for (const theme of ['light', 'dark'] as const) {
         );
       });
       await expect.poll(() => heldFonts).toBe(2);
-      const snapshot = page.locator('[data-where] .world');
+      const snapshot = page.locator('.directory-snapshot');
       const before = await snapshot.boundingBox();
       releaseFonts();
       await page.evaluate(async () => {
@@ -80,6 +132,12 @@ for (const theme of ['light', 'dark'] as const) {
       });
       const after = await snapshot.boundingBox();
       expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1);
+      await expect(
+        page.getByRole('link', { name: 'Explore the Observatory', exact: true })
+      ).toBeVisible();
+      await expect(
+        page.getByRole('link', { name: 'Find your starting point', exact: true })
+      ).toBeVisible();
     } finally {
       releaseFonts();
     }

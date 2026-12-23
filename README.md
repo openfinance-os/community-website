@@ -47,8 +47,6 @@ npm run preview
 
 The site will be available at `http://localhost:4321`
 
-`PUBLIC_DRAFT_EDITIONS=1 npm run build` also builds the country editions that are not open yet, each marked as a draft. Use it only for a private preview.
-
 ## Project Structure
 
 ```

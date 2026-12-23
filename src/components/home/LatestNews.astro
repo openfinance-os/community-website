@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import NewsCard from '@components/news/NewsCard.astro';
+import { newsOrigin } from '@lib/news-origin';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit = 4 } = Astro.props;
+
+// Fetch all news articles
+const allNews = await getCollection('news');
+
+// One list, newest first, own posts and external coverage together.
+const sortedNews = allNews.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const latestNews = sortedNews.slice(0, limit);
+---
+
+<section class="latest-news-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest News</h2>
+      <a href="/updates" class="view-all">
+        View all news
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M12 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+    <div class="news-grid">
+      {latestNews.map((article) => (
+        <NewsCard
+          title={article.data.title}
+          date={article.data.date}
+          type={article.data.type}
+          region={article.data.region}
+          author={article.data.author}
+          description={article.data.description}
+          slug={article.id}
+          source={article.data.source}
+          external={article.data.external}
+          origin={newsOrigin(article)}
+        />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .latest-news-section {
+    padding: 0 var(--section-gutter) var(--section-space);
+    background: var(--color-surface);
+  }
+
+  .container {
+    max-width: 1224px;
+    margin: 0 auto;
+    padding-inline: 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-5);
+  }
+
+  .section-title {
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    color: var(--color-gray-900);
+  }
+
+  .view-all {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-primary-600);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .view-all:hover {
+    color: var(--color-primary-700);
+    text-decoration: none;
+  }
+
+  .view-all:hover svg {
+    transform: translateX(4px);
+  }
+
+  .view-all svg {
+    transition: transform var(--transition-fast);
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .news-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Dark mode */
+  :global([data-theme='dark']) .latest-news-section {
+    background: var(--color-surface);
+  }
+
+  :global([data-theme='dark']) .section-title {
+    color: var(--color-gray-900);
+  }
+
+  :global([data-theme='dark']) .view-all {
+    color: var(--color-brand-ink);
+  }
+
+  :global([data-theme='dark']) .view-all:hover {
+    color: var(--color-primary-300);
+  }
+</style>

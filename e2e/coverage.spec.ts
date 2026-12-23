@@ -116,12 +116,16 @@ test('mobile coverage and comparison scroll within their regions', async ({ page
   await expect(page.locator('#coverage-empty')).toBeHidden();
 });
 
-test('homepage, coverage and the Watch remain readable without JavaScript', async ({ browser }) => {
+test('homepage briefing, coverage and the Watch remain readable without JavaScript', async ({
+  browser,
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('#when .row')).not.toHaveCount(0);
-  await expect(page.locator('#who .names li:visible')).toHaveCount(production.participants.length);
+  await expect(page.getByRole('heading', { name: 'Latest saved briefing' })).toBeVisible();
+  await expect(
+    page.locator(`.briefing-date time[datetime="${watchPayload.asOfData}"]`)
+  ).toBeVisible();
   await page.goto('/observatory/coverage/');
   await expect(page.locator('#coverage-rows tr:visible')).toHaveCount(
     production.participants.length
