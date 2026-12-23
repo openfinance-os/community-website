@@ -29,7 +29,7 @@ Enhance the website itself:
 
 ### Without GitHub
 
-Email contact@middleleap.com with your text, notes or a link to what you have built. A maintainer edits it with you and publishes it. Nothing goes live until you have approved the final text.
+Email hello@openfinance-os.org with your text, notes or a link to what you have built. A maintainer edits it with you and publishes it. Nothing goes live until you have approved the final text.
 
 Please include:
 
