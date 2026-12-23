@@ -199,7 +199,7 @@ test('confirmed subscribers land on a noindex welcome page', async ({ page }) =>
   await expect(page.locator('main')).toContainText('12 publish an auth server');
   await expect(page.locator('main')).toContainText('28 Oct 2026');
   await expect(page.locator('main')).toContainText(
-    'Independent, community-run. Not an official CBUAE or Nebras publication.'
+    'Independent. Not an official CBUAE or Nebras publication.'
   );
 
   const download = page.locator('a[data-snapshot-download="newsletter_welcome"]');

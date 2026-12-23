@@ -7,11 +7,11 @@
 
 ---
 
-A community-owned website providing visibility into the UAE Open Finance ecosystem. Built with Astro, powered by open data.
+An independent website, founded and run by MiddleLeap, providing visibility into the UAE Open Finance ecosystem. Built with Astro, powered by open data.
 
 ## What is this?
 
-Open Finance OS.org is a grassroots initiative that provides:
+Open Finance OS.org is an open-source initiative that provides:
 
 - **Observatory** — Daily snapshots of the public directory, showing ecosystem participants, roles, and API coverage
 - **Ecosystem Watch** — Independent weekly monitor of volumes, standards changes, and CBUAE release compliance ([/observatory/watch/](https://openfinance-os.org/observatory/watch/), see [tools/watch/README.md](tools/watch/README.md))
@@ -23,7 +23,7 @@ Open Finance OS.org is a grassroots initiative that provides:
 
 - Not an official regulator or scheme operator site
 - Not affiliated with any single bank or TPP
-- Not a commercial platform or vendor showcase
+- Not a place for paid promotion
 
 We link to official sources. We don't replace them.
 
@@ -175,7 +175,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-Built by the community, for the community.
+Open source and open to contributors.
 
 ## Brand and design
 

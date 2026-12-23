@@ -5,7 +5,7 @@ description: Apply the Open Finance OS Clear signal identity to its website, bra
 
 # Open Finance OS brand
 
-Use this skill for Open Finance OS design work. This identity belongs to the independent community initiative; it is separate from Al Tareq, Nebras, CBUAE, ADCB, and other organisation brands.
+Use this skill for Open Finance OS design work. This identity belongs to the independent initiative; it is separate from Al Tareq, Nebras, CBUAE, ADCB, and other organisation brands.
 
 ## Sources
 
@@ -54,19 +54,19 @@ Underline inline references so links do not rely on color alone. Use description
 
 ### Founder attribution
 
-MiddleLeap founded Open Finance OS as an open-source community initiative. The project remains community-led, with independent editorial decisions.
+MiddleLeap founded and runs Open Finance OS. Its paid work does not decide what is published.
 
-Use “A community initiative founded by MiddleLeap.” in the footer, beside the open-source credit. Present MiddleLeap as a small linked logo beside the founder wording and above the About governance explanation. Link to https://www.middleleap.com/ with the accessible name “MiddleLeap.” Keep the attribution understated.
+Use “Founded and run by MiddleLeap.” in the footer, beside the open-source credit. Present MiddleLeap as a small linked logo beside the founder wording and above the About governance explanation. Link to https://www.middleleap.com/ with the accessible name “MiddleLeap.” Keep the attribution understated.
 
 Use the official MiddleLeap assets in `brand/middleleap/`, mirrored in `public/brand/middleleap/`. The two glyphs are the pivot mark: the settled square on the left and the ember diamond rotated 45 degrees on the right. Keep the geometry, gradient, and one square-height of clear space. The wordmark is DM Sans 600; the full lockup is at least 120px wide. Use bone/ember on dark surfaces and ink/ember-700 on light surfaces for AA text contrast. `MiddleLeapLogo.astro` renders the supplied mark and live wordmark with the correct theme. Keep this logo static and preserve Open Circuit's animation. Do not add a hero credit or promotional call to action.
 
-The About-page governance section explains: “Open Finance OS was founded by MiddleLeap as an open-source community initiative. It remains community-led, with independent editorial decisions.” Acknowledge the founding role openly and preserve the no-paid-placement and editorial-independence statements. Do not describe the founding role as sponsorship or imply official endorsement.
+The About-page governance section explains: “Open Finance OS is founded and run by MiddleLeap, an independent advisory practice in Dubai.” Acknowledge that role openly and preserve the no-paid-placement and editorial-independence statements. Do not describe the founding role as sponsorship or imply official endorsement.
 
 ### Evidence and independence
 
-Write plainly and helpfully. Preserve neutrality and community ownership. Keep directory registration, issuer publication, self-certification, go-live approval, and operational traffic distinct. Label the environment, observation date, source, and reporting window. Preserve raw family names, versions, IDs, and unknowns. Do not present saved observations as a fresh live fetch.
+Write plainly and helpfully. Preserve neutrality. Keep directory registration, issuer publication, self-certification, go-live approval, and operational traffic distinct. Label the environment, observation date, source, and reporting window. Preserve raw family names, versions, IDs, and unknowns. Do not present saved observations as a fresh live fetch.
 
-Use the required disclaimer on public material where context calls for it: “Open Finance OS is a community initiative and is not affiliated with, endorsed by, or officially connected to the CBUAE, Al Tareq Platform, or any financial institution. Always verify information with official sources.” Link to official channels; do not imply the community resource replaces certification or operator support.
+Use the required disclaimer on public material where context calls for it: “Open Finance OS is independent and is not affiliated with, endorsed by, or officially connected to the CBUAE, Al Tareq Platform, or any financial institution. Always verify information with official sources.” Link to official channels; do not imply the community resource replaces certification or operator support.
 
 ## Check the result
 

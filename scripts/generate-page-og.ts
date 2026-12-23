@@ -56,7 +56,7 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/data-sandbox/', 'Data Sandbox', 'See the data before you build on it'],
   ['/commons/', 'Commons', 'Shared insights, references and tools'],
   ['/community/', 'Community', 'Build UAE Open Finance in the open'],
-  ['/about/', 'About', 'An independent, community-led view of UAE Open Finance'],
+  ['/about/', 'About', 'An independent view of UAE Open Finance'],
 ];
 
 const typeLabels: Record<string, string> = {

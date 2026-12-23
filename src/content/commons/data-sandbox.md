@@ -165,4 +165,4 @@ Record corpus version, manifest revision, specification commit, persona, profile
 
 Yes. MIT covers the application code, CC0 covers the synthetic data, and the upstream MIT licence covers specification text you copy. That is not certification or permission to present the data as a named institution's.
 
-Open Finance OS is a community project. It is not the CBUAE, Nebras, or the AlTareq platform, and it is not endorsed by them.
+Open Finance OS is an independent project. It is not the CBUAE, Nebras, or the AlTareq platform, and it is not endorsed by them.

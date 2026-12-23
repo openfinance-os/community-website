@@ -1,6 +1,6 @@
 # Contributing to Open Finance OS
 
-Welcome! We're glad you're interested in contributing to the Open Finance OS community website. This project is built by the community, for the community, and every contribution matters.
+Welcome! We're glad you're interested in contributing to the Open Finance OS community website. MiddleLeap founded and runs the site, and invites others to write for it, improve it and show what they build.
 
 ## Ways to Contribute
 
@@ -26,6 +26,18 @@ Enhance the website itself:
 - Enhance the design
 
 ## Content Contributions
+
+### Without GitHub
+
+Email contact@middleleap.com with your text, notes or a link to what you have built. A maintainer edits it with you and publishes it. Nothing goes live until you have approved the final text.
+
+Please include:
+
+- **How to credit you.** Use your name, or only your role and type of organization. We always need to know who you are, even if your name is not published.
+- **Your employer's permission**, if your job requires it. Tell us you have it, and whether the organization may be named.
+- **Any commercial interest** in what you write about or show. We publish it next to your work.
+
+Views are labelled as the contributor's own, not those of their employer or of Open Finance OS. Do not send confidential information or customer data.
 
 ### News Items
 Community news and updates. To submit:
