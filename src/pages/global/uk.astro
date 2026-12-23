@@ -3,7 +3,7 @@ import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 
 const timeline = [
-  { year: '2016', event: 'CMA Order mandates open banking for 9 largest banks' },
+  { year: '2017', event: 'CMA Order mandates open banking for the 9 largest banks' },
   { year: '2018', event: 'Open Banking Implementation Entity (OBIE) launches APIs' },
   { year: '2019', event: 'PSD2 Strong Customer Authentication requirements' },
   { year: '2020', event: 'Variable Recurring Payments (VRPs) introduced' },
@@ -40,10 +40,10 @@ const lessons = [
 ];
 
 const stats = [
-  { value: '7M+', label: 'Active users' },
-  { value: '600+', label: 'Registered TPPs' },
-  { value: '1B+', label: 'API calls/month' },
-  { value: '£4B+', label: 'Payments processed' },
+  { value: '18.81m', label: 'User connections, June 2026' },
+  { value: '2.81bn', label: 'API calls, June 2026' },
+  { value: '40.16m', label: 'Payments, June 2026' },
+  { value: '1bn+', label: 'Payments since launch' },
 ];
 ---
 
@@ -64,10 +64,10 @@ const stats = [
         <div class="header-text">
           <span class="region-label">The Pioneer</span>
           <h1>UK Open Banking</h1>
-          <PageUpdated date="2026-11-09" />
+          <PageUpdated date="2026-12-23" />
           <p class="subtitle">
-            The world's first mandated open banking ecosystem, now serving over 7 million users and
-            processing billions of API calls monthly.
+            The world's first mandated open banking ecosystem, with 18.81 million user connections
+            and 2.81 billion API calls in June 2026.
           </p>
         </div>
       </header>
@@ -81,13 +81,20 @@ const stats = [
             </div>
           ))}
         </div>
+        <p class="stats-source">
+          <a href="https://www.openbanking.org.uk/news/open-banking-surpasses-one-billion-payments-and-100-billion-api-calls/">
+            Open Banking Limited
+          </a>{' '}
+          published these figures on 30 July 2026. They cover the nine largest banks. One person can
+          hold several connections.
+        </p>
       </section>
 
       <section class="overview-section">
         <h2 class="section-title">Overview</h2>
         <div class="overview-content">
           <p>
-            UK Open Banking began with the Competition and Markets Authority (CMA) Order in 2016,
+            UK Open Banking began with the Competition and Markets Authority (CMA) Order in 2017,
             which mandated that the nine largest UK banks must develop and maintain a common API
             standard. The Open Banking Implementation Entity (OBIE) was created to develop and
             maintain these standards.
@@ -336,6 +343,12 @@ const stats = [
   }
 
   /* Overview */
+  .stats-source {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+  }
+
   .overview-section {
     margin-bottom: var(--space-12);
   }

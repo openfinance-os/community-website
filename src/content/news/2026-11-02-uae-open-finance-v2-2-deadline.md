@@ -122,7 +122,7 @@ Older versions don't switch off on deadline day. They run side by side with the 
 
 ## What's still moving in rc2
 
-V2.2 is still changing week to week. Recent revisions on the official website's spec branch include ([Nebras changelog](https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/); [Ecosystem Watch](/observatory/watch/)):
+V2.2 is still changing week to week. Recent revisions on the official website's spec branch include ([changelog on nebras-open-finance.com](https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/); [Ecosystem Watch](/observatory/watch/)):
 
 - The `aud` claim becomes a single string in every signed message.
 - Confirmation of Payee responses gain a required `AccountStatus`.
@@ -133,7 +133,7 @@ On 26 October, Nebras also opened [OFP-020](https://nebras-open-finance.com/prop
 
 ## What V2.2 asks of LFIs
 
-The changelog is explicit about where the work falls. Several changes are marked as requiring action from every LFI ([Nebras changelog](https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/)):
+The changelog is explicit about where the work falls. Several changes are marked as requiring action from every LFI ([changelog on nebras-open-finance.com](https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/)):
 
 1. **Payment rail on the payment log.** Every `PATCH /payment-log/{id}` must name the rail (`AANI`, `FTS` or `LFI`). On AANI and UAEFTS, `AcceptedSettlementCompleted` is no longer terminal, so a second patch is required.
 2. **A 3-second window.** Screening, rail submission and the first patch must happen within 3 seconds of returning the `201`.

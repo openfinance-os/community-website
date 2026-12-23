@@ -22,7 +22,7 @@ describe('digest reporting periods', () => {
     expect(summary).toContain('1,011,740** cumulative API calls');
     expect(summary).toContain('2025-11 through 2026-08 (excluding partial 2026-09)');
     expect(summary).toContain('source data through **2026-09-29**');
-    expect(summary).toContain('last two completed months');
+    expect(summary).toContain('across completed months, counting any call, including failed ones');
     expect(summary).not.toContain('WoW');
   });
 

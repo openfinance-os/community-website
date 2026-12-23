@@ -29,7 +29,7 @@ export function summarizeWatch(run: WatchRun, period?: WatchPeriod): string {
   ];
   if (run.liveLFIs !== undefined && run.liveTPPs !== undefined) {
     lines.push(
-      `- **${run.liveLFIs}** LFIs and **${run.liveTPPs}** TPPs with successful traffic in the source's last two completed months`
+      `- **${run.liveLFIs}** LFI names and **${run.liveTPPs}** TPP names in the log across completed months, counting any call, including failed ones ([what this does and does not show](/observatory/methodology#live))`
     );
   }
   lines.push(

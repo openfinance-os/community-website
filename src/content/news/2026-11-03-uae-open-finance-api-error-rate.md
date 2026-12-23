@@ -62,7 +62,7 @@ The UAE model routes every call through the Nebras-operated API Hub: TPP to Hub 
 
 <figure class="post-visual">
 <img src="/news/api-error-rate/sla-flow.svg" alt="Diagram of TPP to API Hub to LFI, with three targets: 500 ms p95 per LFI endpoint, 99.5% monthly availability, and 3 seconds end-to-end for domestic instant payments." />
-<figcaption>Where the reliability clocks run. Source: Open Finance UAE skill, operational policies.</figcaption>
+<figcaption>Where the reliability clocks run. Source: the availability and response-time policies linked below.</figcaption>
 </figure>
 
 - **99.5% availability per calendar month** across an LFI's Ozone Connect endpoints. That allows about 3 hours 39 minutes of downtime a month, and planned maintenance still counts against it ([Ozone Connect Availability Policy](https://nebras-open-finance.com/policy/ozone-connect-availability)).

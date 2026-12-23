@@ -7,58 +7,86 @@ interface Country {
   flag: string;
   regulator: string;
   status: string;
-  launchYear: string;
-  highlight?: string;
+  tone: 'live' | 'rules';
+  since: string;
+  highlight: string;
+  source: string;
+  href: string;
 }
 
+// Every row names what happened, when, and who says so. "Live" means customers
+// can use it; a licence or a rulebook on its own does not.
 const gccCountries: Country[] = [
   {
     name: 'United Arab Emirates',
     flag: '🇦🇪',
     regulator: 'CBUAE',
-    status: 'Rollout',
-    launchYear: '2024',
-    highlight: 'Al Tareq platform operational, banks onboarding',
+    status: 'Live',
+    tone: 'live',
+    since: 'December 2025',
+    highlight:
+      'The first bank said it was fully live in December 2025. More banks and insurers are still joining.',
+    source: 'Commercial Bank of Dubai',
+    href: 'https://www.zawya.com/press-release/companies-news/commercial-bank-of-dubai-sets-new-benchmark-as-uaes-first-bank-to-fully-activate-open-finance-for-customers-eurjascu',
   },
   {
     name: 'Saudi Arabia',
     flag: '🇸🇦',
     regulator: 'SAMA',
-    status: 'Live',
-    launchYear: '2022',
-    highlight: 'Account information and payment initiation active',
+    status: 'Licensing under way',
+    tone: 'rules',
+    since: 'March 2026',
+    highlight:
+      'The framework dates from November 2022. The first two companies were licensed for account information on 26 March 2026.',
+    source: 'SAMA',
+    href: 'https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1136.aspx',
   },
   {
     name: 'Bahrain',
     flag: '🇧🇭',
     regulator: 'CBB',
     status: 'Live',
-    launchYear: '2020',
-    highlight: 'First GCC country to launch open banking',
+    tone: 'live',
+    since: 'October 2020',
+    highlight: 'First GCC country to launch an open banking framework.',
+    source: 'Central Bank of Bahrain',
+    href: 'https://www.cbb.gov.bh/media-center/cbb-launches-the-bahrain-open-banking-framework/',
   },
   {
     name: 'Kuwait',
     flag: '🇰🇼',
     regulator: 'CBK',
-    status: 'Development',
-    launchYear: 'TBD',
-    highlight: 'Regulatory framework under development',
+    status: 'Rules in force',
+    tone: 'rules',
+    since: 'November 2026',
+    highlight:
+      'Account information and payment initiation became licensed activities on 22 November 2026, according to a Kuwaiti law firm.',
+    source: 'Wefaq Law',
+    href: 'https://www.wefaqlaw.com/en/blog/open-banking-enters-kuwaits-rulebook-what-the-cbks-updated-e-payment-instructions-mean-for-fintechs-banks-and-merchants',
   },
   {
     name: 'Qatar',
     flag: '🇶🇦',
     regulator: 'QCB',
-    status: 'Pilot',
-    launchYear: 'TBD',
-    highlight: 'Pilot programs with select banks',
+    status: 'Rules issued',
+    tone: 'rules',
+    since: 'December 2026',
+    highlight:
+      'The central bank issued its Open Banking Regulation. Requests will go through a platform it runs.',
+    source: 'Gulf Times',
+    href: 'https://www.gulf-times.com/article/739602/business/qcb-issues-open-banking-regulation',
   },
   {
     name: 'Oman',
     flag: '🇴🇲',
     regulator: 'CBO',
-    status: 'Planning',
-    launchYear: 'TBD',
-    highlight: 'Regulatory discussions ongoing',
+    status: 'Framework published',
+    tone: 'rules',
+    since: '',
+    highlight:
+      'The central bank has published a framework that sets how open banking providers are licensed.',
+    source: 'Central Bank of Oman',
+    href: 'https://cbo.gov.om/Documents/OPRF/CBOOpenBankingRegulatoryFramework.pdf',
   },
 ];
 
@@ -125,10 +153,10 @@ const opportunities = [
         <div class="header-text">
           <span class="region-label">Regional Momentum</span>
           <h1>GCC Open Finance</h1>
-          <PageUpdated date="2026-11-09" />
+          <PageUpdated date="2026-12-23" />
           <p class="subtitle">
             The Gulf Cooperation Council countries are at various stages of open banking adoption,
-            with the UAE, Saudi Arabia, and Bahrain leading the way.
+            from live services in Bahrain and the UAE to new rules in Kuwait and Qatar.
           </p>
         </div>
       </header>
@@ -142,9 +170,9 @@ const opportunities = [
             digitalization agendas, the region is well-positioned for open finance adoption.
           </p>
           <p>
-            Bahrain was the first GCC country to launch open banking in 2020, followed by Saudi
-            Arabia in 2022. The UAE's Al Tareq platform represents the most recent major launch,
-            bringing the third-largest Arab economy into the open finance ecosystem.
+            Bahrain was the first GCC country to launch open banking, in 2020. Saudi Arabia issued
+            its framework in 2022 and began licensing in March 2026. The first UAE bank said it was
+            fully live in December 2025. Kuwait and Qatar both issued rules late in 2026.
           </p>
           <p>
             While each country is developing its own framework, there are opportunities for regional
@@ -168,14 +196,13 @@ const opportunities = [
                 </div>
               </div>
               <div class="country-meta">
-                <span class={`status-badge ${country.status.toLowerCase().replace(' ', '-')}`}>
-                  {country.status}
-                </span>
-                <span class="launch-year">
-                  {country.launchYear !== 'TBD' ? `Since ${country.launchYear}` : 'Coming soon'}
-                </span>
+                <span class={`status-badge ${country.tone}`}>{country.status}</span>
+                {country.since && <span class="launch-year">{country.since}</span>}
               </div>
               <p class="country-highlight">{country.highlight}</p>
+              <p class="country-source">
+                Source: <a href={country.href}>{country.source}</a>
+              </p>
             </div>
           ))}
         </div>
@@ -481,18 +508,7 @@ const opportunities = [
     color: #166534;
   }
 
-  .status-badge.rollout {
-    background: #fef3c7;
-    color: #92400e;
-  }
-
-  .status-badge.pilot {
-    background: #dbeafe;
-    color: #1e40af;
-  }
-
-  .status-badge.development,
-  .status-badge.planning {
+  .status-badge.rules {
     background: var(--color-soft);
     color: var(--color-text-secondary);
   }
@@ -507,6 +523,12 @@ const opportunities = [
     color: var(--color-text-secondary);
     line-height: 1.5;
     margin: 0;
+  }
+
+  .country-source {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
   }
 
   /* Insights Section */

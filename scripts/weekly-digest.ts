@@ -135,7 +135,7 @@ author: Open Finance OS
 description: "${description.replace(/"/g, '\\"')}"
 ---
 
-Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Observatory](/observatory) and the [Ecosystem Watch](/observatory/watch/). Every figure below is computed from public data — the trust-framework directory and the Al Tareq platform's own logs — with our [methodology](/observatory/methodology) in the open.
+Our weekly read on the UAE Open Finance ecosystem, drawn straight from the [Observatory](/observatory) and the [Ecosystem Watch](/observatory/watch/). Every figure below is computed from public data — the trust-framework directory and the public API log on nebras-open-finance.com, a community site — with our [methodology](/observatory/methodology) in the open.
 
 ## The registry
 

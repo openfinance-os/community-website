@@ -3,7 +3,7 @@
  * (/observatory/watch/flows/).
  *
  * Read from the saved Watch payload. `whatsLive.pairs` is written by
- * tools/watch/whats_live.py from the Nebras public API log: calls to
+ * tools/watch/whats_live.py from the public API log: calls to
  * open-finance/* per TPP name and LFI log key, in the same rolling 30-day
  * window as the What's Live TPP table. Log keys are named through
  * data/watch/entities.json. Rows with no LFI key are not in any pair, so a

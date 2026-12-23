@@ -137,7 +137,7 @@ export interface HeroActivity {
 
 /**
  * Latest full-month operational figures from the Ecosystem Watch payload
- * (public API Hub logs). Partial months are excluded, as in the Watch.
+ * (public API log on nebras-open-finance.com). Partial months are excluded, as in the Watch.
  */
 export function heroActivity(payload: WatchActivityPayload): HeroActivity {
   const { activity, payActivity } = payload;

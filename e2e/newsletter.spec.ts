@@ -8,6 +8,10 @@ const [latestIssue] = sortIssuesNewestFirst(
   )
 );
 
+const { summary } = JSON.parse(
+  readFileSync(new URL('../data/observatory/snapshots/latest.json', import.meta.url), 'utf8')
+).production;
+
 const pitch = 'The 5-minute weekly on UAE Open Finance, for the people building it';
 const action = 'https://buttondown.com/api/emails/embed-subscribe/openfinance-os';
 
@@ -56,8 +60,10 @@ test('newsletter page has metadata, the embed form, and a thank-you state', asyn
   await expect(page.getByRole('heading', { name: 'What you get each week' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Inside an issue' })).toBeVisible();
   await expect(page.getByText('Latest briefing available')).toBeVisible();
-  await expect(page.locator('.hero-art')).toContainText('12 of 30');
-  await expect(page.locator('.hero-art')).toContainText('1.42M');
+  await expect(page.locator('.hero-art')).toContainText(
+    `${summary.liveInProduction} of ${summary.totalParticipants}`
+  );
+  await expect(page.locator('.hero-art')).toContainText('API calls logged');
   await expect(page.locator('img[src="/newsletter/story-registry-light.webp"]')).toHaveAttribute(
     'loading',
     'lazy'
