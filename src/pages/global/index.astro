@@ -126,25 +126,31 @@ const regionCards = [
         </p>
 
         <div class="table-wrapper">
-          <table class="benchmark-table">
-            <thead>
-              <tr>
-                <th>Jurisdiction</th>
-                <th>Framework</th>
-                <th>What to explore</th>
-                <th>Official reference</th>
+          <table class="benchmark-table stack-table" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Jurisdiction</th>
+                <th role="columnheader">Framework</th>
+                <th role="columnheader">What to explore</th>
+                <th role="columnheader">Official reference</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {jurisdictions.map((j) => (
-                <tr class={j.highlight ? 'highlight' : ''}>
-                  <td class="jurisdiction-cell">
-                    <span class="flag">{j.flag}</span>
-                    <span class="name">{j.name}</span>
+                <tr class={j.highlight ? 'highlight' : ''} role="row">
+                  <td role="cell">
+                    <div class="jurisdiction-cell">
+                      <span class="flag">{j.flag}</span>
+                      <span class="name">{j.name}</span>
+                    </div>
                   </td>
-                  <td class="standard-cell">{j.framework}</td>
-                  <td>{j.focus}</td>
-                  <td>
+                  <td class="standard-cell" role="cell" data-label="Framework">
+                    {j.framework}
+                  </td>
+                  <td role="cell" data-label="What to explore">
+                    {j.focus}
+                  </td>
+                  <td role="cell" data-label="Official reference">
                     <a href={j.sourceUrl} rel="noopener noreferrer">
                       {j.sourceLabel}
                     </a>

@@ -903,10 +903,16 @@ import MiddleLeapLogo from '@components/common/MiddleLeapLogo.astro';
   }
 
   .routing-link {
+    display: block;
+    width: fit-content;
     font-weight: 600;
     font-size: var(--text-base);
     color: var(--color-brand-ink);
     text-decoration: none;
+  }
+
+  .routing-link + .routing-link {
+    margin-top: var(--space-2);
   }
 
   .routing-link:hover {

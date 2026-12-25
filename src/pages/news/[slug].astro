@@ -339,6 +339,8 @@ const articleSchema = {
   }
 
   .article-content {
+    /* Long addresses in sources would otherwise widen the page on phones. */
+    overflow-wrap: break-word;
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);

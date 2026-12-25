@@ -36,26 +36,12 @@ const compact = points.filter(
 );
 
 // ----- chart geometry (build-time SVG) -----
-const W = 640;
-const H = 240;
-const M = { top: 14, right: 120, bottom: 26, left: 32 };
-const iw = W - M.left - M.right;
-const ih = H - M.top - M.bottom;
+// Drawn twice: shrinking the wide drawing to a phone would shrink its labels to
+// an unreadable size, so phones get their own, with shorter labels.
 const t0 = Date.parse(compact[0].d);
 const t1 = Date.parse(compact[compact.length - 1].d);
 const vMax = Math.max(...compact.map((p) => p.t)) + 1;
 const vMin = Math.max(0, Math.min(...compact.map((p) => p.l)) - 1);
-const x = (d: string) => M.left + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * iw;
-const y = (v: number) => M.top + ih - ((v - vMin) / (vMax - vMin || 1)) * ih;
-
-function stepPath(key: 't' | 'l'): string {
-  let p = `M ${x(compact[0].d).toFixed(1)} ${y(compact[0][key]).toFixed(1)}`;
-  for (let i = 1; i < compact.length; i++) {
-    p += ` H ${x(compact[i].d).toFixed(1)} V ${y(compact[i][key]).toFixed(1)}`;
-  }
-  return p;
-}
-
 const last = compact[compact.length - 1];
 
 // y gridlines: 3-4 round steps inside the domain
@@ -80,6 +66,23 @@ const xTicks =
   monthTicks.length > 5
     ? monthTicks.filter((_, i) => i % Math.ceil(monthTicks.length / 5) === 0)
     : monthTicks;
+
+function drawing(kind: 'wide' | 'narrow', W: number, H: number, right: number) {
+  const M = { top: 14, right, bottom: 26, left: 32 };
+  const iw = W - M.left - M.right;
+  const ih = H - M.top - M.bottom;
+  const x = (d: string) => M.left + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * iw;
+  const y = (v: number) => M.top + ih - ((v - vMin) / (vMax - vMin || 1)) * ih;
+  const stepPath = (key: 't' | 'l') => {
+    let p = `M ${x(compact[0].d).toFixed(1)} ${y(compact[0][key]).toFixed(1)}`;
+    for (let i = 1; i < compact.length; i++) {
+      p += ` H ${x(compact[i].d).toFixed(1)} V ${y(compact[i][key]).toFixed(1)}`;
+    }
+    return p;
+  };
+  return { kind, W, H, M, iw, x, y, stepPath };
+}
+const drawings = [drawing('wide', 640, 240, 120), drawing('narrow', 320, 200, 34)];
 
 // ----- changelog ledger -----
 const recent = getRecentEvents(30);
@@ -113,35 +116,38 @@ const snapshotCount = getSnapshotCount();
     <div class="record-grid">
       <div class="record-panel chart-panel">
         <div class="chart-wrap">
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            role="img"
-            aria-label={`Registrations and published authorization servers in production, ${trackingSince} to ${last.d}. Registered: ${last.t}. With authorization servers: ${last.l}.`}
-          >
-            {gridVals.map((v) => (
-              <>
-                <line class="grid-line" x1={M.left} x2={M.left + iw} y1={y(v)} y2={y(v)} />
-                <text class="axis-txt" x={M.left - 8} y={y(v) + 4} text-anchor="end">
-                  {v}
+          {drawings.map(({ kind, W, H, M, iw, x, y, stepPath }) => (
+            <svg
+              class={kind}
+              viewBox={`0 0 ${W} ${H}`}
+              role="img"
+              aria-label={`Registrations and published authorization servers in production, ${trackingSince} to ${last.d}. Registered: ${last.t}. With authorization servers: ${last.l}.`}
+            >
+              {gridVals.map((v) => (
+                <>
+                  <line class="grid-line" x1={M.left} x2={M.left + iw} y1={y(v)} y2={y(v)} />
+                  <text class="axis-txt" x={M.left - 8} y={y(v) + 4} text-anchor="end">
+                    {v}
+                  </text>
+                </>
+              ))}
+              {xTicks.map((tick) => (
+                <text class="axis-txt" x={x(tick.d)} y={H - 6} text-anchor="middle">
+                  {tick.label}
                 </text>
-              </>
-            ))}
-            {xTicks.map((tick) => (
-              <text class="axis-txt" x={x(tick.d)} y={H - 6} text-anchor="middle">
-                {tick.label}
+              ))}
+              <path class="chart-line line-total" d={stepPath('t')}></path>
+              <path class="chart-line line-live" d={stepPath('l')}></path>
+              <circle class="end-dot dot-total" cx={x(last.d)} cy={y(last.t)} r="4.5"></circle>
+              <circle class="end-dot dot-live" cx={x(last.d)} cy={y(last.l)} r="4.5"></circle>
+              <text class="direct-lbl lbl-total" x={x(last.d) + 10} y={y(last.t) + 4}>
+                {kind === 'wide' ? `${last.t} registered` : last.t}
               </text>
-            ))}
-            <path class="chart-line line-total" d={stepPath('t')}></path>
-            <path class="chart-line line-live" d={stepPath('l')}></path>
-            <circle class="end-dot dot-total" cx={x(last.d)} cy={y(last.t)} r="4.5"></circle>
-            <circle class="end-dot dot-live" cx={x(last.d)} cy={y(last.l)} r="4.5"></circle>
-            <text class="direct-lbl lbl-total" x={x(last.d) + 10} y={y(last.t) + 4}>
-              {last.t} registered
-            </text>
-            <text class="direct-lbl lbl-live" x={x(last.d) + 10} y={y(last.l) + 4}>
-              {last.l} with issuer
-            </text>
-          </svg>
+              <text class="direct-lbl lbl-live" x={x(last.d) + 10} y={y(last.l) + 4}>
+                {kind === 'wide' ? `${last.l} with issuer` : last.l}
+              </text>
+            </svg>
+          ))}
         </div>
         <div class="legend" aria-hidden="true">
           <span class="key">
@@ -269,11 +275,25 @@ const snapshotCount = getSnapshotCount();
     .chart-wrap {
       min-height: 160px;
     }
+    .record-panel {
+      padding: var(--space-4);
+    }
   }
   .chart-wrap svg {
     width: 100%;
     height: 100%;
     display: block;
+  }
+  .chart-wrap .narrow {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .chart-wrap .wide {
+      display: none;
+    }
+    .chart-wrap .narrow {
+      display: block;
+    }
   }
   .grid-line {
     stroke: var(--color-gray-200);

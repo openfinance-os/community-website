@@ -679,16 +679,18 @@ const comparedAmount = profileExamples[0].amount.replace('− ', '');
     height: 44px;
     color: var(--color-primary-300);
   }
+  /* Both panels share one grid cell, so they overlap and the taller one sets the height. */
   .art-stack {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     max-width: 560px;
-    height: 330px;
+    min-height: 330px;
   }
   .art-json {
-    position: absolute;
-    right: 0;
-    top: 0;
+    grid-area: 1 / 1;
+    place-self: start end;
     width: 78%;
     background: var(--color-code-surface);
     color: var(--color-code-text);
@@ -722,9 +724,9 @@ const comparedAmount = profileExamples[0].amount.replace('− ', '');
     color: inherit;
   }
   .art-app {
-    position: absolute;
-    left: 0;
-    top: 64px;
+    grid-area: 1 / 1;
+    place-self: start;
+    margin-top: 64px;
     width: 50%;
     background: var(--color-card);
     border: 1px solid var(--color-border);
@@ -1212,6 +1214,24 @@ const comparedAmount = profileExamples[0].amount.replace('− ', '');
       border-top: 1px solid var(--color-border);
     }
   }
+  @media (min-width: 1001px) and (max-width: 1140px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+  }
+  /* Side by side, the code panel gets most of the width so its longest line fits. */
+  @media (min-width: 601px) {
+    .art-json {
+      width: 92%;
+    }
+    .art-json pre {
+      padding-left: 37.5%;
+    }
+    .art-app {
+      width: 41%;
+      padding: 14px;
+    }
+  }
   @media (max-width: 600px) {
     .hero {
       padding: var(--space-10) 0;
@@ -1232,7 +1252,7 @@ const comparedAmount = profileExamples[0].amount.replace('− ', '');
       border-top: 0;
     }
     .art-stack {
-      height: 420px;
+      min-height: 420px;
     }
     .art-json {
       width: 90%;
@@ -1243,7 +1263,7 @@ const comparedAmount = profileExamples[0].amount.replace('− ', '');
     }
     .art-app {
       width: 72%;
-      top: 176px;
+      margin-top: 176px;
     }
     .stamp {
       right: 0;

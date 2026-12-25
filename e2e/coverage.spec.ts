@@ -105,7 +105,7 @@ test('mobile coverage and comparison scroll within their regions', async ({ page
   expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport);
   await expect(
     page.getByRole('region', {
-      name: 'Directory coverage table, scroll horizontally for all columns',
+      name: 'Directory coverage table',
     })
   ).toBeVisible();
   await expect(page.locator('#comparison-table')).toBeVisible();
