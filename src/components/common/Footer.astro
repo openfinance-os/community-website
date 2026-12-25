@@ -79,7 +79,7 @@ const formatDate = (dateStr: string) => {
       </p>
     </div>
 
-    <div class="footer-links">
+    <div class="footer-links footer-links-wide">
       <h2 class="footer-heading">Quick Links</h2>
       <ul class="footer-list">
         {quickLinks.map((link) => (
@@ -215,9 +215,6 @@ const formatDate = (dateStr: string) => {
         <span class="meta-label">Open source under MIT License</span>
         {lastUpdated && (
           <>
-            <span class="meta-separator" aria-hidden="true">
-              ·
-            </span>
             <span class="meta-timestamp" data-timestamp={lastUpdated}>
               Data updated: <time datetime={lastUpdated}>{formatDate(lastUpdated)} UTC</time>
             </span>
@@ -253,16 +250,35 @@ const formatDate = (dateStr: string) => {
 
   .footer-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-6);
     max-width: 1200px;
     margin: 0 auto;
     padding: var(--space-12) var(--space-4);
   }
 
-  @media (min-width: 640px) {
+  /* Phones: the long list runs in two columns, the two short lists sit side by side. */
+  @media (max-width: 639px) {
+    .footer-brand,
+    .footer-links-wide {
+      grid-column: 1 / -1;
+    }
+
+    .footer-links-wide .footer-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-6);
+    }
+  }
+
+  /* Tablets: the brand on its own row, then the three lists. */
+  @media (min-width: 640px) and (max-width: 899px) {
     .footer-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
     }
   }
 
@@ -279,7 +295,13 @@ const formatDate = (dateStr: string) => {
   }
 
   .footer-brand {
-    max-width: 280px;
+    max-width: 420px;
+  }
+
+  @media (min-width: 900px) {
+    .footer-brand {
+      max-width: 280px;
+    }
   }
 
   .footer-logo {
@@ -388,11 +410,12 @@ const formatDate = (dateStr: string) => {
     gap: var(--space-2);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 900px) {
     .footer-bottom-inner {
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
+      gap: var(--space-8);
     }
   }
 
@@ -400,13 +423,9 @@ const formatDate = (dateStr: string) => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-4);
     font-family: var(--font-sans);
     font-size: var(--text-xs);
-    color: #adc1b9;
-  }
-
-  .meta-separator {
     color: #adc1b9;
   }
 

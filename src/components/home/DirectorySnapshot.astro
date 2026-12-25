@@ -251,8 +251,11 @@ const marks = (total: number, added: number) =>
 </script>
 
 <style>
+  /* The card is narrow on phones and again beside the headline on tablets, so its
+     inner layout follows the width of the card, not of the screen. */
   .directory-snapshot {
     min-width: 0;
+    container-type: inline-size;
   }
   .panel-label {
     display: flex;
@@ -629,7 +632,7 @@ const marks = (total: number, added: number) =>
       gap: 7px;
     }
   }
-  @media (max-width: 520px) {
+  @container (max-width: 540px) {
     .hero-stat {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto auto;
@@ -656,7 +659,7 @@ const marks = (total: number, added: number) =>
       margin-top: 0;
     }
   }
-  @media (max-width: 400px) {
+  @container (max-width: 370px) {
     .panel-title {
       font-size: var(--text-xs);
     }

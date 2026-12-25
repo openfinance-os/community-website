@@ -64,7 +64,8 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .pillsb{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:.03em;background:rgba(139,148,158,.12);color:var(--mut);border:1px solid var(--bd)}
 /* hero */
 .hero{display:grid;grid-template-columns:1.05fr 1.35fr;gap:12px}
-@media(max-width:780px){.hero{grid-template-columns:1fr}}
+/* Below a desktop width the chart takes the full row, so every bar keeps its label on one line. */
+@media(max-width:1023px){.hero{grid-template-columns:1fr}}
 .bignum{font-size:42px;font-weight:600;line-height:1;letter-spacing:-.02em}
 .bignum span{font-size:15px;color:var(--mut);font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
@@ -80,7 +81,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .colw.peak .bar2{background:linear-gradient(180deg,#56d364,#2ea043)}
 .colw.part .bar2{background:repeating-linear-gradient(45deg,#1f6feb,#1f6feb 4px,#15448f 4px,#15448f 8px);opacity:.8}
 .colw .bl{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:var(--mut);margin-top:5px}
-@media(max-width:560px){.chart{gap:3px}.colw .bv{visibility:hidden}.colw.peak .bv,.colw:last-child .bv{visibility:visible;overflow-wrap:normal;white-space:nowrap}.colw .bl{overflow-wrap:normal;white-space:nowrap;font-size:12px}.colw:last-child .bv{transform:translateX(7px)}.colw:nth-child(even):not(:last-child) .bl{visibility:hidden}.colw:last-child .bv{align-self:flex-end;max-width:none}}
+@media(max-width:560px){.chart{gap:3px}.colw .bv{visibility:hidden}.colw.peak .bv,.colw:last-child .bv{visibility:visible;overflow-wrap:normal;white-space:nowrap}.colw .bl{overflow-wrap:normal;white-space:nowrap;font-size:12px}.colw:last-child .bv{transform:translateX(7px)}.colw:nth-child(even):not(:last-child) .bl,.colw:nth-last-child(2) .bl{visibility:hidden}.colw:last-child .bv{align-self:flex-end;max-width:none}}
 .movers{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
 .mv{background:var(--panel2);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:12px}
 .mv b{color:var(--tx)}.mv .p{font-weight:700}
@@ -183,7 +184,9 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 @media(max-width:780px){.relrow{grid-template-columns:96px 1fr 52px 40px;gap:2px 7px}.relrow:not(.low)>div:nth-child(5){display:none}.relrow.low>div:nth-child(5){grid-column:1/-1;justify-content:flex-start;padding-left:15px}.relrow.low .dtag:not(.lv){display:none}.axis span:nth-child(odd){display:none}.tlaxis span{display:none}.tlaxis span:nth-child(4n+3){display:inline}}
 .xs{overflow-x:auto}
 .note{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
-.info{background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;border:0;color:var(--mut);font-size:12px;font-weight:700;font-style:normal;cursor:help;position:relative;margin-left:5px;vertical-align:middle;text-transform:none;letter-spacing:0;flex:none}
+.info{background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-height:0;margin-block:-3px;border-radius:6px;border:0;color:var(--mut);font-size:12px;font-weight:700;font-style:normal;cursor:help;position:relative;margin-left:5px;vertical-align:middle;text-transform:none;letter-spacing:0;flex:none}
+/* The icon takes up 20px in the text; the area that answers a tap stays 44px. */
+.info::before{content:'';position:absolute;inset:-12px}
 .info-label{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--mut);border-radius:50%}
 .info:hover .info-label,.info:focus .info-label{color:var(--tx);border-color:var(--ac)}
 .info:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -196,7 +199,7 @@ a{color:var(--ac);text-decoration:underline;text-underline-offset:.15em}a:hover{
 .fresh b{color:var(--tx);font-weight:600}
 .stale{color:var(--warning)}
 .week{margin:10px 0 4px;padding:6px 14px}
-.wk{display:grid;grid-template-columns:96px 84px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.wk{display:grid;grid-template-columns:96px 104px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
 .wk:last-child{border-bottom:0}
 .wk .a{font-weight:700}
 .wk a{color:var(--tx)}

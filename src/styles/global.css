@@ -388,6 +388,15 @@ video,
 canvas,
 svg {
   display: block;
+}
+
+/* Not on svg: a percentage max-width lets Safari count an icon as 0px wide when
+   it sizes the button, pill or label around it, so the text beside the icon
+   spills out by the width of the icon. */
+img,
+picture,
+video,
+canvas {
   max-width: 100%;
 }
 
@@ -511,10 +520,54 @@ main :where(p, dd, td) a {
 .page-intro {
   border-bottom: 1px solid var(--color-border);
 }
+/* Zero specificity: pages that set their own padding keep it. */
+:where(.page-intro) {
+  padding-bottom: var(--space-8);
+}
 .page-intro h1 {
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.035em;
+}
+/* Tables that become a list of cards on phones. The markup carries table roles
+   because changing display drops the built-in ones in some browsers. */
+@media (max-width: 700px) {
+  table.stack-table,
+  table.stack-table tbody,
+  table.stack-table tr,
+  table.stack-table td {
+    display: block;
+  }
+  table.stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.stack-table tbody tr {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  table.stack-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  /* Page styles set cell padding and borders with a higher specificity. */
+  table.stack-table tbody td {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  table.stack-table tbody td + td {
+    margin-top: var(--space-3);
+  }
+  table.stack-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
 }
 main
   :where(

@@ -139,20 +139,26 @@ const keyDifferences = [
           The frameworks and their registers serve different purposes.
         </p>
         <div class="comparison-table-wrapper">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Aspect</th>
-                <th>EU (PSD2)</th>
-                <th>UAE</th>
+          <table class="comparison-table stack-table" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Aspect</th>
+                <th role="columnheader">EU (PSD2)</th>
+                <th role="columnheader">UAE</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {keyDifferences.map((row) => (
-                <tr>
-                  <td class="aspect-cell">{row.aspect}</td>
-                  <td>{row.psd2}</td>
-                  <td class="uae-cell">{row.uae}</td>
+                <tr role="row">
+                  <td class="aspect-cell" role="cell">
+                    {row.aspect}
+                  </td>
+                  <td role="cell" data-label="EU (PSD2)">
+                    {row.psd2}
+                  </td>
+                  <td class="uae-cell" role="cell" data-label="UAE">
+                    {row.uae}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -542,7 +548,7 @@ const keyDifferences = [
 
   .timeline-year {
     flex-shrink: 0;
-    width: 60px;
+    width: 7.5rem;
     font-family: var(--font-mono);
     font-weight: 600;
     color: var(--color-brand-ink);

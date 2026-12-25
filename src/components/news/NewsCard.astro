@@ -285,7 +285,8 @@ const formatDate = (d: Date) => {
     color: var(--color-text-secondary);
     line-height: 1.55;
     margin-bottom: var(--space-4);
-    flex: 1;
+    /* No stretching: a taller box would show the cut-off fourth line. */
+    flex: 0 0 auto;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;

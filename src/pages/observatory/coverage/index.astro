@@ -126,29 +126,40 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
     <p id="coverage-empty" hidden>
       No matching registrations. Try another family, version or environment, or reset the filters.
     </p>
-    <p class="scroll-hint">Scroll the table horizontally to see all columns.</p>
-    <div
-      class="table-scroll"
-      role="region"
-      aria-label="Directory coverage table, scroll horizontally for all columns"
-      tabindex="0"
-    >
-      <table class="coverage-table">
+    <p class="scroll-hint for-coverage">Scroll the table horizontally to see all columns.</p>
+    <div class="table-scroll" role="region" aria-label="Directory coverage table" tabindex="0">
+      <table class="coverage-table" role="table">
         <caption>Published metadata, with all declared resource versions retained</caption>
-        <thead>
-          <tr>
-            <th scope="col">Compare</th>
-            <th scope="col">Registration</th>
-            <th scope="col">Environment &amp; observation</th>
-            <th scope="col">Issuer publication</th>
-            <th scope="col">Published API resources</th>
-            <th scope="col">Source</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              Compare
+            </th>
+            <th scope="col" role="columnheader">
+              Registration
+            </th>
+            <th scope="col" role="columnheader">
+              Environment &amp; observation
+            </th>
+            <th scope="col" role="columnheader">
+              Issuer publication
+            </th>
+            <th scope="col" role="columnheader">
+              Published API resources
+            </th>
+            <th scope="col" role="columnheader">
+              Source
+            </th>
           </tr>
         </thead>
-        <tbody id="coverage-rows">
+        <tbody id="coverage-rows" role="rowgroup">
           {records.map((record) => (
-            <tr data-record-key={record.key} hidden={record.environment !== 'production'}>
-              <td>
+            <tr
+              role="row"
+              data-record-key={record.key}
+              hidden={record.environment !== 'production'}
+            >
+              <td class="cell-compare" role="cell" data-label="Compare">
                 <label class="compare-control">
                   <input
                     class="compare-toggle"
@@ -159,7 +170,7 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
                   />
                 </label>
               </td>
-              <th scope="row">
+              <th scope="row" role="rowheader">
                 <>
                   <a href={record.profileUrl}>{record.name}</a>
                   <span class="record-id">{record.id}</span>
@@ -168,16 +179,16 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
                   </span>
                 </>
               </th>
-              <td>
+              <td role="cell" data-label="Environment and observation">
                 <>
                   <span class="environment">{record.environment}</span>
                   <time datetime={record.observedAt}>{record.observedAt.slice(0, 10)} UTC</time>
                 </>
               </td>
-              <td>
+              <td role="cell" data-label="Issuer publication">
                 {record.issuerPublished ? 'Active issuer published' : 'No active issuer published'}
               </td>
-              <td>
+              <td class="cell-wide" role="cell" data-label="Published API resources">
                 <details class="resource-list">
                   <summary>{`${record.resources.length} resource declarations`}</summary>
                   <ul>
@@ -192,7 +203,7 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
                   )}
                 </details>
               </td>
-              <td>
+              <td class="cell-wide" role="cell" data-label="Source">
                 <>
                   <a href={record.source}>Directory</a>
                   <a href={record.profileUrl}>View profile &amp; timeline</a>
@@ -692,8 +703,79 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
       display: block;
     }
   }
+  /* Phones and tablets: one card per registration instead of a table wider than the screen. */
+  @media (max-width: 1023px) {
+    .scroll-hint.for-coverage {
+      display: none;
+    }
+    .coverage-table {
+      min-width: 0;
+    }
+    .coverage-table,
+    .coverage-table tbody,
+    .coverage-table caption,
+    .coverage-table th,
+    .coverage-table td {
+      display: block;
+    }
+    .coverage-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .coverage-table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px 20px;
+      padding: 16px;
+      border-top: 1px solid var(--color-border);
+    }
+    .coverage-table tbody th,
+    .coverage-table tbody td {
+      min-width: 0;
+      max-width: none;
+      padding: 0;
+      border: 0;
+    }
+    .coverage-table tbody th {
+      grid-area: 1 / 1;
+    }
+    .coverage-table .cell-compare {
+      grid-area: 1 / 2;
+      display: flex;
+      align-items: center;
+      justify-self: end;
+      align-self: start;
+      margin-top: -12px;
+    }
+    .coverage-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+    .coverage-table .record-id,
+    .coverage-table .role-list,
+    .coverage-table td time,
+    .coverage-table .environment,
+    .coverage-table td > a {
+      margin: 4px 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .coverage-table .cell-wide {
+      grid-column: 1 / -1;
+    }
+    .coverage-table .cell-wide > a {
+      display: inline-block;
+      margin-right: 16px;
+    }
+  }
   .resource-list {
-    min-width: 260px;
+    min-width: min(260px, 100%);
   }
   summary {
     cursor: pointer;
@@ -738,6 +820,9 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
     padding: 24px;
     background: var(--color-surface);
     border-radius: var(--radius-lg);
+  }
+  .reuse > * + * {
+    margin-top: 12px;
   }
   .reuse button {
     margin: 12px 12px 0 0;
