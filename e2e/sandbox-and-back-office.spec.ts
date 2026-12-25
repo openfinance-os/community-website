@@ -113,7 +113,7 @@ test('back-office page shows screens from the working demo, each with alt text',
 }) => {
   await page.goto('/back-office/');
   const shots = page.locator('.bo-screens img');
-  await expect(shots).toHaveCount(3);
+  await expect(shots).toHaveCount(5);
   for (const img of await shots.all()) {
     await expect(img).toHaveAttribute('alt', /.{40,}/);
     await img.scrollIntoViewIfNeeded();

@@ -1,24 +1,35 @@
 ---
 /**
  * Screens from the working back office, captured from its demo on synthetic
- * data. Kept to screens that name no real company. Update the images in
- * public/media/back-office/ when the product's screens change.
+ * data. Every company named in the demo is fictional. Each desk's screen is
+ * taken signed in as that role, so the menus show what the role can open.
+ * Update the images in public/media/back-office/ when the product changes.
  */
 const main = {
   src: '/media/back-office/dashboard.webp',
-  alt: 'The back office dashboard: reconciliation pass rate 90.9%, the four-eyes queue, 1,110 open reconciliation breaks, 205 open risk signals by severity, and the insert-only audit trail.',
-  caption: 'Dashboard: one view of health, approvals, breaks, risk and the audit trail.',
+  alt: 'The back office dashboard, headed “Eight things need someone today”: an invoice run, two refunds and a compliance report waiting for approval, three risk items and eleven reconciliation breaks.',
+  caption: 'Dashboard: what needs someone today, and how long is left.',
 };
 const more = [
   {
+    src: '/media/back-office/care.webp',
+    alt: 'Customer care, headed “Three apps can use this customer’s accounts now”: each fictional app with what it can do, when its consent ends and a button to revoke it.',
+    caption: 'Customer care: which apps a customer has let in, and what each can do.',
+  },
+  {
     src: '/media/back-office/reconciliation.webp',
-    alt: 'The reconciliation run: 110 lines, 100 matched, 8 unmatched, 2 disputed with Nebras, and a three-way comparison of Nebras billing, the bank’s own metering and the fintech re-bill in AED.',
-    caption: 'Finance: Nebras billing against your own metering, line by line.',
+    alt: 'Reconciliation, headed “1,322 lines checked. 3 do not match.”: the three breaks marked in red, and one opened to compare the Nebras, bank and fintech records.',
+    caption: 'Finance: Nebras billing against your own records, line by line.',
   },
   {
     src: '/media/back-office/risk.webp',
-    alt: 'Risk and anomaly detection: 211 active signals, consent and TPP behaviour anomalies, signals by severity, and a Nebras liability monitor with approaching liability triggers.',
-    caption: 'Risk: anomalies and the liability events that carry compensation.',
+    alt: 'Risk, headed by a P1 fraud incident: open incidents and signals by type and severity, and the liability closest to its line, at AED 5,000.',
+    caption: 'Risk: open incidents, unusual behaviour and the liability closest to its line.',
+  },
+  {
+    src: '/media/back-office/operations.webp',
+    alt: 'Operations, headed by a case that is with Nebras: a timeline of four open cases showing the time used and the time left to answer.',
+    caption: 'Operations: every case with Nebras, and the time left on it.',
   },
 ];
 ---
@@ -58,7 +69,7 @@ const more = [
     ))}
   </div>
   <p class="bo-screens-cta">
-    Want to see the rest, from customer care to compliance reports?
+    Want to see the rest, from approvals to compliance reports?
     <a href="#walkthrough">Ask for a walkthrough</a>.
   </p>
 </section>
