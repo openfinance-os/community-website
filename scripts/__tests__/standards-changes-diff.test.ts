@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error a plain script, without types
 import { diffEntries } from '../standards-changes-diff.mjs';
 
 const file = (...entries: { id: string; text: string }[]) => ({ entries });
