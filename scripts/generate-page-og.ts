@@ -45,6 +45,7 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/learn/api-guide/', 'Learn', 'The UAE Open Finance APIs at a glance'],
   ['/back-office/', 'Back office', 'Running Open Finance after go-live, for banks and TPPs'],
   ['/learn/readiness/', 'Learn', 'Open Finance readiness worksheet'],
+  ['/learn/use-cases/', 'Learn', 'Open Finance use cases by journey type'],
   ['/learn/faq/', 'Learn', 'UAE Open Finance: frequently asked questions'],
   ['/learn/glossary/', 'Learn', 'UAE Open Finance glossary'],
   ['/global/', 'Global perspective', 'How the UAE compares with other markets'],
