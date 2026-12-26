@@ -58,6 +58,7 @@ the instruction set pasted into the scheduled Claude Code routine
 | `watch.template.html` | Self-contained dashboard template; consumes the payload via `var D=__DATA__` |
 | `build_watch_page.py` | Standalone preview builder (the site build uses the Astro page instead) |
 | `of_watch_metrics.py` | Deterministic recompute of the log-derived metrics (money in integer fils; includes the `reliability` block: per-bank daily 5xx share for the last full month (banks only; no response time, which stays "not published"), rendered as Operations › Daily server errors by bank. It is an observation from the public log, not uptime) + `verify` (source-fidelity self-check) + `guard` (early-exit when data hasn't advanced). Transparently decodes the sharded `api-log-index.json` format the feed moved to in Sep 2026 (see "API log format" below) |
+| `of_watch_github.py` + `../../.github/workflows/nebras-github-sync.yml` | Daily snapshot of the public Nebras-Open-Finance GitHub org into `data/watch/nebras-github.json` (repos, branches, commits, compares, PRs, issues, tags, releases), and `diff` against `state.repos` for §3a. See "Nebras GitHub snapshot" |
 | `of_watch_specdiff.py` | Field-level OpenAPI diff of the tracked spec surface via `raw.githubusercontent.com` — works with no GitHub API (see "Degraded GitHub scope") |
 | `test_of_watch_*.py` | No-network unit tests (`for t in tools/watch/test_of_watch_*.py; do python3 $t; done`) |
 | `of_watch_breaking.py` | Builds the `breaking` payload block from the api-specs breaking-changes registers; auto-routes registers on a not-yet-final standards line (rc/draft/beta, or simply newer than `--current-version`) into `pending` instead of requiring hand-classification |
@@ -161,13 +162,40 @@ heads, commit/PR history, and compare diffs are unavailable.
   e.g. `v2.2.x`, `v2.1-errata4`) for the families already tracked, so a new
   version line appearing (e.g. the Dec-2026 V2.2 uplift) is caught early.
 
-  **Residual gap** (no host can recover it here — the egress allowlist blocks
-  `github.com` / `codeload` / third-party mirrors, and `api.github.com` is
-  repo-scoped): a brand-new *family* filename or non-conventional path, new
-  branches, and commit/PR history. The `Nebras-Open-Finance` org is separate and
-  cannot be added to this session's scope, so §3a enumeration stays unavailable
-  as a standing limitation — the release-notes (§4) and Confluence attachments
-  (§5), both reachable, remain the authoritative "new standard" signal.
+  **Residual gap, now closed by the daily snapshot:** a brand-new *family*
+  filename or non-conventional path, new branches, and commit/PR history are
+  not visible through raw. The `Nebras-Open-Finance` org cannot be added to the
+  session's API scope without the Claude GitHub App on that org, so a GitHub
+  Actions job reads it instead (below).
+
+## Nebras GitHub snapshot
+
+`.github/workflows/nebras-github-sync.yml` runs daily. Its `GITHUB_TOKEN` can
+read public repos in any org, so it runs
+
+```bash
+python3 tools/watch/of_watch_github.py snapshot --out data/watch/nebras-github.json
+```
+
+and commits the file when the org changed: every public repo, its
+default-branch commits, all branch heads, `compare default...<branch>`
+(ahead/behind + files), open pull requests, recently updated issues, tags and
+releases, each with its URL. It only makes GET calls and never runs upstream
+code; the file carries no timestamp, so unchanged days make no commit.
+
+The routine reads the file instead of the API (§3a):
+
+```bash
+python3 tools/watch/of_watch_github.py diff --state data/watch/state.json \
+  --snapshot data/watch/nebras-github.json --out /tmp/github-diff.json
+```
+
+It prints new repos, moved heads with the commits since the last run, branch
+moves with compare URLs, and pull requests not seen before; `reposState` and
+`pullsState` in the JSON go to `state.repos` and `state.githubPulls`. If the
+snapshot is missing or the sync fails, plain git still works from the session
+(`git ls-remote`, a blob-less shallow clone) for branch heads and commits, but
+not for the repo list, pull requests or issues.
 
 ## Page layout (reader-first)
 
