@@ -11,7 +11,9 @@ interface Props {
 const { lastUpdated } = Astro.props;
 // Keep the MiddleLeap help line off Observatory evidence and data pages, and off
 // the homepage, where the two teasers already carry it.
-const showHelpLine = Astro.url.pathname !== '/' && !Astro.url.pathname.startsWith('/observatory');
+const evidencePaths = ['/observatory', '/data-sandbox', '/back-office'];
+const showHelpLine =
+  Astro.url.pathname !== '/' && !evidencePaths.some((path) => Astro.url.pathname.startsWith(path));
 
 const quickLinks = [
   { label: 'Observatory', href: '/observatory' },

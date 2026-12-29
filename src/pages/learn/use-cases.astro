@@ -1,0 +1,328 @@
+---
+import PageUpdated from '@components/learn/PageUpdated.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import Breadcrumb from '@components/common/Breadcrumb.astro';
+
+/**
+ * Use cases grouped by journey type. Bank counts: how many of the nine
+ * major banks show live traffic for the journey type in the Nebras
+ * community hub's public metrics. Update `dataTo` with the counts.
+ */
+const dataTo = { iso: '2026-11-29', label: '29 November 2026' };
+
+const journeys = [
+  {
+    id: 'single-instant',
+    name: 'Single instant payments',
+    banks: 8,
+    summary: 'One payment, approved once, from the customer’s own bank.',
+    cases: [
+      {
+        title: 'Fund a new account from another bank',
+        description: 'A new customer moves money in from their other bank before onboarding ends.',
+      },
+      {
+        title: 'Pay by bank at checkout',
+        description: 'A shopper pays from their account instead of entering card details.',
+      },
+      {
+        title: 'Pay zakat to a licensed charity',
+        description: 'A donor gives from any of their banks, with the amount and charity shown.',
+      },
+    ],
+  },
+  {
+    id: 'data-sharing',
+    name: 'Data sharing',
+    banks: 8,
+    summary: 'Balances and transactions shared with the customer’s permission.',
+    cases: [
+      {
+        title: 'See all your money in one place',
+        description: 'A bank app shows accounts held at other banks beside its own.',
+      },
+      {
+        title: 'A cash view across a business’s banks',
+        description: 'An SME sees its position across several banks in one view.',
+        href: '/commons/sme-multi-bank-cash-flow',
+      },
+      {
+        title: 'Check income for a loan application',
+        description: 'A lender reads salary credits instead of asking for statements.',
+      },
+    ],
+  },
+  {
+    id: 'variable-on-demand',
+    name: 'Variable on-demand payments',
+    banks: 8,
+    summary: 'Payments of varying amounts within limits the customer approves once.',
+    cases: [
+      {
+        title: 'Sweeps and automatic top-ups',
+        description: 'When one account runs low, it is topped up from another within set limits.',
+      },
+      {
+        title: 'Utility and telecom bills that vary',
+        description: 'Each month’s bill is paid within a cap the customer chose.',
+      },
+    ],
+  },
+  {
+    id: 'fixed-scheduled',
+    name: 'Fixed scheduled payments',
+    banks: 1,
+    summary: 'Set amounts on set dates, approved once.',
+    cases: [
+      {
+        title: 'Pay rent on fixed dates',
+        description: 'A tenant approves the year’s rent payments once.',
+      },
+      {
+        title: 'School fees in instalments',
+        description:
+          'A parent approves the year’s fees once; each term’s fee leaves on its due date.',
+      },
+    ],
+  },
+];
+---
+
+<PageLayout
+  title="Open Finance use cases by journey type"
+  description="Use cases for UAE Open Finance, grouped by journey type, with how many of the nine major banks show live traffic for each type in the Nebras community hub's public metrics."
+>
+  <div class="uc-page">
+    <div class="uc-container">
+      <Breadcrumb items={[{ label: 'Learn', href: '/learn' }, { label: 'Use cases' }]} />
+      <header class="uc-intro">
+        <p class="eyebrow">Learn / Use cases</p>
+        <h1>What can people do with it?</h1>
+        <PageUpdated date="2026-12-12" />
+        <p class="lead">
+          Use cases grouped by the journey type they rely on. The count beside each type shows how
+          many of the nine major banks have live traffic for it.
+        </p>
+      </header>
+
+      {journeys.map((journey) => (
+        <section class="uc-section" id={journey.id} aria-labelledby={`${journey.id}-title`}>
+          <div class="uc-head">
+            <div>
+              <h2 id={`${journey.id}-title`}>{journey.name}</h2>
+              <p>{journey.summary}</p>
+            </div>
+            <p class="reach">
+              <span class="reach-bar" aria-hidden="true">
+                <span style={`width:${(journey.banks / 9) * 100}%`} />
+              </span>
+              <span>
+                <strong>{journey.banks} of 9</strong> major banks
+              </span>
+            </p>
+          </div>
+          <ul class="uc-grid">
+            {journey.cases.map((item) => (
+              <li class="uc-card">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                {item.href && (
+                  <a class="text-link" href={item.href}>
+                    See the worked example <span aria-hidden="true">→</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <p class="source">
+        Bank counts: Nebras community hub public metrics, data to{' '}
+        <time datetime={dataTo.iso}>{dataTo.label}</time>. Live traffic shows a journey type is in
+        use; it does not show which products a bank offers. See{' '}
+        <a href="/observatory/coverage">what directory and traffic evidence can establish</a>.
+      </p>
+
+      <aside class="ml-note" aria-labelledby="ml-note-title">
+        <p class="ml-label" id="ml-note-title">
+          From MiddleLeap, who founded this site
+        </p>
+        <p>
+          MiddleLeap, which founded this site, builds clickable prototypes of use cases like these
+          as paid work. This page and everything else on Open Finance OS stay free.
+        </p>
+        <a href="https://www.middleleap.com/open-finance" target="_blank" rel="noopener sponsored">
+          See MiddleLeap’s Open Finance work<span class="sr-only"> (opens in a new tab)</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .uc-page {
+    padding: var(--space-8) var(--space-5) var(--space-16);
+  }
+  .uc-container {
+    max-width: 1224px;
+    margin: 0 auto;
+  }
+  .uc-intro {
+    padding: var(--space-6) 0 var(--space-10);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-4);
+  }
+  .uc-intro h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    margin-bottom: var(--space-6);
+  }
+  .lead {
+    max-width: 39rem;
+    font-size: 1.125rem;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .uc-section {
+    padding-top: var(--space-12);
+  }
+  .uc-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    gap: var(--space-6);
+    align-items: end;
+    margin-bottom: var(--space-6);
+  }
+  .uc-head h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    letter-spacing: -0.035em;
+    margin-bottom: var(--space-2);
+  }
+  .uc-head p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .reach {
+    display: grid;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+  }
+  .reach strong {
+    color: var(--color-text);
+  }
+  .reach-bar {
+    display: block;
+    height: 8px;
+    background: var(--color-soft);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .reach-bar span {
+    display: block;
+    height: 100%;
+    background: var(--color-brand-ink);
+  }
+  .uc-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .uc-card {
+    min-width: 0;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-card);
+    display: flex;
+    flex-direction: column;
+  }
+  .uc-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+  .uc-card p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-3);
+    color: var(--color-brand-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .source {
+    margin: var(--space-10) 0 0;
+    max-width: 52rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  .source a {
+    color: var(--color-brand-ink);
+  }
+  .ml-note {
+    margin-top: var(--space-12);
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+    max-width: 52rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .ml-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-2);
+  }
+  .ml-note p:not(.ml-label) {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-secondary);
+  }
+  .ml-note a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .uc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .uc-head {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+  @media (max-width: 600px) {
+    .uc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
