@@ -49,6 +49,36 @@ function rowTitles(table: Element | null) {
   );
 }
 
+/* Fixed sample rows: the live payload has weeks where nothing, or everything, moved. */
+const NEBRAS = 'https://github.com/Nebras-Open-Finance';
+const SAMPLE_LOG: LogEntry[] = [
+  ['Added', 'new'],
+  ['Checked', 'nochange'],
+  ['Edited', 'changed'],
+  ['Ongoing', 'standing'],
+].map(([title, status]) => ({
+  title,
+  status,
+  since: '2026-11-01',
+  text: `${title} body`,
+  url: `https://example.com/${title}`,
+}));
+const SAMPLE_REPOS: RepoRow[] = [
+  ['api-specs', 'aaa1111', 'No change.', `${NEBRAS}/api-specs/commit/aaa1111`],
+  ['postman', 'bbb2222', 'One commit on main.', `${NEBRAS}/postman/commit/bbb2222`],
+  ['agentic-toolkit', 'ccc3333', 'no change', `${NEBRAS}/agentic-toolkit.git`],
+  ['community-standards', 'ddd4444', 'Two commits.', `${NEBRAS}/community-standards/compare/a...b`],
+];
+const SAMPLE_COMMITS: CommitRow[] = [
+  ['bbb2222', 'postman: first subject', '2026-11-01', `${NEBRAS}/postman/commit/bbb2222`],
+  [
+    'ddd4444',
+    'community-standards: second subject',
+    '2026-10-31',
+    `${NEBRAS}/community-standards/commit/ddd4444`,
+  ],
+];
+
 let win: WatchWindow;
 
 beforeAll(() => {
@@ -73,11 +103,16 @@ function render(patch?: (data: WatchData) => void) {
 
 describe('watch panel folding', () => {
   it('keeps new and changed log rows open and folds the rest', () => {
-    const panel = card(render(), 'Change log');
-    const log = payload.changeLog as LogEntry[];
+    const log = SAMPLE_LOG;
+    const panel = card(
+      render((data) => {
+        data.changeLog = log;
+      }),
+      'Change log'
+    );
     const hot = log.filter((entry) => entry.status === 'new' || entry.status === 'changed');
     const rest = log.filter((entry) => entry.status !== 'new' && entry.status !== 'changed');
-    expect(hot.length).toBeGreaterThan(0);
+    expect(hot).toHaveLength(2);
     expect(rowTitles(visibleTable(panel))).toEqual(hot.map((entry) => entry.title));
 
     const details = panel.querySelector('details.more');
@@ -214,11 +249,17 @@ describe('watch panel folding', () => {
   });
 
   it('collapses unchanged repos and folds the commit list', () => {
-    const panel = card(render(), 'GitHub repos');
-    const quiet = (payload.repos as RepoRow[]).filter((repo) => QUIET.test(repo[2]));
-    const moved = (payload.repos as RepoRow[]).filter((repo) => !QUIET.test(repo[2]));
-    expect(quiet.length).toBeGreaterThan(0);
-    expect(moved.length).toBeGreaterThan(0);
+    const panel = card(
+      render((data) => {
+        data.repos = SAMPLE_REPOS;
+        data.commits = SAMPLE_COMMITS;
+      }),
+      'GitHub repos'
+    );
+    const quiet = SAMPLE_REPOS.filter((repo) => QUIET.test(repo[2]));
+    const moved = SAMPLE_REPOS.filter((repo) => !QUIET.test(repo[2]));
+    expect(quiet).toHaveLength(2);
+    expect(moved).toHaveLength(2);
     expect(rowTitles(visibleTable(panel))).toEqual(moved.map((repo) => repo[0]));
     for (const repo of moved) {
       expect(visibleTable(panel)?.textContent).toContain(repo[2]);
@@ -240,10 +281,10 @@ describe('watch panel folding', () => {
       details.querySelector('summary')?.textContent?.startsWith('Show ')
     );
     expect(commits?.querySelector('summary')?.textContent).toBe(
-      `Show ${payload.commits.length} commit${payload.commits.length === 1 ? '' : 's'}`
+      `Show ${SAMPLE_COMMITS.length} commits`
     );
     expect(commits?.hasAttribute('open')).toBe(false);
-    for (const commit of payload.commits as CommitRow[]) {
+    for (const commit of SAMPLE_COMMITS) {
       expect(commits?.textContent).toContain(commit[1]);
       expect(quietLine?.textContent).not.toContain(commit[0]);
     }
@@ -255,6 +296,32 @@ describe('watch panel folding', () => {
     expect(standards?.textContent).toContain('release notes');
     expect(standards?.textContent).toContain('errata');
     expect(standards?.textContent).toContain('website spec branch');
+  });
+
+  it('drops the table and the commit list when no repo moved', () => {
+    const quiet = SAMPLE_REPOS.filter((repo) => QUIET.test(repo[2]));
+    const panel = card(
+      render((data) => {
+        data.repos = quiet;
+        data.commits = [];
+      }),
+      'GitHub repos'
+    );
+    expect(panel.querySelector('table')).toBeNull();
+    expect(panel.querySelector('details')).toBeNull();
+    expect(panel.textContent).toContain('No change: api-specs, agentic-toolkit');
+  });
+
+  it('drops the no-change line when every repo moved', () => {
+    const moved = SAMPLE_REPOS.filter((repo) => !QUIET.test(repo[2]));
+    const panel = card(
+      render((data) => {
+        data.repos = moved;
+      }),
+      'GitHub repos'
+    );
+    expect(rowTitles(visibleTable(panel))).toEqual(['postman', 'community-standards']);
+    expect(panel.textContent).not.toContain('No change:');
   });
 
   it('keeps a repo expanded when its note is more than the no-change sentinel', () => {
