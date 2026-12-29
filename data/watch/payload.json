@@ -779,9 +779,9 @@
  "repos": [
   [
    "community-standards",
-   "d2e9aab",
-   "Not re-listed this run (GitHub access refused); value from 22 Dec.",
-   "https://github.com/Nebras-Open-Finance/community-standards/commit/d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd"
+   "8e9578e",
+   "2 commits (23 and 28 Dec): sandbox onboarding form; API Hub IP allowlist, O3 and metrics.",
+   "https://github.com/Nebras-Open-Finance/community-standards/compare/d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd...8e9578e588b8188f4dbeba29dba0fce8daa6eb47"
   ],
   [
    "api-specs",
@@ -791,24 +791,42 @@
   ],
   [
    "postman",
-   "08c568f",
-   "Not re-listed this run (GitHub access refused); value from 22 Dec.",
-   "https://github.com/Nebras-Open-Finance/postman/commit/08c568f0d1f8bf821126f2e33d5ba2b1ae935dd4"
+   "af584b8",
+   "1 commit (28 Dec): O3 utils replaced with local functions.",
+   "https://github.com/Nebras-Open-Finance/postman/commit/af584b8603d9a06b8d0489b255d0d212f9c2fcad"
   ],
   [
    "agentic-toolkit",
    "2b93b8b",
-   "Not re-listed this run (GitHub access refused); value from 22 Dec.",
+   "No change.",
    "https://github.com/Nebras-Open-Finance/agentic-toolkit/commit/2b93b8ba6580fb8dcd65beee4d5e9bc2a3049079"
   ],
   [
    ".github",
    "315d654",
-   "Not re-listed this run (GitHub access refused); value from 22 Dec.",
+   "No change.",
    "https://github.com/Nebras-Open-Finance/.github/commit/315d6541f043dbfbcbde173ed33900411d8e362e"
   ]
  ],
  "commits": [
+  [
+   "8e9578e",
+   "community-standards: ip whitelisting, o3s and metrics",
+   "2026-12-28",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/8e9578e588b8188f4dbeba29dba0fce8daa6eb47"
+  ],
+  [
+   "af584b8",
+   "postman: replace o3 utils with local functions",
+   "2026-12-28",
+   "https://github.com/Nebras-Open-Finance/postman/commit/af584b8603d9a06b8d0489b255d0d212f9c2fcad"
+  ],
+  [
+   "2688fae",
+   "community-standards: sandbox onboarding form",
+   "2026-12-23",
+   "https://github.com/Nebras-Open-Finance/community-standards/commit/2688fae12884503058f8098ce2678b029f8de66f"
+  ],
   [
    "66bc095",
    "community-standards: general updates, proposal 33 and metrics",
@@ -1764,6 +1782,22 @@
    "url": "https://nebras-open-finance.com/program/whats-live"
   },
   {
+   "layer": "GitHub",
+   "title": "Website: API Hub IP allowlist and sandbox onboarding form",
+   "status": "new",
+   "since": "2026-12-29",
+   "url": "https://github.com/Nebras-Open-Finance/community-standards/compare/d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd...8e9578e588b8188f4dbeba29dba0fce8daa6eb47",
+   "text": "community-standards main d2e9aab → 8e9578e: 'sandbox onboarding form' (23 Dec) and 'ip whitelisting, o3s and metrics' (28 Dec). The LFI guide for v2.1 and v2.2-rc2 lists one API Hub egress address each for pre-production and production."
+  },
+  {
+   "layer": "GitHub",
+   "title": "Postman: O3 utils replaced",
+   "status": "new",
+   "since": "2026-12-29",
+   "url": "https://github.com/Nebras-Open-Finance/postman/commit/af584b8603d9a06b8d0489b255d0d212f9c2fcad",
+   "text": "postman main 08c568f → af584b8 (28 Dec): 'replace o3 utils with local functions'. Affects the Nebras Postman collections, not the OpenAPI specs."
+  },
+  {
    "layer": "Adoption",
    "title": "Production directory",
    "status": "nochange",
@@ -1781,11 +1815,11 @@
   },
   {
    "layer": "GitHub",
-   "title": "Commit history not checked",
+   "title": "Other Nebras repositories",
    "status": "nochange",
    "since": "2026-12-29",
-   "text": "GitHub refused the Nebras organisation listing, so commits, pull requests and new branches could not be checked. api-specs was compared file by file; other repository rows carry the 22 Dec values.",
-   "url": "https://github.com/Nebras-Open-Finance"
+   "url": "https://github.com/Nebras-Open-Finance",
+   "text": "Same 5 public repositories. api-specs, agentic-toolkit and .github have not moved on any branch. 5 pull requests are open across the organisation, none opened since the last check on 22 Dec."
   },
   {
    "layer": "Regulation",
@@ -2405,6 +2439,12 @@
   }
  ],
  "alerts": [
+  {
+   "status": "new",
+   "since": "2026-12-29",
+   "url": "https://nebras-open-finance.com/tech/lfi-api-hub/v2.1/api-hub/onboarding/environment-specific/ozone-connect-url",
+   "text": "Nebras's LFI guide, updated 28 Dec under the title 'ip whitelisting', says LFIs MUST accept Ozone Connect traffic only from the API Hub's fixed egress IP address in each environment."
+  },
   {
    "status": "new",
    "since": "2026-12-29",
@@ -3350,10 +3390,10 @@
  "checked": {
   "date": "2026-12-29",
   "result": "alert",
-  "note": "29 Dec: logs advanced to 27 Dec and all metrics recomputed; specs, What's Live, directory, Confluence, Roadmap and news re-checked. Nebras commit history could not be read."
+  "note": "29 Dec: logs advanced to 27 Dec and all metrics recomputed; specs, Nebras GitHub, What's Live, directory, Confluence, Roadmap and news re-checked."
  },
  "audit": {
-  "run": "2026-12-29 weekly run. guard ADVANCED (asOfData 2026-12-13 → 2026-12-27). Full months Nov-2025..Nov-2026 unchanged at 3,634,647. Per-entity blocks (lfi/tpp/families/unattBreakdown/payWho, lfiMonthly/tppMonthly/tppByLfi) re-aggregated independently from a separate snapshot (937,876 api rows): all equal; sums = totalFull. New API-log keys uae-abnic, uae-adnic, uae-liva (23 Dec); uae-mashsme now has API traffic (19 calls, all 2xx). Dec errors by LFI are partial-month and not alerted; HSBC (Wholesale) 66.2% on 452 calls. 23 Dec errors were mostly 5xx on v1.2 payment and account calls. Directory 14 orgs unchanged; production grid 69 green / 7 blue. specdiff main 101/101, probe 0/141; website branch 118/118 blobs. GitHub API refused for the Nebras org: repos, commits, branches carried from 22 Dec. Previous runs 2026-12-15 (full), 2026-12-22 (heartbeat).",
+  "run": "2026-12-29 weekly run. guard ADVANCED (asOfData 2026-12-13 → 2026-12-27). Full months Nov-2025..Nov-2026 unchanged at 3,634,647. Per-entity blocks (lfi/tpp/families/unattBreakdown/payWho, lfiMonthly/tppMonthly/tppByLfi) re-aggregated independently from a separate snapshot (937,876 api rows): all equal; sums = totalFull. New API-log keys uae-abnic, uae-adnic, uae-liva (23 Dec); uae-mashsme now has API traffic (19 calls, all 2xx). Dec errors by LFI are partial-month and not alerted; HSBC (Wholesale) 66.2% on 452 calls. 23 Dec errors were mostly 5xx on v1.2 payment and account calls. Directory 14 orgs unchanged; production grid 69 green / 7 blue. specdiff main 101/101, probe 0/141; website branch 118/118 blobs. Nebras GitHub read later the same day from the new daily snapshot (data/watch/nebras-github.json): community-standards d2e9aab→8e9578e (2 commits), postman 08c568f→af584b8 (1), others unmoved. Commit contents were not diffed; the IP allowlist wording was read on the live website. Previous runs 2026-12-15 (full), 2026-12-22 (heartbeat).",
   "adoption": "Registration (production directory, 14 orgs, 29 Dec) and successful public-log traffic (Oct–Nov, demand-side) are separate bases. Sandbox window Oct–Nov; v2.1 test 100+ 2xx for banks (segments excluded). NBF fell to <100 v2.1 2xx; Orient had no insurance 2xx in Oct–Nov.",
   "impact": "eed19fd field diff: AccountId maxLength/pattern across 18 files; AEPaymentId pattern; AEAddress shared schema; CAAP v2.1.5→v2.1.7 and v2.2.7→v2.2.10 PII schemas (-5 v2.0 schemas, +23 RAR schemas); Product lead Email→anyOf Email|PhoneNumber; +3 errata3 files (AIS 15 ops, account opening 3, webhook 1).",
   "breaking": "Enforced list re-run with of_watch_breaking on main (unchanged, 14). Pending: added errata3 identifier rows and v2.2 Domestic Payment PII pattern row from the 8 Dec registers.",
@@ -3362,9 +3402,9 @@
  "summary": [
   {
    "area": "Standards",
-   "status": "standing",
+   "status": "changed",
    "href": "#standards",
-   "text": "No change. Errata3 (8 items) is on the website and its spec branch but not yet on api-specs main. V2.2 Final is still unpublished."
+   "text": "No spec change. The LFI guide was updated on API Hub IP allowlisting (28 Dec). Errata3 is still not on api-specs main, and V2.2 Final is unpublished."
   },
   {
    "area": "Operations",
@@ -3388,7 +3428,7 @@
    "area": "Alerts",
    "status": "new",
    "href": "#alerts",
-   "text": "5 new alerts: first-seen insurer keys, two sets of new TPP–bank pairings, a December volume jump at two banks, and three new names on What's Live."
+   "text": "6 new alerts: API Hub IP allowlisting, first-seen insurer keys, two sets of new TPP–bank pairings, a December volume jump at two banks, and new What's Live names."
   }
  ],
  "economicsUnavailable": {

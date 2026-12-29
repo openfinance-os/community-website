@@ -12,17 +12,14 @@
  },
  "websiteSpecBranch": "v2.2-rc2-nebras",
  "websiteSpecBranchNote": "Pin re-read from community-standards main .specs-branch on 2026-12-29; unchanged.",
- "repoOrgEnumerated": "2026-12-29: org, branch and commit listing refused (GitHub scope); repos block carried from 2026-12-22. Blob checks via raw.githubusercontent.com.",
+ "repoOrgEnumerated": "2026-12-29: full org listing read from data/watch/nebras-github.json (daily Actions snapshot).",
  "repos": {
-  "community-standards": {
-   "headSha": "d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd",
-   "headDate": "2026-12-16T13:54:53+04:00",
-   "pushedAt": "2026-10-08T13:38:49Z",
+  ".github": {
+   "headSha": "315d6541f043dbfbcbde173ed33900411d8e362e",
+   "headDate": "2026-06-23T05:36:45Z",
+   "pushedAt": "2026-06-23T05:36:49Z",
    "branches": {
-    "chore/dependency-audit": "9c335306069614c342c383564a74005146045f45",
-    "internal": "374fb83635cd1169d46e6c0ead3f1cf9b68e9212",
-    "main": "d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd",
-    "v3.0-draft1": "773ebd175fcf23a8b78c395ab7bfe2150a4164b3"
+    "main": "315d6541f043dbfbcbde173ed33900411d8e362e"
    }
   },
   "agentic-toolkit": {
@@ -35,8 +32,8 @@
   },
   "api-specs": {
    "headSha": "431c7fbbcb39636b25ec6e441e98f648baada766",
-   "headDate": "2026-11-17T13:47:37+04:00",
-   "pushedAt": "2026-10-08T08:11:07Z",
+   "headDate": "2026-11-17T09:47:37Z",
+   "pushedAt": "2026-12-08T16:35:34Z",
    "branches": {
     "main": "431c7fbbcb39636b25ec6e441e98f648baada766",
     "ozone": "332b3fd9fb02914f7a3568adaa2cda2626ff3e77",
@@ -47,22 +44,25 @@
     "v3.0-draft-1": "cc2db1fc388d4bf5a65fe2a2a943e0f1c2a58533"
    }
   },
-  "postman": {
-   "headSha": "08c568f0d1f8bf821126f2e33d5ba2b1ae935dd4",
-   "headDate": "2026-11-11T19:14:32+04:00",
-   "pushedAt": "2026-08-13T12:11:12Z",
+  "community-standards": {
+   "headSha": "8e9578e588b8188f4dbeba29dba0fce8daa6eb47",
+   "headDate": "2026-12-28T10:59:21Z",
+   "pushedAt": "2026-12-28T10:59:24Z",
    "branches": {
-    "fix/example-numbering": "b4cb642d9286bf23f3f989bb862f03f41982f7cf",
-    "main": "08c568f0d1f8bf821126f2e33d5ba2b1ae935dd4",
-    "updated-insurance-postman-colelction": "a0c5a3ca9968504697bffddd926461eba38da94a"
+    "chore/dependency-audit": "9c335306069614c342c383564a74005146045f45",
+    "internal": "374fb83635cd1169d46e6c0ead3f1cf9b68e9212",
+    "main": "8e9578e588b8188f4dbeba29dba0fce8daa6eb47",
+    "v3.0-draft1": "773ebd175fcf23a8b78c395ab7bfe2150a4164b3"
    }
   },
-  ".github": {
-   "headSha": "315d6541f043dbfbcbde173ed33900411d8e362e",
-   "headDate": "2026-06-23T05:36:45Z",
-   "pushedAt": "2026-06-23T05:36:49Z",
+  "postman": {
+   "headSha": "af584b8603d9a06b8d0489b255d0d212f9c2fcad",
+   "headDate": "2026-12-28T08:03:21Z",
+   "pushedAt": "2026-12-28T08:03:29Z",
    "branches": {
-    "main": "315d6541f043dbfbcbde173ed33900411d8e362e"
+    "fix/example-numbering": "b4cb642d9286bf23f3f989bb862f03f41982f7cf",
+    "main": "af584b8603d9a06b8d0489b255d0d212f9c2fcad",
+    "updated-insurance-postman-colelction": "a0c5a3ca9968504697bffddd926461eba38da94a"
    }
   }
  },
@@ -1209,28 +1209,39 @@
   "_checked": "2026-12-29"
  },
  "openPRs": {
-  "community-standards": [],
+  ".github": [],
   "agentic-toolkit": [],
   "api-specs": [
    {
+    "number": 36,
+    "title": "V2.2 rc2 nebras",
+    "url": "https://github.com/Nebras-Open-Finance/api-specs/pull/36"
+   },
+   {
     "number": 37,
-    "title": "BioPay biometric payments specs (cs-2200, alpha1)",
+    "title": "feat: Added BioPay API descriptions",
     "url": "https://github.com/Nebras-Open-Finance/api-specs/pull/37"
+   }
+  ],
+  "community-standards": [
+   {
+    "number": 12,
+    "title": "Upgrade build toolchain to clear npm audit findings",
+    "url": "https://github.com/Nebras-Open-Finance/community-standards/pull/12"
    }
   ],
   "postman": [
    {
-    "number": 10,
-    "title": "fix duplicate example numbering.",
-    "url": "https://github.com/Nebras-Open-Finance/postman/pull/10"
-   },
-   {
     "number": 9,
     "title": "Updated insurance postman colelction",
     "url": "https://github.com/Nebras-Open-Finance/postman/pull/9"
+   },
+   {
+    "number": 10,
+    "title": "fix duplicate example numbering.",
+    "url": "https://github.com/Nebras-Open-Finance/postman/pull/10"
    }
-  ],
-  ".github": []
+  ]
  },
  "adoption": {
   "basis": "Successful public-log traffic in October–November 2026 (last two full months); bank release counts exclude brands, segments and insurers. Demand-side, not compliance certification.",
@@ -3221,6 +3232,21 @@
     "goLiveDate": null,
     "live": false
    }
+  ]
+ },
+ "githubPulls": {
+  ".github": [],
+  "agentic-toolkit": [],
+  "api-specs": [
+   36,
+   37
+  ],
+  "community-standards": [
+   12
+  ],
+  "postman": [
+   9,
+   10
   ]
  }
 }
