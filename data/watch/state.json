@@ -1,6 +1,6 @@
 {
- "runDate": "2026-12-15",
- "note": "2026-12-15 weekly run: logs advanced to 2026-12-13; full months unchanged; errata3 §6–§8, website branch eed19fd, LoL v24.",
+ "runDate": "2026-12-29",
+ "note": "2026-12-29 weekly run: logs advanced to 2026-12-27; full months unchanged; specs, directory and Confluence unchanged.",
  "metrics_basis": "full-months-only (excludes the current partial month)",
  "artifacts": {
   "refreshedEachRun": true,
@@ -11,8 +11,8 @@
   "note": "Single neutral ecosystem watch page, served at openfinance-os.org/observatory/watch/. The weekly job commits payload+state+history to this repo; Cloudflare Pages rebuilds the site on push. The former Cowork artifact (uae-open-finance-watch) and standalone ecosystem-watcher Cloudflare project are RETIRED (subdomain redirects here)."
  },
  "websiteSpecBranch": "v2.2-rc2-nebras",
- "websiteSpecBranchNote": "Current website branch pin re-read from the official community-standards main .specs-branch file on 2026-10-09.",
- "repoOrgEnumerated": "2026-12-15: org repo list unavailable (REST API repo-scoped); branch heads via git ls-remote + blobless clones for the 5 known repos.",
+ "websiteSpecBranchNote": "Pin re-read from community-standards main .specs-branch on 2026-12-29; unchanged.",
+ "repoOrgEnumerated": "2026-12-29: org, branch and commit listing refused (GitHub scope); repos block carried from 2026-12-22. Blob checks via raw.githubusercontent.com.",
  "repos": {
   "community-standards": {
    "headSha": "d2e9aab52c6bd80f415a9d5d4c9dc343aa0220dd",
@@ -437,7 +437,7 @@
    "version": 46,
    "when": "2026-05-12"
   },
-  "_checked": "2026-12-22: OF-space query; nothing changed since LoL v24 (8 Dec). Roadmap v31 unchanged.",
+  "_checked": "2026-12-29: OF-space query; nothing changed since LoL v24 (8 Dec). Roadmap v31 unchanged.",
   "Technical Standards": {
    "version": 14,
    "when": "2026-10-07"
@@ -459,7 +459,7 @@
  },
  "metrics": {
   "basis": "full-months-only",
-  "asOfDataThrough": "2026-12-13 (2026-12 partial excluded)",
+  "asOfDataThrough": "2026-12-27 (2026-12 partial excluded)",
   "monthsSeen": [
    "2025-11",
    "2025-12",
@@ -476,7 +476,7 @@
    "2026-11",
    "2026-12"
   ],
-  "totalCalls": 4286209,
+  "totalCalls": 5406562,
   "totalCallsFullMonthsOnly": 3634647,
   "errorRatePct": 9.0,
   "byVersionPct": {
@@ -1060,8 +1060,10 @@
   "tppUnattributedCalls": 148134,
   "lfiKeysSeen": [
    "uae-aaic",
+   "uae-abnic",
    "uae-adcbrt",
    "uae-adibrt",
+   "uae-adnic",
    "uae-awnic",
    "uae-cbdrt",
    "uae-dibrt",
@@ -1071,6 +1073,7 @@
    "uae-fabretail",
    "uae-hsbcrt",
    "uae-hsbcws",
+   "uae-liva",
    "uae-livx",
    "uae-mashrt",
    "uae-mashsme",
@@ -1083,6 +1086,7 @@
   "tppKeysSeen": [
    "ABU DHABI COMMERCIAL BANK PBJC",
    "ABU DHABI ISLAMIC BANK P.J.S.C",
+   "AL BUHARIA NATIONAL INSURANCE CO",
    "AL WATHBA NATIONAL INSURANCE CO",
    "ALAIN AHLIA INSURANCE COMPANY",
    "COMMERCIAL BANK OF DUBAI",
@@ -1102,21 +1106,30 @@
    "WIO BANK"
   ],
   "tppByLfiPartialSeen": [
+   "ABU DHABI COMMERCIAL BANK PBJC|uae-adcbrt",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-adcbrt",
+   "ABU DHABI ISLAMIC BANK P.J.S.C|uae-adibrt",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-cbdrt",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-enbdx",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-fabretail",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-hsbcrt",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-mashrt",
    "ABU DHABI ISLAMIC BANK P.J.S.C|uae-wioretail",
+   "AL BUHARIA NATIONAL INSURANCE CO|uae-abnic",
+   "AL WATHBA NATIONAL INSURANCE CO|uae-awnic",
+   "ALAIN AHLIA INSURANCE COMPANY|uae-aaic",
    "COMMERCIAL BANK OF DUBAI|uae-enbdx",
    "COMMERCIAL BANK OF DUBAI|uae-fabretail",
    "COMMERCIAL BANK OF DUBAI|uae-hsbcrt",
    "COMMERCIAL BANK OF DUBAI|uae-livx",
    "COMMERCIAL BANK OF DUBAI|uae-mashrt",
    "COMMERCIAL BANK OF DUBAI|uae-wioretail",
+   "EMIRATES INSURANCE COMPANY|uae-eminsco",
+   "EMIRATES NBD BANK PJSC|uae-adcbrt",
    "EMIRATES NBD BANK PJSC|uae-cbdrt",
    "EMIRATES NBD BANK PJSC|uae-enbdx",
+   "EMIRATES NBD BANK PJSC|uae-fabretail",
+   "EMIRATES NBD BANK PJSC|uae-hsbcrt",
    "EMIRATES NBD BANK PJSC|uae-livx",
    "EMIRATES NBD BANK PJSC|uae-mashrt",
    "EMIRATES NBD BANK PJSC|uae-wioretail",
@@ -1125,16 +1138,29 @@
    "LEAN TECH|uae-adcbrt",
    "LEAN TECH|uae-adibrt",
    "LEAN TECH|uae-cbdrt",
+   "LEAN TECH|uae-dibrt",
    "LEAN TECH|uae-enbdx",
    "LEAN TECH|uae-fabretail",
    "LEAN TECH|uae-hsbcrt",
+   "LEAN TECH|uae-livx",
    "LEAN TECH|uae-mashrt",
    "LEAN TECH|uae-wioretail",
+   "LEAN TECH|uae-wiosme",
+   "MASHREQ BANK PSC|uae-cbdrt",
    "MASHREQ BANK PSC|uae-enbdx",
+   "MASHREQ BANK PSC|uae-fabretail",
+   "MASHREQ BANK PSC|uae-hsbcrt",
+   "MASHREQ BANK PSC|uae-livx",
+   "MASHREQ BANK PSC|uae-mashrt",
    "MASHREQ BANK PSC|uae-wioretail",
    "MERCURY PAYMENTS SERVICES LLC|uae-mashrt",
+   "NATIONAL BANK OF FUJAIRAH PJSC|uae-nbfrt",
+   "NYMCARD|uae-cbdrt",
    "NYMCARD|uae-dibrt",
+   "NYMCARD|uae-hsbcrt",
    "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-adcbrt",
+   "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-adibrt",
+   "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-cbdrt",
    "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-dibrt",
    "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-enbdx",
    "PAY TEN PAYMENT SERVICES PROVIDER LLC|uae-fabretail",
@@ -1150,16 +1176,17 @@
    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-hsbcws",
    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-livx",
    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-mashrt",
+   "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-mashsme",
    "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-wioretail",
+   "SPARE DIGITAL TECHNOLOGIES LLC S.O.C|uae-wiosme",
    "STANDARD CHARTERED BANK|uae-scretail",
+   "WIO BANK|uae-adcbrt",
    "WIO BANK|uae-cbdrt",
    "WIO BANK|uae-enbdx",
    "WIO BANK|uae-fabretail",
    "WIO BANK|uae-hsbcrt",
    "WIO BANK|uae-mashrt",
-   "WIO BANK|uae-wioretail",
-   "WIO BANK|uae-adcbrt",
-   "EMIRATES INSURANCE COMPANY|uae-eminsco"
+   "WIO BANK|uae-wioretail"
   ]
  },
  "releaseNotes": {
@@ -1179,7 +1206,7 @@
   ],
   "url": "https://nebras-open-finance.com/tech/release-notes-and-erratas/",
   "v2.2-rc2": "changelog https://nebras-open-finance.com/tech/release-notes-and-erratas/changelog/v2.2-rc2/ — 31 changes, 27 new in rc2 + 4 from rc1 (added: Domestic Payment PII patterns; lead email or phone). No rc3/final. Errata v2.1-errata3 now 8 items (26 corrections total; §6–§8 effective 8 Dec). API Hub 2026.22.0; Trust Framework 2.4.0 (2.5.0 planned).",
-  "_checked": "2026-12-15"
+  "_checked": "2026-12-29"
  },
  "openPRs": {
   "community-standards": [],
@@ -1336,7 +1363,7 @@
   "banks": 11,
   "greenCells": 69,
   "blueCells": 7,
-  "note": "2026-11-23: directory re-fetched (14 orgs); Active families/versions identical to 2026-11-16. Successful-traffic overlay still Sep-Oct.",
+  "note": "2026-12-29: directory re-fetched (14 orgs); Active families and versions unchanged. Traffic overlay Oct-Nov.",
   "directoryFamilies": {
    "ADCB": {
     "size": "LFI",
@@ -1501,12 +1528,14 @@
    }
   }
  },
- "asOfData": "2026-12-13",
- "asOfDataSince": "2026-12-15",
+ "asOfData": "2026-12-27",
+ "asOfDataSince": "2026-12-29",
  "lfiKeysSeen": [
   "uae-aaic",
+  "uae-abnic",
   "uae-adcbrt",
   "uae-adibrt",
+  "uae-adnic",
   "uae-awnic",
   "uae-cbdrt",
   "uae-dibrt",
@@ -1516,6 +1545,7 @@
   "uae-fabretail",
   "uae-hsbcrt",
   "uae-hsbcws",
+  "uae-liva",
   "uae-livx",
   "uae-mashrt",
   "uae-mashsme",
@@ -1532,14 +1562,14 @@
   "errata3Items": 8
  },
  "lastChecked": {
-  "date": "2026-12-22",
-  "result": "no change"
+  "date": "2026-12-29",
+  "result": "alert"
  },
  "entitiesFile": "data/watch/entities.json",
  "specFilesWebsiteBranch": {
   "ref": "v2.2-rc2-nebras",
   "headSha": "eed19fd95ad423b63b681bceccc63fb3a27171be",
-  "note": "Blob inventory rebuilt 2026-12-15 at v2.2-rc2-nebras eed19fd (8 Dec); +3 v2.1-errata3 files.",
+  "note": "Blob inventory rebuilt 2026-12-15 at v2.2-rc2-nebras eed19fd (8 Dec); +3 v2.1-errata3 files. Re-checked 2026-12-29: 118/118 blobs unchanged.",
   "files": {
    "dist/api-hub/v1.2.x/cbuae-consent-manager-openapi.yaml": "ff8bb7eb15d48d4690c015a710088e689ba6ab41",
    "dist/api-hub/v1.2.x/cbuae-headless-heimdall-openapi.yaml": "f310746823161c7f0a11946de34f062b055e810c",
@@ -1664,26 +1694,26 @@
  "whatsLive": {
   "source": "https://nebras-open-finance.com/program/whats-live",
   "rules": "https://github.com/Nebras-Open-Finance/community-standards/blob/main/src/pages/program/whats-live.vue",
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-29",
   "counts": {
    "banksLive": 8,
    "banksTesting": 7,
    "insurersLive": 0,
    "insurersTesting": 3,
    "tppsLive": 7,
-   "tppsTesting": 8,
+   "tppsTesting": 11,
    "paymentTppsLive": 5,
    "paymentTppsTesting": 4,
    "scheduled": 0
   },
   "tppWindow": {
-   "from": "2026-11-14",
-   "to": "2026-12-13",
+   "from": "2026-11-28",
+   "to": "2026-12-27",
    "days": 30
   },
   "paymentWindow": {
-   "from": "2026-11-14",
-   "to": "2026-12-13",
+   "from": "2026-11-28",
+   "to": "2026-12-27",
    "days": 30
   },
   "lfis": [
@@ -2244,7 +2274,7 @@
   "tpps": [
    {
     "name": "LEAN TECH",
-    "requests": 974729,
+    "requests": 1455475,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
@@ -2253,72 +2283,77 @@
      "uae-enbdx",
      "uae-fabretail",
      "uae-hsbcrt",
+     "uae-livx",
      "uae-mashrt",
      "uae-wioretail",
      "uae-wiosme"
     ],
     "pairs": {
      "uae-adcbrt": {
-      "account-information": 1485,
-      "confirmation": 75,
-      "payment": 2238
+      "account-information": 34031,
+      "confirmation": 147,
+      "payment": 65104
      },
      "uae-adibrt": {
-      "account-information": 150185,
-      "confirmation": 71,
-      "payment": 288124
+      "account-information": 212168,
+      "confirmation": 86,
+      "payment": 418873
      },
      "uae-cbdrt": {
-      "account-information": 2014,
-      "confirmation": 2,
-      "payment": 3402
+      "account-information": 2932,
+      "confirmation": 1,
+      "payment": 5546
      },
      "uae-dibrt": {
-      "account-information": 18
+      "account-information": 190
      },
      "uae-enbdx": {
-      "account-information": 650,
-      "confirmation": 296,
-      "payment": 6975
+      "account-information": 18058,
+      "confirmation": 233,
+      "payment": 47856
      },
      "uae-fabretail": {
-      "account-information": 49416,
-      "confirmation": 71332,
-      "payment": 96623
+      "account-information": 91812,
+      "confirmation": 61611,
+      "payment": 160631
      },
      "uae-hsbcrt": {
-      "account-information": 11452,
-      "confirmation": 2,
-      "payment": 19402
+      "account-information": 12614,
+      "confirmation": 1,
+      "payment": 20943
+     },
+     "uae-livx": {
+      "account-information": 1,
+      "payment": 67
      },
      "uae-mashrt": {
-      "account-information": 57129,
-      "confirmation": 13,
-      "payment": 73713
+      "account-information": 67786,
+      "confirmation": 7,
+      "payment": 98773
      },
      "uae-wioretail": {
-      "account-information": 63893,
-      "confirmation": 25,
-      "payment": 76127
+      "account-information": 62136,
+      "confirmation": 10,
+      "payment": 73800
      },
      "uae-wiosme": {
       "account-information": 13,
-      "confirmation": 22,
-      "payment": 32
+      "confirmation": 15,
+      "payment": 30
      }
     },
     "families": {
      "account-information": {
-      "v1.2": 150199,
-      "v2.1": 186056
+      "v1.2": 212169,
+      "v2.1": 289572
      },
      "confirmation": {
-      "v1.2": 99,
-      "v2.1": 71739
+      "v1.2": 86,
+      "v2.1": 62025
      },
      "payment": {
-      "v1.2": 288154,
-      "v2.1": 278482
+      "v1.2": 418940,
+      "v2.1": 472683
      }
     },
     "goLiveDate": "2026-01-01",
@@ -2327,7 +2362,7 @@
    },
    {
     "name": "WIO BANK",
-    "requests": 357143,
+    "requests": 393857,
     "lfis": [
      "uae-adcbrt",
      "uae-cbdrt",
@@ -2339,30 +2374,38 @@
     ],
     "pairs": {
      "uae-adcbrt": {
-      "account-information": 1129
+      "account-information": 8174
      },
      "uae-cbdrt": {
-      "account-information": 15598
+      "account-information": 15806
      },
      "uae-enbdx": {
-      "account-information": 13741
+      "account-information": 38481
      },
      "uae-fabretail": {
-      "account-information": 91123
+      "account-information": 92215
      },
      "uae-hsbcrt": {
-      "account-information": 57780
+      "account-information": 60890
      },
      "uae-mashrt": {
-      "account-information": 121245
+      "account-information": 124979
      },
      "uae-wioretail": {
-      "account-information": 56527
+      "account-information": 53310,
+      "payment": 1,
+      "product": 1
      }
     },
     "families": {
      "account-information": {
-      "v2.1": 357143
+      "v2.1": 393855
+     },
+     "payment": {
+      "v2.1": 1
+     },
+     "product": {
+      "v2.1": 1
      }
     },
     "goLiveDate": "2026-08-01",
@@ -2371,7 +2414,7 @@
    },
    {
     "name": "COMMERCIAL BANK OF DUBAI",
-    "requests": 72992,
+    "requests": 63412,
     "lfis": [
      "uae-enbdx",
      "uae-fabretail",
@@ -2382,36 +2425,36 @@
     ],
     "pairs": {
      "uae-enbdx": {
-      "account-information": 746,
-      "payment": 9
+      "account-information": 745,
+      "payment": 11
      },
      "uae-fabretail": {
-      "account-information": 1073,
-      "payment": 16
+      "account-information": 2386,
+      "payment": 28
      },
      "uae-hsbcrt": {
-      "account-information": 124,
-      "payment": 5
-     },
-     "uae-livx": {
-      "account-information": 545,
+      "account-information": 514,
       "payment": 4
      },
+     "uae-livx": {
+      "account-information": 601,
+      "payment": 21
+     },
      "uae-mashrt": {
-      "account-information": 60747,
-      "payment": 135
+      "account-information": 49649,
+      "payment": 129
      },
      "uae-wioretail": {
-      "account-information": 9477,
-      "payment": 111
+      "account-information": 9218,
+      "payment": 106
      }
     },
     "families": {
      "account-information": {
-      "v2.1": 72712
+      "v2.1": 63113
      },
      "payment": {
-      "v2.1": 280
+      "v2.1": 299
      }
     },
     "goLiveDate": "2026-08-11",
@@ -2420,9 +2463,10 @@
    },
    {
     "name": "ABU DHABI ISLAMIC BANK P.J.S.C",
-    "requests": 20007,
+    "requests": 16616,
     "lfis": [
      "uae-adcbrt",
+     "uae-adibrt",
      "uae-cbdrt",
      "uae-enbdx",
      "uae-fabretail",
@@ -2434,29 +2478,40 @@
      "uae-adcbrt": {
       "account-information": 23
      },
+     "uae-adibrt": {
+      "account-information": 1,
+      "payment": 1,
+      "product": 1
+     },
      "uae-cbdrt": {
-      "account-information": 1521
+      "account-information": 1314
      },
      "uae-enbdx": {
-      "account-information": 33
+      "account-information": 35
      },
      "uae-fabretail": {
-      "account-information": 68
+      "account-information": 33
      },
      "uae-hsbcrt": {
-      "account-information": 528
+      "account-information": 467
      },
      "uae-mashrt": {
-      "account-information": 12205
+      "account-information": 10281
      },
      "uae-wioretail": {
-      "account-information": 5629
+      "account-information": 4460
      }
     },
     "families": {
      "account-information": {
-      "v1.2": 1423,
-      "v2.1": 18584
+      "v1.2": 1310,
+      "v2.1": 15304
+     },
+     "payment": {
+      "v2.1": 1
+     },
+     "product": {
+      "v2.1": 1
      }
     },
     "goLiveDate": "2026-04-14",
@@ -2465,45 +2520,64 @@
    },
    {
     "name": "EMIRATES NBD BANK PJSC",
-    "requests": 14050,
+    "requests": 14334,
     "lfis": [
+     "uae-adcbrt",
      "uae-cbdrt",
      "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
      "uae-livx",
      "uae-mashrt",
      "uae-wioretail"
     ],
     "pairs": {
+     "uae-adcbrt": {
+      "account-information": 251
+     },
      "uae-cbdrt": {
-      "account-information": 137
+      "account-information": 286,
+      "payment": 1
      },
      "uae-enbdx": {
-      "account-information": 3834,
-      "confirmation": 183,
-      "payment": 237
+      "account-information": 2096,
+      "confirmation": 113,
+      "payment": 78,
+      "product": 1
+     },
+     "uae-fabretail": {
+      "account-information": 557,
+      "payment": 3
+     },
+     "uae-hsbcrt": {
+      "account-information": 236
      },
      "uae-livx": {
-      "account-information": 6685,
-      "payment": 944
+      "account-information": 5544,
+      "payment": 154,
+      "product": 1
      },
      "uae-mashrt": {
-      "account-information": 951,
-      "payment": 2
+      "account-information": 2106,
+      "payment": 4
      },
      "uae-wioretail": {
-      "account-information": 1075,
-      "payment": 2
+      "account-information": 2902,
+      "payment": 1
      }
     },
     "families": {
      "account-information": {
-      "v2.1": 12682
+      "v2.1": 13978
      },
      "confirmation": {
-      "v2.1": 183
+      "v2.1": 113
      },
      "payment": {
-      "v2.1": 1185
+      "v2.1": 241
+     },
+     "product": {
+      "v2.1": 2
      }
     },
     "goLiveDate": null,
@@ -2512,7 +2586,7 @@
    },
    {
     "name": "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "requests": 3918,
+    "requests": 7482,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
@@ -2523,67 +2597,77 @@
      "uae-hsbcws",
      "uae-livx",
      "uae-mashrt",
+     "uae-mashsme",
      "uae-wioretail",
      "uae-wiosme"
     ],
     "pairs": {
      "uae-adcbrt": {
-      "account-information": 4,
+      "account-information": 6,
+      "confirmation": 2,
       "payment": 44
      },
      "uae-adibrt": {
       "account-information": 8,
       "confirmation": 1,
-      "payment": 998
+      "payment": 304
      },
      "uae-cbdrt": {
-      "account-information": 7,
-      "payment": 293
+      "account-information": 8,
+      "confirmation": 2,
+      "payment": 211
      },
      "uae-enbdx": {
-      "payment": 405
+      "account-information": 13,
+      "confirmation": 16,
+      "payment": 3187
      },
      "uae-fabretail": {
-      "confirmation": 3,
-      "payment": 698
+      "payment": 423
      },
      "uae-hsbcrt": {
       "confirmation": 1,
-      "payment": 403
+      "payment": 407
      },
      "uae-hsbcws": {
-      "account-information": 146,
-      "payment": 47
+      "account-information": 150,
+      "payment": 49
      },
      "uae-livx": {
       "payment": 2
      },
      "uae-mashrt": {
       "account-information": 10,
-      "confirmation": 8,
-      "payment": 226
+      "confirmation": 32,
+      "payment": 923
+     },
+     "uae-mashsme": {
+      "confirmation": 5,
+      "payment": 14
      },
      "uae-wioretail": {
       "account-information": 13,
-      "payment": 594
+      "confirmation": 4,
+      "payment": 1604
      },
      "uae-wiosme": {
-      "confirmation": 3,
-      "payment": 4
+      "account-information": 5,
+      "confirmation": 5,
+      "payment": 33
      }
     },
     "families": {
      "account-information": {
       "v1.2": 8,
-      "v2.1": 180
+      "v2.1": 205
      },
      "confirmation": {
       "v1.2": 1,
-      "v2.1": 15
+      "v2.1": 67
      },
      "payment": {
-      "v1.2": 1006,
-      "v2.1": 2708
+      "v1.2": 320,
+      "v2.1": 6881
      }
     },
     "goLiveDate": "2026-03-02",
@@ -2591,8 +2675,41 @@
     "live": true
    },
    {
+    "name": "NYMCARD",
+    "requests": 2742,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-dibrt",
+     "uae-hsbcrt"
+    ],
+    "pairs": {
+     "uae-cbdrt": {
+      "account-information": 5
+     },
+     "uae-dibrt": {
+      "account-information": 50,
+      "payment": 2667
+     },
+     "uae-hsbcrt": {
+      "account-information": 20
+     }
+    },
+    "families": {
+     "account-information": {
+      "v1.2": 50,
+      "v2.1": 25
+     },
+     "payment": {
+      "v1.2": 2667
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
     "name": "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "requests": 884,
+    "requests": 1314,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
@@ -2606,52 +2723,50 @@
     ],
     "pairs": {
      "uae-adcbrt": {
-      "account-information": 61,
-      "payment": 21
+      "account-information": 127,
+      "payment": 55
      },
      "uae-adibrt": {
-      "account-information": 15,
-      "payment": 16
+      "account-information": 40,
+      "payment": 39
      },
      "uae-cbdrt": {
-      "account-information": 3,
-      "payment": 3
+      "account-information": 2,
+      "payment": 5
      },
      "uae-dibrt": {
-      "account-information": 146,
-      "payment": 128
+      "account-information": 257,
+      "payment": 253
      },
      "uae-enbdx": {
-      "account-information": 58,
-      "payment": 43
+      "account-information": 118,
+      "payment": 73
      },
      "uae-fabretail": {
-      "account-information": 48,
-      "payment": 35
+      "account-information": 46,
+      "payment": 27
      },
      "uae-hsbcrt": {
-      "account-information": 35,
-      "payment": 32
+      "account-information": 29,
+      "payment": 19
      },
      "uae-mashrt": {
-      "account-information": 71,
-      "payment": 48
+      "account-information": 74,
+      "payment": 57
      },
      "uae-wioretail": {
-      "account-information": 51,
-      "payment": 70
+      "account-information": 43,
+      "payment": 50
      }
     },
     "families": {
      "account-information": {
-      "v1.2": 161,
-      "v2.0": 2,
-      "v2.1": 325
+      "v1.2": 285,
+      "v2.1": 451
      },
      "payment": {
-      "v1.2": 117,
-      "v2.0": 1,
-      "v2.1": 278
+      "v1.2": 230,
+      "v2.1": 348
      }
     },
     "goLiveDate": "2026-01-01",
@@ -2659,23 +2774,28 @@
     "live": true
    },
    {
-    "name": "MERCURY PAYMENTS SERVICES LLC",
-    "requests": 567,
+    "name": "ABU DHABI COMMERCIAL BANK PBJC",
+    "requests": 408,
     "lfis": [
-     "uae-mashrt"
+     "uae-adcbrt"
     ],
     "pairs": {
-     "uae-mashrt": {
-      "account-information": 551,
-      "payment": 16
+     "uae-adcbrt": {
+      "account-information": 312,
+      "payment": 94,
+      "product": 2
      }
     },
     "families": {
      "account-information": {
-      "v1.2": 551
+      "v2.0": 6,
+      "v2.1": 306
      },
      "payment": {
-      "v2.1": 16
+      "v2.1": 94
+     },
+     "product": {
+      "v2.1": 2
      }
     },
     "goLiveDate": null,
@@ -2684,146 +2804,45 @@
    },
    {
     "name": "HSBC BANK MIDDLE EAST LIMITED",
-    "requests": 199,
+    "requests": 361,
     "lfis": [
      "uae-hsbcrt",
      "uae-hsbcws"
     ],
     "pairs": {
      "uae-hsbcrt": {
-      "account-information": 68,
-      "payment": 79
+      "account-information": 105,
+      "payment": 35,
+      "product": 1
      },
      "uae-hsbcws": {
-      "account-information": 52
+      "account-information": 183,
+      "atm": 2,
+      "confirmation": 2,
+      "payment": 26,
+      "product": 7
      }
     },
     "families": {
      "account-information": {
-      "v2.0": 52,
-      "v2.1": 68
+      "v1.2": 1,
+      "v2.0": 79,
+      "v2.1": 208
      },
-     "payment": {
-      "v2.1": 79
-     }
-    },
-    "goLiveDate": null,
-    "scheduled": false,
-    "live": false
-   },
-   {
-    "name": "MASHREQ BANK PSC",
-    "requests": 151,
-    "lfis": [
-     "uae-cbdrt",
-     "uae-enbdx",
-     "uae-fabretail",
-     "uae-livx",
-     "uae-wioretail"
-    ],
-    "pairs": {
-     "uae-cbdrt": {
-      "account-information": 22,
-      "payment": 1
-     },
-     "uae-enbdx": {
-      "account-information": 37,
-      "payment": 4
-     },
-     "uae-fabretail": {
-      "account-information": 7,
-      "payment": 6
-     },
-     "uae-livx": {
-      "account-information": 2,
-      "payment": 2
-     },
-     "uae-wioretail": {
-      "account-information": 64,
-      "payment": 6
-     }
-    },
-    "families": {
-     "account-information": {
-      "v2.1": 132
-     },
-     "payment": {
-      "v2.1": 19
-     }
-    },
-    "goLiveDate": "2026-08-21",
-    "scheduled": false,
-    "live": true
-   },
-   {
-    "name": "ALAIN AHLIA INSURANCE COMPANY",
-    "requests": 95,
-    "lfis": [
-     "uae-aaic"
-    ],
-    "pairs": {
-     "uae-aaic": {
-      "insurance": 95
-     }
-    },
-    "families": {
-     "insurance": {
-      "v2.1": 95
-     }
-    },
-    "goLiveDate": null,
-    "scheduled": false,
-    "live": false
-   },
-   {
-    "name": "NYMCARD",
-    "requests": 27,
-    "lfis": [
-     "uae-dibrt",
-     "uae-enbdx",
-     "uae-hsbcrt"
-    ],
-    "pairs": {
-     "uae-dibrt": {
-      "payment": 6
-     },
-     "uae-enbdx": {
-      "payment": 1
-     },
-     "uae-hsbcrt": {
-      "account-information": 20
-     }
-    },
-    "families": {
-     "account-information": {
-      "v2.1": 20
-     },
-     "payment": {
-      "v1.2": 6,
+     "atm": {
+      "v2.0": 1,
       "v2.1": 1
-     }
-    },
-    "goLiveDate": null,
-    "scheduled": false,
-    "live": false
-   },
-   {
-    "name": "STANDARD CHARTERED BANK",
-    "requests": 26,
-    "lfis": [
-     "uae-scretail"
-    ],
-    "pairs": {
-     "uae-scretail": {
-      "account-information": 19,
-      "payment": 7
-     }
-    },
-    "families": {
-     "account-information": {
-      "v2.1": 19
+     },
+     "confirmation": {
+      "v2.1": 2
      },
      "payment": {
+      "v1.2": 3,
+      "v2.0": 3,
+      "v2.1": 55
+     },
+     "product": {
+      "v2.0": 1,
       "v2.1": 7
      }
     },
@@ -2832,23 +2851,196 @@
     "live": false
    },
    {
-    "name": "ABU DHABI COMMERCIAL BANK PBJC",
-    "requests": 6,
+    "name": "MERCURY PAYMENTS SERVICES LLC",
+    "requests": 204,
     "lfis": [
-     "uae-adcbrt"
+     "uae-mashrt"
     ],
     "pairs": {
-     "uae-adcbrt": {
-      "atm": 3,
-      "product": 3
+     "uae-mashrt": {
+      "account-information": 198,
+      "payment": 6
      }
     },
     "families": {
-     "atm": {
-      "v2.1": 3
+     "account-information": {
+      "v1.2": 198
+     },
+     "payment": {
+      "v2.1": 6
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "MASHREQ BANK PSC",
+    "requests": 192,
+    "lfis": [
+     "uae-cbdrt",
+     "uae-enbdx",
+     "uae-fabretail",
+     "uae-hsbcrt",
+     "uae-livx",
+     "uae-mashrt",
+     "uae-wioretail"
+    ],
+    "pairs": {
+     "uae-cbdrt": {
+      "account-information": 16,
+      "payment": 1
+     },
+     "uae-enbdx": {
+      "account-information": 43,
+      "payment": 3
+     },
+     "uae-fabretail": {
+      "account-information": 4,
+      "payment": 4
+     },
+     "uae-hsbcrt": {
+      "account-information": 17
+     },
+     "uae-livx": {
+      "account-information": 1,
+      "payment": 1
+     },
+     "uae-mashrt": {
+      "account-information": 1,
+      "payment": 1,
+      "product": 1
+     },
+     "uae-wioretail": {
+      "account-information": 95,
+      "payment": 4
+     }
+    },
+    "families": {
+     "account-information": {
+      "v2.1": 177
+     },
+     "payment": {
+      "v2.1": 14
      },
      "product": {
-      "v2.1": 3
+      "v2.1": 1
+     }
+    },
+    "goLiveDate": "2026-08-21",
+    "scheduled": false,
+    "live": true
+   },
+   {
+    "name": "STANDARD CHARTERED BANK",
+    "requests": 10,
+    "lfis": [
+     "uae-scretail"
+    ],
+    "pairs": {
+     "uae-scretail": {
+      "account-information": 8,
+      "payment": 1,
+      "product": 1
+     }
+    },
+    "families": {
+     "account-information": {
+      "v2.1": 8
+     },
+     "payment": {
+      "v2.1": 1
+     },
+     "product": {
+      "v2.1": 1
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "AL BUHARIA NATIONAL INSURANCE CO",
+    "requests": 4,
+    "lfis": [
+     "uae-abnic"
+    ],
+    "pairs": {
+     "uae-abnic": {
+      "insurance": 4
+     }
+    },
+    "families": {
+     "insurance": {
+      "v2.1": 4
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "AL WATHBA NATIONAL INSURANCE CO",
+    "requests": 4,
+    "lfis": [
+     "uae-awnic"
+    ],
+    "pairs": {
+     "uae-awnic": {
+      "insurance": 4
+     }
+    },
+    "families": {
+     "insurance": {
+      "v2.1": 4
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "ALAIN AHLIA INSURANCE COMPANY",
+    "requests": 4,
+    "lfis": [
+     "uae-aaic"
+    ],
+    "pairs": {
+     "uae-aaic": {
+      "insurance": 4
+     }
+    },
+    "families": {
+     "insurance": {
+      "v2.1": 4
+     }
+    },
+    "goLiveDate": null,
+    "scheduled": false,
+    "live": false
+   },
+   {
+    "name": "NATIONAL BANK OF FUJAIRAH PJSC",
+    "requests": 3,
+    "lfis": [
+     "uae-nbfrt"
+    ],
+    "pairs": {
+     "uae-nbfrt": {
+      "account-information": 1,
+      "payment": 1,
+      "product": 1
+     }
+    },
+    "families": {
+     "account-information": {
+      "v2.1": 1
+     },
+     "payment": {
+      "v2.1": 1
+     },
+     "product": {
+      "v2.1": 1
      }
     },
     "goLiveDate": null,
@@ -2879,7 +3071,7 @@
   "paymentTpps": [
    {
     "name": "LEAN TECH",
-    "payments": 38704,
+    "payments": 53625,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
@@ -2887,20 +3079,21 @@
      "uae-enbdx",
      "uae-fabretail",
      "uae-hsbcrt",
+     "uae-livx",
      "uae-mashrt",
      "uae-wioretail",
      "uae-wiosme"
     ],
     "consentTypes": {
-     "VariableOnDemand": 21209,
-     "SingleInstantPayment": 17495
+     "VariableOnDemand": 37185,
+     "SingleInstantPayment": 16440
     },
     "goLiveDate": "2026-01-01",
     "live": true
    },
    {
     "name": "PAY TEN PAYMENT SERVICES PROVIDER LLC",
-    "payments": 175,
+    "payments": 244,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
@@ -2913,7 +3106,7 @@
      "uae-wioretail"
     ],
     "consentTypes": {
-     "VariableOnDemand": 152,
+     "VariableOnDemand": 221,
      "SingleInstantPayment": 23
     },
     "goLiveDate": "2026-01-01",
@@ -2921,16 +3114,17 @@
    },
    {
     "name": "COMMERCIAL BANK OF DUBAI",
-    "payments": 132,
+    "payments": 135,
     "lfis": [
+     "uae-enbdx",
      "uae-fabretail",
      "uae-hsbcrt",
      "uae-mashrt",
      "uae-wioretail"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 118,
-     "FixedPeriodicSchedule": 9,
+     "SingleInstantPayment": 120,
+     "FixedPeriodicSchedule": 10,
      "FixedDefinedSchedule": 5
     },
     "goLiveDate": "2026-08-11",
@@ -2938,58 +3132,43 @@
    },
    {
     "name": "SPARE DIGITAL TECHNOLOGIES LLC S.O.C",
-    "payments": 47,
+    "payments": 67,
     "lfis": [
      "uae-adcbrt",
      "uae-adibrt",
      "uae-cbdrt",
      "uae-enbdx",
-     "uae-fabretail",
      "uae-hsbcrt",
      "uae-mashrt",
-     "uae-wioretail"
+     "uae-wioretail",
+     "uae-wiosme"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 36,
+     "SingleInstantPayment": 55,
      "FixedDefinedSchedule": 10,
-     "VariableOnDemand": 1
+     "VariableOnDemand": 2
     },
     "goLiveDate": "2026-03-02",
     "live": true
    },
    {
     "name": "EMIRATES NBD BANK PJSC",
-    "payments": 42,
+    "payments": 15,
     "lfis": [
      "uae-enbdx",
      "uae-livx",
      "uae-mashrt"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 27,
-     "VariableOnDemand": 15
-    },
-    "goLiveDate": null,
-    "live": false
-   },
-   {
-    "name": "HSBC BANK MIDDLE EAST LIMITED",
-    "payments": 26,
-    "lfis": [
-     "uae-hsbcrt"
-    ],
-    "consentTypes": {
-     "SingleInstantPayment": 9,
-     "FixedDefinedSchedule": 8,
-     "DelegatedPayment": 6,
-     "VariableDefinedSchedule": 3
+     "SingleInstantPayment": 14,
+     "VariableOnDemand": 1
     },
     "goLiveDate": null,
     "live": false
    },
    {
     "name": "MASHREQ BANK PSC",
-    "payments": 19,
+    "payments": 13,
     "lfis": [
      "uae-cbdrt",
      "uae-enbdx",
@@ -2998,33 +3177,45 @@
      "uae-wioretail"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 18,
-     "VariableOnDemand": 1
+     "SingleInstantPayment": 13
     },
     "goLiveDate": "2026-08-21",
     "live": true
    },
    {
+    "name": "HSBC BANK MIDDLE EAST LIMITED",
+    "payments": 12,
+    "lfis": [
+     "uae-hsbcrt"
+    ],
+    "consentTypes": {
+     "SingleInstantPayment": 5,
+     "VariableDefinedSchedule": 3,
+     "FixedDefinedSchedule": 3,
+     "DelegatedPayment": 1
+    },
+    "goLiveDate": null,
+    "live": false
+   },
+   {
     "name": "MERCURY PAYMENTS SERVICES LLC",
-    "payments": 6,
+    "payments": 3,
     "lfis": [
      "uae-mashrt"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 6
+     "SingleInstantPayment": 3
     },
     "goLiveDate": null,
     "live": false
    },
    {
     "name": "NYMCARD",
-    "payments": 2,
+    "payments": 1,
     "lfis": [
-     "uae-dibrt",
-     "uae-enbdx"
+     "uae-dibrt"
     ],
     "consentTypes": {
-     "SingleInstantPayment": 1,
      "VariableDefinedSchedule": 1
     },
     "goLiveDate": null,
