@@ -26,6 +26,7 @@ const routes = [
   '/observatory/',
   '/observatory/briefing/',
   '/observatory/coverage/',
+  '/observatory/participants/',
   '/observatory/data/',
   '/observatory/sandbox/',
   '/observatory/watch/',
