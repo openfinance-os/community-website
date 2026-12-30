@@ -53,8 +53,8 @@ As of 29 December 2026, the community [What's Live](https://nebras-open-finance.
 An AI assistant that pays bills or tops up an account for its user is not a journey defined in the standards. None of the changes in rc2 mentions AI agents. Our reading of the published standards, set out in our [agentic access guide](/learn/agentic/), is that customers grant each consent to a licensed TPP, so an AI agent would have to act through that provider.
 
 <figure class="post-visual">
-<img src="/news/uae-open-finance-2027-outlook/journeys-2027.png" alt="Grouped chart of UAE Open Finance journeys for 2027, under published v2.1, the v2.2-rc2 release candidate, proposals, a Roadmap requirement, and journeys not defined in the standards." />
-<figcaption>Where each journey stands, grouped by status. Release candidates and proposals are not live. Status as of 30 December 2026, except insurer commercial status as of 29 December 2026. Sources: published v2.1, the v2.2-rc2 release candidate, OFP-022, OFP-018, the Open Finance Roadmap, and What's Live.</figcaption>
+<img src="/news/uae-open-finance-2027-outlook/journeys-2027-v3.png" alt="Grouped chart of UAE Open Finance journeys for 2027, under published v2.1, the v2.2-rc2 release candidate, proposals, a Roadmap requirement, and journeys not defined in the standards." />
+<figcaption>Where each journey stands, grouped by status. Release candidates and proposals are not live. Status as of 30 December 2026, except insurer commercial status as of 29 December 2026.</figcaption>
 </figure>
 
 ## Preparing for the year ahead
