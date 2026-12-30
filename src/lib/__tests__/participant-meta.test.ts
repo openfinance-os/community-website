@@ -14,14 +14,14 @@ describe('participantPageMeta', () => {
   it('gives production and sandbox pages different titles and descriptions', () => {
     const production = participantPageMeta({ ...base, environment: 'production' });
     const sandbox = participantPageMeta({ ...base, environment: 'sandbox' });
-    expect(production.title).toBe('Mercury');
-    expect(sandbox.title).toBe('Mercury (Sandbox)');
+    expect(production.title).toBe('Mercury in UAE Open Finance: roles and APIs');
+    expect(sandbox.title).toBe('Mercury: UAE Open Finance sandbox');
     expect(production.description).not.toBe(sandbox.description);
     expect(production.description).toContain(
-      'Production registration 36b067c3-8017-4144-bb7e-49cf794089c9'
+      'Mercury in the UAE Open Finance production directory. Roles: LFI, TPP.'
     );
     expect(sandbox.description).toContain(
-      'Sandbox registration 36b067c3-8017-4144-bb7e-49cf794089c9'
+      'Mercury in the UAE Open Finance sandbox directory. Roles: LFI, TPP.'
     );
   });
 
@@ -37,9 +37,10 @@ describe('participantPageMeta', () => {
       environment: 'production',
       nameCollides: true,
     });
-    expect(first.title).toBe('Mercury (36b067c3)');
-    expect(second.title).toBe('Mercury (aaaaaaaa)');
+    expect(first.title).toBe('Mercury (36b067c3) in UAE Open Finance: roles and APIs');
+    expect(second.title).toBe('Mercury (aaaaaaaa) in UAE Open Finance: roles and APIs');
     expect(first.title).not.toBe(second.title);
+    expect(first.description).not.toBe(second.description);
   });
 
   it('describes a name chooser without pretending it is one registration', () => {

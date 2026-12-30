@@ -301,6 +301,7 @@ test.describe('Observatory submenu', () => {
       'Who calls whom',
       'Changes',
       'Weekly briefing',
+      'Participants',
       'Production',
       'Sandbox',
       'Compare',

@@ -9,10 +9,13 @@ export function canonicalPathname(page) {
   return pathname.endsWith('/') ? pathname : `${pathname}/`;
 }
 
+const REGISTRATION_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /**
  * HTML pages that should appear in the sitemap.
  * Drops the 404, the /news index (it 301s to /updates), extension endpoints,
- * the legacy /github path, and the noindex post-confirm newsletter welcome page.
+ * the legacy /github path, the noindex post-confirm newsletter welcome page,
+ * and participant name addresses, which only redirect to the registration page.
  */
 export function includeInSitemap(page) {
   const pathname = canonicalPathname(page);
@@ -23,6 +26,8 @@ export function includeInSitemap(page) {
     return false;
   }
   if (pathname.endsWith('.json')) return false;
+  const participant = pathname.match(/^\/observatory\/(?:sandbox\/)?participant\/([^/]+)\/$/);
+  if (participant && !REGISTRATION_ID.test(participant[1])) return false;
   return true;
 }
 
