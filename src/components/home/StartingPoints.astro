@@ -1,9 +1,7 @@
 ---
 const resources = [
   {
-    number: '01',
-    intent: 'Understand',
-    title: 'Start with what it makes possible.',
+    title: 'Learn the basics',
     description:
       'Learn the essentials, then see a practical example of permission-based data sharing.',
     label: 'Explore the learning hub',
@@ -11,9 +9,7 @@ const resources = [
     icon: 'book',
   },
   {
-    number: '02',
-    intent: 'Prepare',
-    title: 'Turn ambition into better questions.',
+    title: 'Prepare a proposition',
     description:
       'Map your proposition, evidence, unknowns, and next actions with a readiness worksheet.',
     label: 'Use the readiness worksheet',
@@ -21,9 +17,7 @@ const resources = [
     icon: 'prepare',
   },
   {
-    number: '03',
-    intent: 'Build',
-    title: 'Explore the data behind the idea.',
+    title: 'Look at the data',
     description:
       'Inspect synthetic API examples, understand the shapes, and follow the official documentation.',
     label: 'Explore the Data Sandbox',
@@ -41,8 +35,7 @@ const paths: Record<string, string> = {
 <section class="starting-points" id="starting-points" aria-labelledby="starting-title">
   <div class="starting-inner">
     <div class="section-heading">
-      <h2 id="starting-title">Where would you like to begin?</h2>
-      <p>From a first question to a concrete next step.</p>
+      <h2 id="starting-title">Start here</h2>
     </div>
     <div class="resource-grid">
       {resources.map((resource, index) => (
@@ -61,9 +54,6 @@ const paths: Record<string, string> = {
               >
                 <path d={paths[resource.icon]} />
               </svg>
-              <span>
-                {resource.number} / {resource.intent}
-              </span>
             </>
           </div>
           <>
@@ -71,7 +61,7 @@ const paths: Record<string, string> = {
             <p>{resource.description}</p>
             <span class="resource-link">
               {resource.label}
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">→</span>
             </span>
           </>
         </a>
@@ -98,10 +88,6 @@ const paths: Record<string, string> = {
     font-size: var(--text-3xl);
     font-weight: 500;
     letter-spacing: -0.04em;
-  }
-  .section-heading p {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
   }
   .resource-grid {
     display: grid;
@@ -131,12 +117,6 @@ const paths: Record<string, string> = {
   }
   .resource-top {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--color-text-secondary);
-    font-size: var(--text-2xs);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .resource-top svg {
     color: var(--color-brand-ink);

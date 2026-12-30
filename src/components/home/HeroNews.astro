@@ -2,7 +2,7 @@
 /**
  * Latest headlines inside the homepage hero, so news is visible on the
  * first screen. Same ordering as LatestNews (newest first, own posts and
- * external coverage together); the full cards follow further down the page.
+ * external coverage together). LatestNews further down starts after these.
  */
 import { getCollection } from 'astro:content';
 
@@ -90,8 +90,6 @@ const day = (value: Date) =>
   }
   .hero-news-label > span {
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--color-text);
   }
   .hero-news-label a {
@@ -132,11 +130,6 @@ const day = (value: Date) =>
     font-size: var(--text-sm);
     font-weight: 500;
     line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   @media (max-width: 900px) {
     .hero-news {

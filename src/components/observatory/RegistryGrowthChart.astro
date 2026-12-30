@@ -27,9 +27,11 @@ interface Props {
   history: ObservationPoint[];
   milestones?: Milestone[];
   environment?: 'production' | 'sandbox';
+  /** Current directory names by id, for arrivals first seen before they had a name. */
+  names?: Record<string, string>;
 }
 
-const { history, milestones = [], environment = 'production' } = Astro.props;
+const { history, milestones = [], environment = 'production', names = {} } = Astro.props;
 const envLabel = environment === 'sandbox' ? 'Sandbox' : 'Production';
 
 const series = growthSeries(history);
@@ -48,6 +50,10 @@ const recent = [...milestones]
   .filter((m) => m.participantName)
   .sort((a, b) => b.date.localeCompare(a.date))
   .slice(0, 6);
+const arrivalName = (m: Milestone) =>
+  m.participantName === '—'
+    ? names[m.participantId ?? ''] || 'Name not published'
+    : m.participantName;
 const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
 ---
 
@@ -149,11 +155,9 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
             <li>
               <time datetime={m.date}>{longDate(m.date)}</time>
               {m.participantId ? (
-                <a href={participantUrl({ id: m.participantId }, environment)}>
-                  {m.participantName}
-                </a>
+                <a href={participantUrl({ id: m.participantId }, environment)}>{arrivalName(m)}</a>
               ) : (
-                <span>{m.participantName}</span>
+                <span>{arrivalName(m)}</span>
               )}
             </li>
           ))}
@@ -558,8 +562,6 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
   .arrivals h3 {
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
     color: var(--color-text-secondary);
     margin-bottom: var(--space-4);
   }
@@ -658,8 +660,6 @@ const delta = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-v
 
   .data-table thead th {
     font-size: var(--text-2xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--color-text-secondary);
   }
 

@@ -71,6 +71,7 @@ const statusLabel: Record<string, string> = {
   new: 'New',
   changed: 'Changed',
   standing: 'Standing',
+  nochange: 'No change',
 };
 const changes = standards.changes.slice(0, 3);
 ---
@@ -384,7 +385,7 @@ const changes = standards.changes.slice(0, 3);
   .pulse {
     --viz-a: #008f8a;
     --viz-b: #c9811f;
-    max-width: 1200px;
+    max-width: 1256px;
     margin: var(--space-10) auto 0;
     padding: 0 var(--space-4);
   }
@@ -414,8 +415,6 @@ const changes = standards.changes.slice(0, 3);
     gap: var(--space-2);
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
   }
 
@@ -597,8 +596,6 @@ const changes = standards.changes.slice(0, 3);
   .counts dt {
     font-size: var(--text-2xs);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
     color: var(--color-text-secondary);
   }
 
@@ -651,8 +648,6 @@ const changes = standards.changes.slice(0, 3);
   .tag {
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     padding: 2px 8px;
     border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
@@ -668,9 +663,8 @@ const changes = standards.changes.slice(0, 3);
   .deadline {
     margin-top: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    border-left: 3px solid var(--viz-b);
     background: var(--color-soft);
-    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    border-radius: var(--radius-lg);
     font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-text);
@@ -941,8 +935,6 @@ const changes = standards.changes.slice(0, 3);
 
   thead th {
     font-size: var(--text-2xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--color-text-secondary);
   }
 

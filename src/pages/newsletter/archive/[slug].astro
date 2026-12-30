@@ -30,7 +30,7 @@ const ogImage = issueOgPath(issue.slug);
 const published = issue.publish_date;
 const pageUrl = new URL(`/newsletter/archive/${issue.slug}/`, Astro.site).toString();
 const body = sanitizeIssueHtml(issue.body);
-const publishedLabel = new Date(published).toLocaleDateString('en-US', {
+const publishedLabel = new Date(published).toLocaleDateString('en-GB', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
@@ -133,6 +133,7 @@ const articleSchema = {
   .container {
     max-width: 720px;
     margin: 0 auto;
+    padding-inline: 0;
   }
 
   .article-header {

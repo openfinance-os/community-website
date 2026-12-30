@@ -34,12 +34,7 @@ const cards = samplePersonas.map((persona) => {
 <section class="sandbox-teaser" aria-labelledby="sandbox-teaser-title">
   <div class="teaser-inner">
     <div class="teaser-copy">
-      <p class="eyebrow">Data Sandbox / Synthetic data</p>
-      <h2 id="sandbox-teaser-title">
-        See the data
-        <br />
-        before you build on it.
-      </h2>
+      <h2 id="sandbox-teaser-title">Data Sandbox: see the data before you build</h2>
       <p>
         Pick a fictional customer and read the accounts, transactions and insurance policies a
         licensed service would receive with their permission. No credentials, nothing to install.
@@ -130,8 +125,6 @@ const cards = samplePersonas.map((persona) => {
   .eyebrow {
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
     margin-bottom: 16px;
   }
@@ -140,6 +133,7 @@ const cards = samplePersonas.map((persona) => {
     font-weight: 500;
     letter-spacing: -0.04em;
     line-height: 1.15;
+    text-wrap: balance;
     margin-bottom: 20px;
   }
   .teaser-copy > p:not(.eyebrow) {
@@ -262,8 +256,6 @@ const cards = samplePersonas.map((persona) => {
   .teaser-figure span,
   .teaser-list-title {
     font-size: var(--text-2xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--color-text-secondary);
   }
   .teaser-figure strong {

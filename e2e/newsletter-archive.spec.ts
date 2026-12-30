@@ -59,7 +59,7 @@ test('archive lists sent issues newest first', async ({ page }) => {
     await expect(issueCard.locator('time')).toHaveAttribute('datetime', issue.publish_date);
   }
   const card = page.locator(`.news-card[href="${issuePath}"]`);
-  await expect(card.locator('time')).toHaveText('Oct 29, 2026');
+  await expect(card.locator('time')).toHaveText('29 Oct 2026');
   await expect(card.getByRole('heading', { name: subject })).toBeVisible();
   await expect(card).toHaveAttribute('href', issuePath);
   await expect(card).toContainText('Hello, and welcome to the first issue');

@@ -1,7 +1,6 @@
 ---
 import PageLayout from '@layouts/PageLayout.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
-import Badge from '@components/common/Badge.astro';
 import rawIssues from '@data/newsletter/issues.json';
 import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import {
@@ -23,7 +22,7 @@ const ogAlt =
   'Open Finance OS newsletter archive: past issues of the weekly UAE Open Finance briefing.';
 
 const formatCardDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', {
+  new Date(iso).toLocaleDateString('en-GB', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -41,9 +40,6 @@ const formatCardDate = (iso: string) =>
 >
   <div class="archive-page">
     <header class="page-intro page-header">
-      <div class="header-bg" aria-hidden="true">
-        <div class="grid-overlay"></div>
-      </div>
       <div class="header-content">
         <h1>Newsletter archive</h1>
         <p class="header-description">{description}</p>
@@ -87,9 +83,6 @@ const formatCardDate = (iso: string) =>
                     />
                   )}
                   <div class="card-header">
-                    <Badge variant="community" size="sm">
-                      Newsletter
-                    </Badge>
                     <time datetime={issue.publish_date}>{formatCardDate(issue.publish_date)}</time>
                   </div>
                   <h2 class="card-title">{issue.subject}</h2>
@@ -138,26 +131,12 @@ const formatCardDate = (iso: string) =>
     padding: var(--space-16) var(--space-4) var(--space-12);
     background: var(--color-surface);
     color: var(--color-text);
-    text-align: center;
     overflow: hidden;
-  }
-
-  .header-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .grid-overlay {
-    position: absolute;
-    inset: 0;
-    background-image: var(--grid-pattern);
-    opacity: 0.3;
   }
 
   .header-content {
     position: relative;
-    max-width: 700px;
+    max-width: 1224px;
     margin: 0 auto;
   }
 
@@ -172,8 +151,7 @@ const formatCardDate = (iso: string) =>
   .header-description {
     font-size: var(--text-lg);
     color: var(--color-text-secondary);
-    max-width: 500px;
-    margin: 0 auto;
+    max-width: 600px;
     line-height: 1.6;
   }
 
@@ -188,8 +166,9 @@ const formatCardDate = (iso: string) =>
   }
 
   .container {
-    max-width: 1000px;
+    max-width: 1224px;
     margin: 0 auto;
+    padding-inline: 0;
   }
 
   .section-header {

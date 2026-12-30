@@ -35,7 +35,7 @@ const { production, sandbox, activity } = Astro.props;
       </p>
       <div class="hero-actions">
         <a href="/observatory" class="hero-primary">
-          Explore the Observatory <span aria-hidden="true">↗</span>
+          Explore the Observatory <span aria-hidden="true">→</span>
         </a>
         <a href="#starting-points" class="hero-secondary">
           Find your starting point <span aria-hidden="true">↓</span>
@@ -45,47 +45,12 @@ const { production, sandbox, activity } = Astro.props;
         Building something? Read synthetic payloads in the <a href="/data-sandbox">Data Sandbox</a>,
         or connect an AI assistant through its <a href="/data-sandbox#mcp">MCP server</a>.
       </p>
-      <p class="hero-note">Open source. Open to contributors. Independent by design.</p>
+      <p class="hero-note">Independent and open source. Not an official site.</p>
     </div>
     <DirectorySnapshot production={production} sandbox={sandbox} activity={activity} />
   </div>
   <HeroNews />
 </section>
-<div class="principles">
-  <div class="principles-inner">
-    <p class="principle-lead">
-      A shared resource.
-      <br />A clearer picture.
-    </p>
-    <div class="principle">
-      <span class="principle-icon" aria-hidden="true">
-        ◎
-      </span>
-      <div>
-        <strong>Evidence, in the open</strong>
-        <span>Sources and limits alongside the data.</span>
-      </div>
-    </div>
-    <div class="principle">
-      <span class="principle-icon" aria-hidden="true">
-        ⌘
-      </span>
-      <div>
-        <strong>Useful before you build</strong>
-        <span>Examples, guides, and practical tools.</span>
-      </div>
-    </div>
-    <div class="principle">
-      <span class="principle-icon" aria-hidden="true">
-        ↗
-      </span>
-      <div>
-        <strong>Community, at the core</strong>
-        <span>A neutral, independent perspective.</span>
-      </div>
-    </div>
-  </div>
-</div>
 
 <style>
   .hero {
@@ -93,6 +58,8 @@ const { production, sandbox, activity } = Astro.props;
     isolation: isolate;
     overflow: hidden;
     padding: 36px 24px 40px;
+    margin-bottom: var(--band-space);
+    border-bottom: 1px solid var(--color-border);
     background: var(--color-surface);
   }
   .hero-inner {
@@ -119,8 +86,6 @@ const { production, sandbox, activity } = Astro.props;
     gap: 9px;
     font-size: var(--text-2xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--color-text);
   }
   .badge-dot {
@@ -200,52 +165,6 @@ const { production, sandbox, activity } = Astro.props;
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
   }
-  .principles {
-    border-block: 1px solid var(--color-border);
-    margin-bottom: var(--band-space);
-    background: var(--color-surface);
-  }
-  .principles-inner {
-    max-width: 1224px;
-    margin: 0 auto;
-    padding: 27px 24px;
-    display: grid;
-    grid-template-columns: 1.05fr 1fr 1fr 1fr;
-    gap: 34px;
-    align-items: center;
-  }
-  .principle-lead {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
-  .principle {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-  .principle-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 35px;
-    height: 35px;
-    flex-shrink: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    color: var(--color-brand-ink);
-  }
-  .principle strong {
-    display: block;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
-  .principle span:not(.principle-icon) {
-    display: block;
-    font-size: var(--text-xs);
-    color: var(--color-text-secondary);
-  }
   @media (max-width: 1150px) {
     .hero-inner {
       gap: 40px;
@@ -264,13 +183,6 @@ const { production, sandbox, activity } = Astro.props;
     }
     .hero-tagline {
       font-size: var(--text-base);
-    }
-    .principles-inner {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .principle-lead {
-      display: none;
     }
   }
   @media (max-width: 700px) {
@@ -304,14 +216,6 @@ const { production, sandbox, activity } = Astro.props;
     }
     .hero-note {
       font-size: var(--text-2xs);
-    }
-    .principles {
-      margin-bottom: 32px;
-    }
-    .principles-inner {
-      grid-template-columns: 1fr;
-      gap: 18px;
-      padding: 25px 20px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
