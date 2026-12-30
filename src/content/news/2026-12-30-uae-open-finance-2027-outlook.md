@@ -7,9 +7,9 @@ country: ["AE"]
 author: OpenFinance-OS
 origin: analysis
 description: "What UAE Open Finance could change in 2027 for customers paying and sharing data, and for lenders, insurers, businesses and merchants."
-image: /news/uae-open-finance-2027-outlook/hero.svg
-imageAlt: "Cover illustration showing four situations affected by the UAE Open Finance v2.2-rc2 release candidate: a monthly payment, a lender checking credit, a merchant issuing a refund and a business paying staff."
-imageCaption: "Who the drafted V2.2 changes matter to. Based on the v2.2-rc2 release candidate, as of 30 December 2026. Source: Nebras-Open-Finance."
+image: /news/uae-open-finance-2027-outlook/cover-2027.svg
+imageAlt: "Landscape cover of UAE Open Finance in 2027, with four situations: a monthly payment, a lender checking credit, a merchant refund, and business payroll. Marked as the v2.2-rc2 release candidate, not for production, as of 30 December 2026."
+imageCaption: "Who the drafted V2.2 changes matter to. The v2.2-rc2 release candidate is not for production. As of 30 December 2026. Source: Nebras-Open-Finance."
 ---
 
 A customer sets up a monthly payment through a finance app and expects each one to go through. A lender looks at a shared credit card account and wants to know whether its owner is behind on repayments. A shopper returns an order and waits for a refund. Many of the changes drafted for UAE Open Finance would give the people and businesses in these situations more information.
@@ -52,9 +52,9 @@ As of 29 December 2026, the community [What's Live](https://nebras-open-finance.
 
 An AI assistant that pays bills or tops up an account for its user is not a journey defined in the standards. None of the changes in rc2 mentions AI agents. Our reading of the published standards, set out in our [agentic access guide](/learn/agentic/), is that customers grant each consent to a licensed TPP, so an AI agent would have to act through that provider.
 
-<figure class="post-visual fit">
-<img src="/news/uae-open-finance-2027-outlook/journeys.svg" alt="Table of UAE Open Finance journeys for 2027, marking each as published, part of the v2.2-rc2 release candidate, proposed or, for AI agents, not defined in the standards." />
-<figcaption>Where each journey stands. Release candidates and proposals are not live standards. Status as of 30 December 2026, except insurer commercial status as of 29 December 2026. Sources: v2.2-rc2 release candidate, OFP-022, OFP-018, published v2.1, the Open Finance Roadmap, and What's Live.</figcaption>
+<figure class="post-visual">
+<img src="/news/uae-open-finance-2027-outlook/journeys-2027.png" alt="Grouped chart of UAE Open Finance journeys for 2027, under published v2.1, the v2.2-rc2 release candidate, proposals, a Roadmap requirement, and journeys not defined in the standards." />
+<figcaption>Where each journey stands, grouped by status. Release candidates and proposals are not live. Status as of 30 December 2026, except insurer commercial status as of 29 December 2026. Sources: published v2.1, the v2.2-rc2 release candidate, OFP-022, OFP-018, the Open Finance Roadmap, and What's Live.</figcaption>
 </figure>
 
 ## Preparing for the year ahead
