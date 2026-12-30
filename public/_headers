@@ -105,3 +105,12 @@
   ! Cloudflare-CDN-Cache-Control
   Cache-Control: public, max-age=3600
   Cloudflare-CDN-Cache-Control: public, max-age=3600
+
+# The same build is also served at the project's pages.dev address, and search
+# engines list that copy with old content. Keep every pages.dev address out of
+# search. These rules match on the host, so openfinance-os.org is unaffected.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

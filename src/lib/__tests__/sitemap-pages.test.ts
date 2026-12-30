@@ -30,7 +30,22 @@ describe('includeInSitemap', () => {
       )
     ).toBe(true);
     expect(includeInSitemap('https://openfinance-os.org/newsletter')).toBe(true);
-    expect(includeInSitemap('https://openfinance-os.org/observatory/participant/abc/')).toBe(true);
+    const id = '36b067c3-8017-4144-bb7e-49cf794089c9';
+    expect(includeInSitemap(`https://openfinance-os.org/observatory/participant/${id}/`)).toBe(
+      true
+    );
+    expect(
+      includeInSitemap(`https://openfinance-os.org/observatory/sandbox/participant/${id}/`)
+    ).toBe(true);
+  });
+
+  it('drops participant name addresses, which redirect to the registration page', () => {
+    expect(includeInSitemap('https://openfinance-os.org/observatory/participant/adcb/')).toBe(
+      false
+    );
+    expect(
+      includeInSitemap('https://openfinance-os.org/observatory/sandbox/participant/adcb')
+    ).toBe(false);
   });
 
   it('drops the news index, the 404, JSON endpoints, github, and the noindex welcome page', () => {
