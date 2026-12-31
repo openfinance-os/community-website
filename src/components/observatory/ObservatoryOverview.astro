@@ -40,7 +40,12 @@ interface DataPoint {
 
 interface HistoryData {
   dataPoints: DataPoint[];
-  milestones: Array<{ date: string; event: string; participantName?: string }>;
+  milestones: Array<{
+    date: string;
+    event: string;
+    participantId?: string;
+    participantName?: string;
+  }>;
   productionHistory?: DataPoint[];
   sandboxHistory?: DataPoint[];
 }
@@ -223,7 +228,12 @@ const milestones = (historyData.milestones || []).filter((m: any) =>
 </section>
 
 <div class="visual-section">
-  <RegistryGrowthChart history={history} milestones={milestones} environment={environment} />
+  <RegistryGrowthChart
+    history={history}
+    milestones={milestones}
+    environment={environment}
+    names={Object.fromEntries(participants.map((p) => [p.id, p.name]))}
+  />
 </div>
 
 <section class="visual-section visual-grid" aria-label="Registrations by category and role">
@@ -274,13 +284,13 @@ const milestones = (historyData.milestones || []).filter((m: any) =>
 
 <style>
   .measurement-note {
-    max-width: 1000px;
+    max-width: 1224px;
     margin: var(--space-6) 0 var(--space-6);
     color: var(--color-text-secondary);
     font-size: var(--text-sm);
   }
   .stats-section {
-    max-width: 1200px;
+    max-width: 1256px;
     margin: 0 auto;
     padding: 0 var(--space-4);
     position: relative;
@@ -301,13 +311,13 @@ const milestones = (historyData.milestones || []).filter((m: any) =>
   }
 
   .visual-section {
-    max-width: 1200px;
+    max-width: 1256px;
     margin: var(--space-8) auto 0;
     padding: 0 var(--space-4);
   }
 
   .directory-head {
-    max-width: 1200px;
+    max-width: 1256px;
     margin: var(--space-10) auto 0;
     padding: 0 var(--space-4);
   }
@@ -318,8 +328,6 @@ const milestones = (historyData.milestones || []).filter((m: any) =>
     gap: var(--space-2);
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
   }
 

@@ -4,7 +4,6 @@ import { existingCard, newsCardPath } from '@lib/og-cards';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import PageLayout from '@layouts/PageLayout.astro';
-import Badge from '@components/common/Badge.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { inlinePublicSvg } from '@lib/inline-public-svg.mjs';
@@ -52,7 +51,7 @@ const typeLabels: Record<string, string> = {
 };
 
 const formatDate = (date: Date) => {
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('en-GB', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -138,9 +137,8 @@ const articleSchema = {
         </a>
 
         <div class="article-meta">
-          <Badge variant={entry.data.type} size="md">
-            {typeLabels[entry.data.type]}
-          </Badge>
+          <span>{typeLabels[entry.data.type]}</span>
+          <span class="meta-separator">·</span>
           <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
           <span class="meta-separator">·</span>
           <span class="author">By {entry.data.author}</span>
@@ -220,6 +218,7 @@ const articleSchema = {
   .container {
     max-width: 720px;
     margin: 0 auto;
+    padding-inline: 0;
   }
 
   .back-link {
@@ -405,8 +404,9 @@ const articleSchema = {
   }
 
   .article-content :global(blockquote) {
-    border-left: 3px solid var(--color-primary-300);
-    padding-left: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-soft);
+    border-radius: var(--radius-lg);
     margin: var(--space-6) 0;
     color: var(--color-text-secondary);
     font-style: italic;

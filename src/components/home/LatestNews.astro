@@ -5,22 +5,24 @@ import { newsOrigin } from '@lib/news-origin';
 
 interface Props {
   limit?: number;
+  /** Stories the hero already lists, so no headline shows twice. */
+  skip?: number;
 }
 
-const { limit = 4 } = Astro.props;
+const { limit = 4, skip = 0 } = Astro.props;
 
 // Fetch all news articles
 const allNews = await getCollection('news');
 
 // One list, newest first, own posts and external coverage together.
 const sortedNews = allNews.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const latestNews = sortedNews.slice(0, limit);
+const latestNews = sortedNews.slice(skip, skip + limit);
 ---
 
 <section class="latest-news-section">
   <div class="container">
     <div class="section-header">
-      <h2 class="section-title">Latest News</h2>
+      <h2 class="section-title">More news</h2>
       <a href="/updates" class="view-all">
         View all news
         <svg
