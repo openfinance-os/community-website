@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.news-card h3.card-title').first()).toBeVisible();
     await expect(page.locator('.news-card h2.card-title')).toHaveCount(0);
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 2, name: 'More news' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'News and analysis' })).toBeVisible();
     await expect(page.locator('.news-card h3.card-title').first()).toBeVisible();
   });
 }
