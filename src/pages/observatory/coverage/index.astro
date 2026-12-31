@@ -584,6 +584,10 @@ const data = JSON.stringify(records).replace(/</g, '\\u003c');
   .query-label {
     grid-column: span 2;
   }
+  /* Safari counts a select's longest option as page width, so the page scrolled sideways at 360px. */
+  .filter-grid select {
+    contain: paint;
+  }
   input:not([type='checkbox']),
   select {
     min-width: 0;
