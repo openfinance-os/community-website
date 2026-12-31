@@ -205,7 +205,13 @@ const behind = Object.entries(PLATFORM_CLIENTS)
         <time datetime={model.asOf}>{longDate(model.asOf)}</time>.
       </p>
       {behind.map((b) => (
-        <section class="behind" id={`behind-${b.id}`} aria-labelledby={`behind-${b.id}-h`}>
+        <section
+          class="behind"
+          id={`behind-${b.id}`}
+          data-tpp={b.id}
+          aria-labelledby={`behind-${b.id}-h`}
+          hidden
+        >
           <h2 id={`behind-${b.id}-h`}>Who is behind {b.tpp}?</h2>
           <p>
             {b.tpp} is a platform: it calls bank APIs for its own business clients, and the log
@@ -243,6 +249,14 @@ const behind = Object.entries(PLATFORM_CLIENTS)
           </p>
         </section>
       ))}
+      <noscript>
+        {/* Without the chart nothing can be selected, so show the client notes. */}
+        <style is:inline>
+          .behind[hidden] {
+            display: block !important;
+          }
+        </style>
+      </noscript>
       <details class="flows-table">
         <summary>All {model.links.length} pairs as a table</summary>
         <div class="table-scroll" tabindex="0">
@@ -333,6 +347,8 @@ const behind = Object.entries(PLATFORM_CLIENTS)
   const behind: Record<string, { name: string; logo: string }[]> = JSON.parse(
     host.dataset.behind ?? '{}'
   );
+  /** Client notes under the chart, each shown only while its TPP is selected. */
+  const behindNotes = [...document.querySelectorAll<HTMLElement>('.behind[data-tpp]')];
   const NS = 'http://www.w3.org/2000/svg';
   const fmt = (n: number) => n.toLocaleString('en-US');
   const compact = (n: number) =>
@@ -651,6 +667,7 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     tip.hidden = true;
     redraw();
     renderPanel();
+    for (const note of behindNotes) note.hidden = key !== `tpp:${note.dataset.tpp}`;
     const n = key ? byId.get(key) : null;
     status.textContent = n
       ? `${n.label}: ${related(key).length} ${n.side === 'tpp' ? 'LFI keys' : 'TPPs'}, ${fmt(n.calls)} ${label()}`
@@ -692,7 +709,10 @@ const behind = Object.entries(PLATFORM_CLIENTS)
     seg = segRadio.value;
     setView();
   }
-  setFocus(params.get('focus'));
+  // A link straight to a client note selects its TPP, since the note is hidden otherwise.
+  const linked = behindNotes.find((note) => `#${note.id}` === location.hash);
+  setFocus(params.get('focus') ?? (linked ? `tpp:${linked.dataset.tpp}` : null));
+  if (linked && !linked.hidden) linked.scrollIntoView();
 </script>
 
 <style>
