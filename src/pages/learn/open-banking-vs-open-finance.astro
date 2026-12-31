@@ -2,8 +2,9 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import { guideSchema } from '@lib/guide-schema';
 
-const REGULATION = 'https://rulebook.centralbank.ae/en/entiresection/6127';
+const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
 const FCA = 'https://www.fca.org.uk/firms/open-banking-open-finance';
 
 const rows = [
@@ -24,16 +25,29 @@ const rows = [
   },
   {
     topic: 'Who sets the rules',
-    uk: 'The Financial Conduct Authority and the Payment Services Regulations',
+    uk: 'The Payment Services Regulations 2017 and a 2017 order from the Competition and Markets Authority. The Financial Conduct Authority supervises providers',
     uae: 'The Central Bank of the UAE (CBUAE) and its Open Finance Regulation',
   },
 ];
+
+const title = 'Open banking vs open finance in the UAE: the difference';
+const description =
+  'Open banking covers payment accounts. Open finance adds savings, loans, mortgages and insurance. The UAE regulates open finance, through one central API Hub.';
 ---
 
 <PageLayout
-  title="Open banking vs open finance in the UAE: the difference"
+  title={title}
   breadcrumbCurrent="Open banking vs open finance"
-  description="Open banking covers payment accounts. Open finance adds savings, loans, mortgages and insurance. The UAE regulates open finance, through one central API Hub."
+  description={description}
+  type="article"
+  modifiedTime="2026-12-31"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/learn/open-banking-vs-open-finance/',
+    updated: '2026-12-31',
+    site: Astro.site,
+  })}
 >
   <GuideArticle
     heading="Open banking vs open finance in the UAE"

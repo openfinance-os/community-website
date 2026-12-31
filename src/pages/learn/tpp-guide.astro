@@ -4,24 +4,38 @@ import PageLayout from '@layouts/PageLayout.astro';
 import { roleLabels } from '@lib/taxonomy';
 import OperatorPointer from '@components/learn/OperatorPointer.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import { guideSchema } from '@lib/guide-schema';
 
-const REGULATION = 'https://rulebook.centralbank.ae/en/entiresection/6127';
+const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
 const DEEMED = 'https://rulebook.centralbank.ae/en/rulebook/article-3-persons-deemed-licensed-0';
 const INSURANCE =
   'https://rulebook.centralbank.ae/en/rulebook/article-9-professional-indemnity-insurance-0';
 const CERTIFICATION =
   'https://nebras-open-finance.com/tech/tpp-standards/production/testing-certification/overview';
 const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/production/live-proving';
+
+const title = 'How to become a TPP in the UAE: Open Finance licence and steps';
+const description =
+  'What a Third Party Provider does in UAE Open Finance, who needs a CBUAE licence, the capital and insurance required, and the steps from application to go-live.';
 ---
 
 <PageLayout
-  title="How to become a TPP in the UAE: Open Finance licence and steps"
+  title={title}
   breadcrumbCurrent="TPP guide"
-  description="What a Third Party Provider does in UAE Open Finance, who needs a CBUAE licence, the capital and insurance required, and the steps from application to go-live."
+  description={description}
+  type="article"
+  modifiedTime="2026-12-31"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/learn/tpp-guide/',
+    updated: '2026-12-31',
+    site: Astro.site,
+  })}
 >
   <GuideArticle
     heading="How to become a Third Party Provider in the UAE"
-    answer="You need permission from the Central Bank of the UAE (CBUAE), four technical certifications and a supervised trial in production. A company without a CBUAE licence applies for an Open Finance Licence. Banks, insurers and some other licensed firms ask for approval instead."
+    answer="You need permission from the Central Bank of the UAE (CBUAE), four technical certifications and a supervised trial in production. Most companies apply for an Open Finance Licence. Banks, insurers and some other firms that the CBUAE already licenses ask for approval instead."
     crumbs={[{ label: 'Learn', href: '/learn' }, { label: 'TPP guide' }]}
   >
     <Fragment slot="updated">
@@ -50,30 +64,34 @@ const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/product
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Has no CBUAE licence</th>
-            <td>An Open Finance Licence, before you offer the service</td>
-          </tr>
-          <tr>
             <th scope="row">
-              Is a bank, finance company, insurer, insurance broker, stored value facility or
-              certain retail payment provider
+              Bank, finance company, insurer, insurance broker, stored value facility or retail
+              payment service provider, already licensed by the CBUAE
             </th>
             <td>
               No separate licence, but written notice to the CBUAE and its approval before you start
             </td>
           </tr>
+          <tr>
+            <th scope="row">Any other company, even with a different CBUAE licence</th>
+            <td>An Open Finance Licence, before you offer the service</td>
+          </tr>
         </tbody>
       </table>
       <p class="after-table">
-        For the second group, the CBUAE decides within 60 working days of the notice. If that time
-        passes without an answer, the request counts as refused. The rule is in{' '}
-        <a href={DEEMED}>Article 3</a>.
+        The CBUAE decides within 60 working days. For a notice, the time runs from the date of the
+        notice (<a href={DEEMED}>Article 3</a>). For a licence, it runs from the day you meet all
+        the conditions (Article 2). If the time passes without an answer, the request counts as
+        refused.
       </p>
     </section>
 
     <section aria-labelledby="requirements">
       <h2 id="requirements">What an Open Finance Licence requires</h2>
       <ul>
+        <li>
+          <strong>A UAE company:</strong> the applicant must be incorporated in the UAE (Article 1).
+        </li>
         <li>
           <strong>Capital:</strong> at least AED 1,000,000. The CBUAE can ask for more (Article 6).
         </li>
@@ -88,8 +106,10 @@ const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/product
         </li>
       </ul>
       <p>
-        The licence does not let you hold or move customers’ money, or advise on a particular
-        account or product (Article 4). The full text is in the{' '}
+        The licence does not let you hold or move customers’ money, advise on a particular account
+        or product, take a fee or commission from the provider of a product, arrange insurance, or
+        process sensitive data (Article 4). A limit does not apply if you also hold the CBUAE
+        licence that the activity needs. The full text is in the{' '}
         <a href={REGULATION}>Open Finance Regulation, Circular 3/2025</a>.
       </p>
     </section>
@@ -101,7 +121,7 @@ const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/product
           <h3>Choose your services</h3>
           <p>
             Your application says whether you want data sharing, service initiation (such as
-            starting payments) or both. Changing this later means applying again.
+            starting payments) or both. Changing this later means applying again (Article 2).
           </p>
         </li>
         <li>
@@ -122,9 +142,10 @@ const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/product
         <li>
           <h3>Pass four certifications</h3>
           <p>
-            Nebras, which runs the API Hub, checks functional behaviour, user experience, the FAPI
-            security profile and security testing. The{' '}
-            <a href={CERTIFICATION}>certification overview</a> lists the evidence for each.
+            You send evidence to Nebras, which runs the API Hub, in four areas: functional
+            behaviour, user experience, results from the OpenID Foundation’s FAPI test suite, and
+            security. The <a href={CERTIFICATION}>certification overview</a> lists the evidence for
+            each.
           </p>
         </li>
         <li>

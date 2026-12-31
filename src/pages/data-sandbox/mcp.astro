@@ -2,8 +2,11 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import { guideSchema } from '@lib/guide-schema';
 
 const MCP_URL = 'https://mcp.openfinance-os.org/mcp';
+const OPENAI_GUIDE = 'https://developers.openai.com/api/docs/guides/custom-mcp-server';
+const SOURCE = 'https://github.com/openfinance-os/data-sandbox/tree/main/packages/sandbox-mcp';
 const OFFICIAL_SANDBOX =
   'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/195788812/API+Hub+Sandbox+User+Guide';
 
@@ -14,17 +17,31 @@ const calls = [
   { tool: 'get_accounts', returns: 'A current account and a credit card' },
   { tool: 'get_balances', returns: 'AED 122,842.03 in the current account' },
   { tool: 'get_standing_orders', returns: 'Rent of AED 8,000 a month' },
+  { tool: 'get_direct_debits', returns: 'Utilities of AED 407 and telecoms of AED 272 a month' },
 ];
+
+const title = 'Open banking MCP server with test data for AI agents';
+const description =
+  'A free MCP server that gives Claude, ChatGPT and other AI agents synthetic UAE bank and insurance data. No sign-in, no API key and no real customers.';
 ---
 
 <PageLayout
-  title="Open banking MCP server with test data for AI agents"
+  title={title}
   breadcrumbCurrent="MCP server"
-  description="A free MCP server that gives Claude, ChatGPT and other AI agents synthetic UAE bank and insurance data. No sign-in, no API key and no real customers."
+  description={description}
+  type="article"
+  modifiedTime="2026-12-31"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/data-sandbox/mcp/',
+    updated: '2026-12-31',
+    site: Astro.site,
+  })}
 >
   <GuideArticle
     heading="Test bank data for AI agents, over MCP"
-    answer="This free server gives an AI agent fictional UAE customers to work with: accounts, balances, transactions and insurance policies in the format of the UAE Open Finance Standards. It needs no sign-in or API key."
+    answer="The Open Finance OS Data Sandbox is a free MCP server that gives an AI agent fictional UAE customers to work with: accounts, balances, transactions and insurance policies in the format of the UAE Open Finance Standards. It needs no sign-in or API key."
     crumbs={[{ label: 'Data Sandbox', href: '/data-sandbox' }, { label: 'MCP server' }]}
   >
     <Fragment slot="updated">
@@ -42,18 +59,20 @@ const calls = [
           connector and paste the address. On Team and Enterprise plans, an owner adds it first.
         </li>
         <li>
-          <strong>ChatGPT:</strong> follow{' '}
-          <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">
-            OpenAI’s guide
-          </a>{' '}
-          to add a custom MCP server, and choose No authentication.
+          <strong>ChatGPT:</strong> follow <a href={OPENAI_GUIDE}>OpenAI’s guide</a> to add a custom
+          MCP server, and choose No authentication.
         </li>
         <li>
           <strong>Other clients:</strong> use the Streamable HTTP transport.
         </li>
       </ul>
       <p>For Claude Code, run:</p>
-      <pre><code>claude mcp add --transport http of-data-sandbox {MCP_URL}</code></pre>
+      <pre
+        class="command"
+        tabindex="0"
+        role="region"
+        aria-label="Claude Code command"
+      ><code>claude mcp add --transport http of-data-sandbox {MCP_URL}</code></pre>
     </section>
 
     <section aria-labelledby="try">
@@ -117,12 +136,8 @@ const calls = [
       <h2 id="code">Code and licence</h2>
       <p>
         The code is open source under the MIT licence and the data is CC0, so you can use both in
-        your own tests and demos. See the{' '}
-        <a href="https://github.com/openfinance-os/data-sandbox/tree/main/packages/sandbox-mcp">
-          source on GitHub
-        </a>{' '}
-        for details. You can also <a href="/data-sandbox/">browse the customers</a> without an AI
-        assistant.
+        your own tests and demos. See the <a href={SOURCE}>source on GitHub</a> for details. You can
+        also <a href="/data-sandbox/">browse the customers</a> without an AI assistant.
       </p>
     </section>
   </GuideArticle>

@@ -96,6 +96,11 @@ const { heading, answer, crumbs } = Astro.props;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  /* A command scrolls instead of wrapping, so it never looks broken in two. */
+  .guide :global(pre.command) {
+    white-space: pre;
+    overflow-x: auto;
+  }
   .guide :global(table) {
     width: 100%;
     border-collapse: collapse;
