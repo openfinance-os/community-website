@@ -212,8 +212,9 @@ test.describe('combined news order', () => {
     ).toBe(true);
 
     await page.goto('/updates/');
-    const updatesFirst = await page.locator('#news-grid time').first().getAttribute('datetime');
-    expect(Date.parse(updatesFirst || '')).toBe(dates[0]);
+    // The three newest stories sit in the hero, so this list carries on from the fourth.
+    const updates = await visibleCardDates(page, '#news-grid > [data-news-type]');
+    expect(dates).toEqual(updates.slice(3, 7));
   });
 
   test('a country query opens the updates list already filtered', async ({ page }) => {

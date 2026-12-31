@@ -64,10 +64,9 @@ const sourceList = Object.values(sources);
         </div>
 
         <ol class="areas">
-          {areas.map((area, index) => (
+          {areas.map((area) => (
             <li class="area" id={area.id}>
               <div class="area-head">
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{area.title}</h3>
                   <p class="question">{area.question}</p>
@@ -200,8 +199,6 @@ const sourceList = Object.values(sources);
   .eyebrow {
     font-size: var(--text-2xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
     margin-bottom: 16px;
   }
@@ -233,7 +230,6 @@ const sourceList = Object.values(sources);
   .roles dt {
     font-weight: 600;
     font-size: var(--text-sm);
-    letter-spacing: 0.06em;
     color: var(--color-brand-ink);
   }
   .roles dd {
@@ -304,11 +300,6 @@ const sourceList = Object.values(sources);
     gap: 18px;
     align-items: baseline;
   }
-  .area-head > span {
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    color: var(--color-text-secondary);
-  }
   h3 {
     font-size: var(--text-xl);
     font-weight: 500;
@@ -322,9 +313,8 @@ const sourceList = Object.values(sources);
   .anchor {
     margin: 18px 0;
     padding: 14px 16px;
-    border-left: 3px solid var(--color-accent-600);
     background: var(--color-soft);
-    border-radius: 0 8px 8px 0;
+    border-radius: 8px;
     font-size: var(--text-base);
     line-height: 1.65;
   }
@@ -342,8 +332,6 @@ const sourceList = Object.values(sources);
   }
   h4 {
     font-size: var(--text-2xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
     margin-bottom: 10px;
   }

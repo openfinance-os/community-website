@@ -7,7 +7,6 @@ import DeadlineCallout from '@components/learn/DeadlineCallout.astro';
 
 const startingPoints = [
   {
-    step: '01 / The essentials',
     type: 'Introduction',
     title: 'What changes when people can choose to share?',
     description:
@@ -16,7 +15,6 @@ const startingPoints = [
     action: 'Read Getting Started',
   },
   {
-    step: '02 / In practice',
     type: 'From Commons',
     title: 'Several accounts. One cash view.',
     description:
@@ -25,7 +23,6 @@ const startingPoints = [
     action: 'Explore the SME example',
   },
   {
-    step: '03 / Your proposition',
     type: 'Worksheet',
     title: 'Where do the gaps sit?',
     description:
@@ -117,12 +114,7 @@ const sources = [
       <Breadcrumb items={[{ label: 'Learn' }]} />
       <header class="page-intro learning-hero">
         <div>
-          <p class="eyebrow">Learn / UAE Open Finance</p>
-          <h1>
-            Understand the idea.
-            <br />
-            Find your next step.
-          </h1>
+          <h1>Learn about UAE Open Finance</h1>
           <PageUpdated date="2026-11-19" />
           <p class="lead">
             Start with the customer benefit. See a worked example. Then explore the evidence and
@@ -131,7 +123,7 @@ const sources = [
         </div>
         <aside class="reading-panel" aria-labelledby="reading-path-title">
           <h2 class="eyebrow" id="reading-path-title">
-            A useful first journey
+            Where to begin
           </h2>
           <ol class="reading-path">
             <li>
@@ -167,7 +159,7 @@ const sources = [
 
       <section class="learning-section" aria-labelledby="start-title">
         <div class="section-heading">
-          <h2 id="start-title">Start here. Go as far as you need.</h2>
+          <h2 id="start-title">Start here</h2>
           <p>Choose an introduction, a practical example, or a working document.</p>
         </div>
         <div class="journey-grid">
@@ -175,7 +167,6 @@ const sources = [
             <a href={item.href} class:list={['journey-card', { featured: index === 0 }]}>
               <div class="card-labels">
                 <>
-                  <span>{item.step}</span>
                   <span>{item.type}</span>
                 </>
               </div>
@@ -195,15 +186,12 @@ const sources = [
 
       <section class="learning-section" aria-labelledby="roles-title">
         <div class="section-heading">
-          <h2 id="roles-title">Go deeper, with your role in mind.</h2>
+          <h2 id="roles-title">Guides by role</h2>
           <p>A guide is an orientation. The official sources remain the authority.</p>
         </div>
         <div class="role-guides">
-          {roleGuides.map((guide, index) => (
+          {roleGuides.map((guide) => (
             <div class="role-row">
-              <span class="resource-number" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
               <div>
                 <>
                   <h3>{guide.title}</h3>
@@ -219,8 +207,8 @@ const sources = [
         </div>
         <div class="glossary-strip">
           <p>
-            <strong>A term getting in the way?</strong> Find plain explanations of the language used
-            across the ecosystem.
+            <strong>Key terms.</strong> Find plain explanations of the language used across the
+            ecosystem.
           </p>
           <dl class="glossary-grid">
             <div>
@@ -254,8 +242,7 @@ const sources = [
 
       <section class="learning-section" id="resources" aria-labelledby="sources-title">
         <div class="section-heading">
-          <p class="eyebrow">Sources and resources</p>
-          <h2 id="sources-title">Check the source. Keep the context.</h2>
+          <h2 id="sources-title">Sources and resources</h2>
           <p>
             Official requirements, public evidence, and community explanations serve different
             purposes.
@@ -308,7 +295,7 @@ const sources = [
 
       <aside class="watch-row" aria-labelledby="keep-learning-title">
         <div>
-          <h2 id="keep-learning-title">Keep learning as the ecosystem changes.</h2>
+          <h2 id="keep-learning-title">Follow what changes</h2>
           <p>
             Return to Ecosystem Watch for saved observations, or follow the news feed for articles
             and weekly digests.
@@ -353,8 +340,6 @@ const sources = [
   .eyebrow {
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--color-text-secondary);
     margin-bottom: var(--space-4);
   }
@@ -380,7 +365,6 @@ const sources = [
   .reading-panel h2 {
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
   }
   .reading-path {
     list-style: none;
@@ -497,15 +481,11 @@ const sources = [
   }
   .role-row {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-5);
     padding: var(--space-6) 0;
     border-bottom: 1px solid var(--color-border);
-  }
-  .resource-number {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
   }
   .role-row h3,
   .international-row h3 {

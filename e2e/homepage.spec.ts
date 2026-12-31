@@ -25,15 +25,19 @@ test.describe('Homepage', () => {
     await expect(statsSection.first()).toBeVisible();
   });
 
-  test('should display quick links section', async ({ page }) => {
-    // Check for the quick links section (target h2 in main content, not footer h3)
-    const quickLinksHeading = page.locator('main').getByRole('heading', { name: /Quick Links/i });
-    await expect(quickLinksHeading).toBeVisible();
-
-    // Should have at least 3 quick link cards
-    const quickLinkCards = page.locator('.quick-link-card, [class*="quick-link"]');
-    const count = await quickLinkCards.count();
-    expect(count).toBeGreaterThanOrEqual(3);
+  test('should offer three places to start', async ({ page }) => {
+    const main = page.locator('main');
+    await expect(main.getByRole('heading', { name: 'Start here', exact: true })).toBeVisible();
+    for (const [name, href] of [
+      [/Learn the basics/, '/learn'],
+      [/Prepare a proposition/, '/learn/readiness'],
+      [/Look at the data/, '/data-sandbox'],
+    ] as const) {
+      await expect(main.getByRole('link', { name }).first()).toHaveAttribute(
+        'href',
+        new RegExp(`^${href}/?$`)
+      );
+    }
   });
 
   test('should have working navigation links', async ({ page }) => {

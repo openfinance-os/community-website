@@ -204,3 +204,42 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
   });
 }
+
+const designRoutes = [
+  '/',
+  ...routes,
+  '/observatory/watch/changes/',
+  '/observatory/coverage/',
+  '/observatory/participants/',
+  '/learn/',
+  '/learn/readiness/',
+  '/learn/agentic/',
+  '/back-office/',
+  '/data-sandbox/',
+  '/about/',
+  '/newsletter/',
+];
+for (const width of [390, 1440]) {
+  test(`no side bars, small capitals or text under 12px at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of designRoutes) {
+      await page.goto(route);
+      const faults = await page.evaluate(() => {
+        const found = new Set<string>();
+        for (const el of document.querySelectorAll('body *')) {
+          if (el.closest('svg') || !el.checkVisibility()) continue;
+          const style = getComputedStyle(el);
+          const name = `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+          if (parseFloat(style.borderLeftWidth) >= 2 && parseFloat(style.borderRightWidth) < 2)
+            found.add(`side bar: ${name}`);
+          const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
+          if (!hasText) continue;
+          if (style.textTransform === 'uppercase') found.add(`capitals: ${name}`);
+          if (parseFloat(style.fontSize) < 12) found.add(`small text: ${name}`);
+        }
+        return [...found];
+      });
+      expect(faults, route).toEqual([]);
+    }
+  });
+}

@@ -2,7 +2,6 @@
 import PageLayout from '@layouts/PageLayout.astro';
 import NewsCard from '@components/news/NewsCard.astro';
 import NewsFilter from '@components/news/NewsFilter.astro';
-import Badge from '@components/common/Badge.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
 import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
@@ -39,32 +38,13 @@ const regionLabels: Record<string, string> = {
 };
 
 const formatDate = (d: Date) => {
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString('en-GB', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 };
-
-type BadgeVariant =
-  | 'active'
-  | 'inactive'
-  | 'official'
-  | 'milestone'
-  | 'community'
-  | 'global'
-  | 'opinion'
-  | 'LFI'
-  | 'BDSP'
-  | 'BSIP'
-  | 'ISP'
-  | 'TPP'
-  | 'uae'
-  | 'mena'
-  | 'region-global';
-
-const regionVariant = (region: string): BadgeVariant =>
-  (region === 'global' ? 'region-global' : region) as BadgeVariant;
 
 const getFeaturedHref = () => {
   if (!featuredArticle) return '#';
@@ -103,9 +83,6 @@ const getSourceName = (url: string, author?: string): string => {
 >
   <div class="news-page">
     <header class="page-intro page-header">
-      <div class="header-bg" aria-hidden="true">
-        <div class="grid-overlay"></div>
-      </div>
       <div class="header-content">
         <h1>News & Updates</h1>
         <p class="header-description">
@@ -118,18 +95,6 @@ const getSourceName = (url: string, author?: string): string => {
       <section class="featured-section">
         <div class="container">
           <div class="featured-label">
-            <span class="label-icon">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </span>
             {featuredOrigin === 'external' ? 'Latest coverage' : 'Latest'}
           </div>
           <a
@@ -140,14 +105,12 @@ const getSourceName = (url: string, author?: string): string => {
           >
             <div class="featured-content">
               <div class="featured-meta">
-                <div class="featured-badges">
-                  <Badge variant={featuredArticle.data.type} size="sm">
-                    {typeLabels[featuredArticle.data.type]}
-                  </Badge>
-                  <Badge variant={regionVariant(featuredArticle.data.region)} size="sm">
-                    {regionLabels[featuredArticle.data.region]}
-                  </Badge>
-                </div>
+                <span class="featured-labels">
+                  {[
+                    typeLabels[featuredArticle.data.type],
+                    regionLabels[featuredArticle.data.region],
+                  ].join(' · ')}
+                </span>
                 <time datetime={featuredArticle.data.date.toISOString()}>
                   {formatDate(featuredArticle.data.date)}
                 </time>
@@ -179,14 +142,6 @@ const getSourceName = (url: string, author?: string): string => {
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </span>
-              </div>
-            </div>
-            <div class="featured-decoration" aria-hidden="true">
-              <div class="decoration-circle" />
-              <div class="decoration-lines">
-                <span />
-                <span />
-                <span />
               </div>
             </div>
           </a>
@@ -354,26 +309,12 @@ const getSourceName = (url: string, author?: string): string => {
     padding: var(--space-16) var(--space-4) var(--space-12);
     background: var(--color-surface);
     color: var(--color-text);
-    text-align: center;
     overflow: hidden;
-  }
-
-  .header-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .grid-overlay {
-    position: absolute;
-    inset: 0;
-    background-image: var(--grid-pattern);
-    opacity: 0.3;
   }
 
   .header-content {
     position: relative;
-    max-width: 700px;
+    max-width: 1224px;
     margin: 0 auto;
   }
 
@@ -388,8 +329,7 @@ const getSourceName = (url: string, author?: string): string => {
   .header-description {
     font-size: var(--text-lg);
     color: var(--color-text-secondary);
-    max-width: 500px;
-    margin: 0 auto;
+    max-width: 600px;
     line-height: 1.6;
   }
 
@@ -407,17 +347,8 @@ const getSourceName = (url: string, author?: string): string => {
     font-size: var(--text-xs);
     font-family: var(--font-sans);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     color: var(--color-warning-text);
     margin-bottom: var(--space-4);
-  }
-
-  .label-icon {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    color: var(--color-accent-500);
   }
 
   .featured-card {
@@ -426,12 +357,7 @@ const getSourceName = (url: string, author?: string): string => {
     grid-template-columns: 1fr;
     gap: var(--space-6);
     padding: var(--space-8);
-    background: linear-gradient(
-      135deg,
-      var(--color-primary-50) 0%,
-      white 50%,
-      var(--color-accent-50) 100%
-    );
+    background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     text-decoration: none;
@@ -446,7 +372,6 @@ const getSourceName = (url: string, author?: string): string => {
 
   @media (min-width: 768px) {
     .featured-card {
-      grid-template-columns: 1fr auto;
       padding: var(--space-10);
     }
   }
@@ -472,13 +397,6 @@ const getSourceName = (url: string, author?: string): string => {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--space-3);
-  }
-
-  .featured-badges {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   .featured-meta time {
@@ -545,59 +463,6 @@ const getSourceName = (url: string, author?: string): string => {
     transition: transform var(--transition-fast);
   }
 
-  .featured-decoration {
-    display: none;
-    position: relative;
-    width: 120px;
-    height: 120px;
-  }
-
-  @media (min-width: 768px) {
-    .featured-decoration {
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  }
-
-  .decoration-circle {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border: 2px solid var(--color-primary-200);
-    border-radius: 50%;
-    opacity: 0.5;
-  }
-
-  .decoration-lines {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .decoration-lines span {
-    display: block;
-    height: 3px;
-    background: var(--color-primary-300);
-    border-radius: 2px;
-    opacity: 0.6;
-  }
-
-  .decoration-lines span:nth-child(1) {
-    width: 60px;
-  }
-
-  .decoration-lines span:nth-child(2) {
-    width: 40px;
-  }
-
-  .decoration-lines span:nth-child(3) {
-    width: 20px;
-  }
-
   /* Section Header */
   .section-header {
     min-width: 0;
@@ -630,8 +495,9 @@ const getSourceName = (url: string, author?: string): string => {
   }
 
   .container {
-    max-width: 1200px;
+    max-width: 1224px;
     margin: 0 auto;
+    padding-inline: 0;
   }
 
   .news-grid {
@@ -720,8 +586,6 @@ const getSourceName = (url: string, author?: string): string => {
     font-size: var(--text-sm);
     font-family: var(--font-sans);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--color-text-secondary);
     margin-bottom: var(--space-4);
   }
@@ -790,17 +654,8 @@ const getSourceName = (url: string, author?: string): string => {
     color: var(--color-accent-400);
   }
 
-  :global([data-theme='dark']) .label-icon {
-    color: var(--color-accent-400);
-  }
-
   :global([data-theme='dark']) .featured-card {
-    background: linear-gradient(
-      135deg,
-      var(--color-soft) 0%,
-      var(--color-soft) 50%,
-      var(--color-soft) 100%
-    );
+    background: var(--color-soft);
     border-color: var(--color-border);
   }
 
@@ -839,14 +694,6 @@ const getSourceName = (url: string, author?: string): string => {
 
   :global([data-theme='dark']) .featured-card:hover .featured-cta {
     color: var(--color-brand-ink);
-  }
-
-  :global([data-theme='dark']) .decoration-circle {
-    border-color: var(--color-primary-400);
-  }
-
-  :global([data-theme='dark']) .decoration-lines span {
-    background: var(--color-primary-400);
   }
 
   :global([data-theme='dark']) .section-title {

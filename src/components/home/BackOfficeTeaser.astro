@@ -8,12 +8,7 @@ const shown = areas.slice(0, 4);
 <section class="bo-teaser" aria-labelledby="bo-teaser-title">
   <div class="bo-inner">
     <div class="bo-copy">
-      <p class="eyebrow">Operating Open Finance / Banks and TPPs</p>
-      <h2 id="bo-teaser-title">
-        Going live is the start.
-        <br />
-        Then you have to run it.
-      </h2>
+      <h2 id="bo-teaser-title">Back office: the work after go-live</h2>
       <p>
         A customer asks about a consent. An invoice does not match. The regulator wants a record.
         See what the back office has to handle, from the bank side and the TPP side.
@@ -23,11 +18,10 @@ const shown = areas.slice(0, 4);
       </a>
       <BackOfficeEnquiry variant="inline" />
     </div>
-    <ol class="bo-list">
-      {shown.map((area, index) => (
+    <ul class="bo-list">
+      {shown.map((area) => (
         <li>
           <a href={`/back-office#${area.id}`}>
-            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <strong>{area.title}</strong>
             <small>{area.teaser}</small>
           </a>
@@ -39,7 +33,7 @@ const shown = areas.slice(0, 4);
           <span aria-hidden="true">→</span>
         </a>
       </li>
-    </ol>
+    </ul>
   </div>
 </section>
 
@@ -59,14 +53,6 @@ const shown = areas.slice(0, 4);
     background: var(--color-soft);
     border: 1px solid var(--color-border);
   }
-  .eyebrow {
-    font-size: var(--text-2xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-secondary);
-    margin-bottom: 16px;
-  }
   h2 {
     font-size: var(--text-title);
     font-weight: 500;
@@ -74,7 +60,7 @@ const shown = areas.slice(0, 4);
     line-height: 1.15;
     margin-bottom: 20px;
   }
-  .bo-copy > p:not(.eyebrow) {
+  .bo-copy > p {
     color: var(--color-text-secondary);
     line-height: 1.75;
     max-width: 470px;
@@ -106,8 +92,6 @@ const shown = areas.slice(0, 4);
   }
   .bo-list a {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    column-gap: 12px;
     row-gap: 2px;
     background: var(--color-card);
     border: 1px solid var(--color-border);
@@ -118,13 +102,6 @@ const shown = areas.slice(0, 4);
   .bo-list a:hover {
     border-color: var(--color-text-secondary);
     text-decoration: none;
-  }
-  .bo-list span {
-    grid-row: span 2;
-    font-size: var(--text-2xs);
-    letter-spacing: 0.06em;
-    color: var(--color-text-secondary);
-    padding-top: 4px;
   }
   .bo-list strong {
     font-size: var(--text-base);
