@@ -210,6 +210,7 @@ const designRoutes = [
   ...routes,
   '/observatory/watch/changes/',
   '/observatory/coverage/',
+  '/observatory/participants/',
   '/learn/',
   '/learn/readiness/',
   '/learn/agentic/',
