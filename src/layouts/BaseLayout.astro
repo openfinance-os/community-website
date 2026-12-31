@@ -1,6 +1,7 @@
 ---
 import { documentTitle as titleFor, metaDescription } from '@lib/seo';
 import { existingCard, ogCardPath } from '@lib/og-cards';
+import { analyticsVersion } from '@lib/analytics-version';
 import { editionsFor, pageLang } from '@lib/i18n';
 
 interface Props {
@@ -289,7 +290,7 @@ const breadcrumbSchema =
     />
 
     <!-- Shared analytics also covers the standalone Watcher endpoint. -->
-    <script is:inline defer src="/analytics/posthog.js"></script>
+    <script is:inline defer src={`/analytics/posthog.js?v=${analyticsVersion}`}></script>
     <!-- Theme initialization - prevent flash of wrong theme.
          Always resolve to an explicit data-theme (stored choice, else the
          system preference) so component-level [data-theme='dark'] rules
