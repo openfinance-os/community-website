@@ -74,3 +74,37 @@ test.describe('Who calls whom note chips', () => {
     await expect(pops.nth(0)).toBeHidden();
   });
 });
+
+test.describe('Who calls whom client notes', () => {
+  test('the note on who is behind Lean shows only while Lean is selected', async ({ page }) => {
+    await page.goto('/observatory/watch/flows/');
+    const note = page.locator('#behind-lean-tech');
+    const select = page.locator('#flows-select');
+    await expect(page.locator('#flows-panel .kicker')).toHaveText('All participants');
+    await expect(note).toBeHidden();
+
+    await select.selectOption('tpp:lean-tech');
+    await expect(note).toBeVisible();
+    const other = page.locator('#flows-select option[value^="tpp:"]:not([value="tpp:lean-tech"])');
+    await select.selectOption((await other.first().getAttribute('value'))!);
+    await expect(note).toBeHidden();
+
+    await select.selectOption('tpp:lean-tech');
+    await page.locator('#flows-reset').click();
+    await expect(note).toBeHidden();
+  });
+
+  test('a link straight to the note selects Lean and opens it', async ({ page }) => {
+    await page.goto('/observatory/watch/flows/#behind-lean-tech');
+    await expect(page.locator('#flows-select')).toHaveValue('tpp:lean-tech');
+    await expect(page.locator('#behind-lean-tech')).toBeInViewport();
+  });
+
+  test('without JavaScript the note stays readable', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/observatory/watch/flows/');
+    await expect(page.locator('#behind-lean-tech')).toBeVisible();
+    await context.close();
+  });
+});
