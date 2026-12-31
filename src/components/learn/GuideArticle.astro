@@ -1,0 +1,151 @@
+---
+/**
+ * One-column reading layout for short guides: breadcrumb, title, date, the
+ * answer in a sentence or two, then the sections passed as content.
+ * Pass <PageUpdated slot="updated" date="YYYY-MM-DD" /> from the page itself.
+ */
+import Breadcrumb from '@components/common/Breadcrumb.astro';
+
+interface Props {
+  heading: string;
+  answer: string;
+  crumbs: { label: string; href?: string }[];
+}
+
+const { heading, answer, crumbs } = Astro.props;
+---
+
+<div class="guide-page">
+  <article class="guide">
+    <Breadcrumb items={crumbs} />
+    <header class="page-intro">
+      <h1>{heading}</h1>
+      <slot name="updated" />
+      <p class="answer">{answer}</p>
+    </header>
+    <slot />
+  </article>
+</div>
+
+<style>
+  .guide-page {
+    padding: var(--space-8) var(--space-4) var(--space-16);
+  }
+  .guide {
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+  }
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .answer {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-xl);
+    line-height: 1.6;
+  }
+  .guide :global(h2) {
+    margin: var(--space-10) 0 var(--space-3);
+    font-size: var(--text-3xl);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .guide :global(h3) {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .guide :global(section > p),
+  .guide :global(li > p) {
+    margin: 0 0 var(--space-4);
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .guide :global(section > ul),
+  .guide :global(section > ol) {
+    margin: 0 0 var(--space-4);
+    padding-inline-start: var(--space-6);
+  }
+  .guide :global(section > ol.steps > li) {
+    padding-inline-start: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+  .guide :global(section > ul > li) {
+    margin-bottom: var(--space-2);
+  }
+  .guide :global(section a) {
+    color: var(--color-brand-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .guide :global(pre) {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* A command scrolls instead of wrapping, so it never looks broken in two. */
+  .guide :global(pre.command) {
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .guide :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+  .guide :global(th),
+  .guide :global(td) {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+  .guide :global(section > p.after-table) {
+    margin-top: var(--space-4);
+  }
+  .guide :global(thead th),
+  .guide :global(tbody th) {
+    font-weight: 600;
+  }
+  @media (max-width: 560px) {
+    .guide :global(thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .guide :global(tr),
+    .guide :global(tbody th),
+    .guide :global(td) {
+      display: block;
+    }
+    .guide :global(tr) {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .guide :global(tbody th),
+    .guide :global(td) {
+      padding: 0 0 var(--space-1);
+      border: 0;
+    }
+    .guide :global(td[data-label])::before {
+      content: attr(data-label) ': ';
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

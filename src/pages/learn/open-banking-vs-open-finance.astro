@@ -1,0 +1,127 @@
+---
+import PageUpdated from '@components/learn/PageUpdated.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import GuideArticle from '@components/learn/GuideArticle.astro';
+import { guideSchema } from '@lib/guide-schema';
+
+const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
+const FCA = 'https://www.fca.org.uk/firms/open-banking-open-finance';
+
+const rows = [
+  {
+    topic: 'Products',
+    uk: 'Bank and other payment accounts',
+    uae: 'Accounts, savings, cards, loans, mortgages, foreign exchange and insurance',
+  },
+  {
+    topic: 'What an app can do with consent',
+    uk: 'Read account data and start payments',
+    uae: 'Read account and insurance data, and start payments',
+  },
+  {
+    topic: 'How apps connect',
+    uk: 'To each bank’s own interface',
+    uae: 'Through one central API Hub',
+  },
+  {
+    topic: 'Who sets the rules',
+    uk: 'The Payment Services Regulations 2017 and a 2017 order from the Competition and Markets Authority. The Financial Conduct Authority supervises providers',
+    uae: 'The Central Bank of the UAE (CBUAE) and its Open Finance Regulation',
+  },
+];
+
+const title = 'Open banking vs open finance in the UAE: the difference';
+const description =
+  'Open banking covers payment accounts. Open finance adds savings, loans, mortgages and insurance. The UAE regulates open finance, through one central API Hub.';
+---
+
+<PageLayout
+  title={title}
+  breadcrumbCurrent="Open banking vs open finance"
+  description={description}
+  type="article"
+  modifiedTime="2026-12-31"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/learn/open-banking-vs-open-finance/',
+    updated: '2026-12-31',
+    site: Astro.site,
+  })}
+>
+  <GuideArticle
+    heading="Open banking vs open finance in the UAE"
+    answer="Open banking lets people share payment account data and pay from their account through other apps. Open finance applies the same idea to more products, such as loans and insurance. The UAE’s rules cover open finance as a whole, and open banking is one part of it."
+    crumbs={[{ label: 'Learn', href: '/learn' }, { label: 'Open banking vs open finance' }]}
+  >
+    <Fragment slot="updated">
+      <PageUpdated date="2026-12-31" />
+    </Fragment>
+
+    <section aria-labelledby="compare">
+      <h2 id="compare">How UAE Open Finance compares with UK open banking</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Topic</th>
+            <th scope="col">UK open banking</th>
+            <th scope="col">UAE Open Finance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.topic}</th>
+              <td data-label="UK">{row.uk}</td>
+              <td data-label="UAE">{row.uae}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="after-table">
+        Sources: <a href={FCA}>FCA on open banking and open finance</a> and Article 5 of the{' '}
+        <a href={REGULATION}>CBUAE Open Finance Regulation</a>. The UK is also working on open
+        finance. Our <a href="/global/uk/">UK page</a> has more.
+      </p>
+    </section>
+
+    <section aria-labelledby="covers">
+      <h2 id="covers">What UAE Open Finance covers</h2>
+      <p>
+        Article 5 of the regulation lists the products. They include current and savings accounts,
+        credit and debit cards, standing orders, direct debits, prepaid accounts, personal loans,
+        mortgages, foreign exchange, and life and general insurance.
+      </p>
+      <p>
+        Products regulated by the Securities and Commodities Authority are left out unless that
+        authority approves them.
+      </p>
+      <p>
+        The regulation arrives in phases. The first covers banks, including branches of foreign
+        banks, and insurance companies. A product being in scope does not mean every bank offers it
+        through an API today. The{' '}
+        <a href="/observatory/participants/">list of banks, insurers and providers</a> shows what
+        each one has published.
+      </p>
+    </section>
+
+    <section aria-labelledby="customers">
+      <h2 id="customers">What it means for a customer</h2>
+      <p>
+        A customer can let a licensed app read their data or start a payment. They approve this with
+        their own bank or insurer, and they can withdraw it. The customer brand for this is Al
+        Tareq. The <a href="/learn/getting-started/">getting started guide</a> explains who does
+        what.
+      </p>
+    </section>
+
+    <section aria-labelledby="companies">
+      <h2 id="companies">What it means for a company</h2>
+      <p>
+        A service that worked with UK or EU open banking needs changes for the UAE. It needs
+        permission from the CBUAE, and it connects to the central API Hub instead of to each bank.
+        See <a href="/learn/tpp-guide/">how to become a provider in the UAE</a>.
+      </p>
+    </section>
+  </GuideArticle>
+</PageLayout>
