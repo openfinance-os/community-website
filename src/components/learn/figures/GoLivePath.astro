@@ -1,0 +1,94 @@
+---
+/** Permission and certification run side by side, and both must finish before production. */
+---
+
+<figure class="path" aria-label="The path to go-live">
+  <div class="together">
+    <p class="when">At the same time</p>
+    <div class="stage">
+      <p class="who">CBUAE</p>
+      <p class="what">Licence or approval</p>
+      <p>Up to 60 working days</p>
+    </div>
+    <div class="stage">
+      <p class="who">Nebras</p>
+      <p class="what">Four certifications</p>
+      <p>Functional, user experience, FAPI and security</p>
+    </div>
+  </div>
+  <div class="stage next">
+    <p class="who">With partner banks</p>
+    <p class="what">Prove it in production</p>
+    <p>Two weeks to a month, test users only</p>
+  </div>
+  <div class="stage next live">
+    <p class="who">All customers</p>
+    <p class="what">Go live</p>
+    <p>After Nebras approves the trial</p>
+  </div>
+</figure>
+
+<style>
+  .path {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: var(--space-8);
+    align-items: center;
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+  p {
+    margin: 0;
+  }
+  .together {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-2xl);
+    background: var(--color-soft);
+  }
+  .when {
+    font-weight: 600;
+  }
+  .stage {
+    position: relative;
+    padding: var(--space-4);
+    border-radius: var(--radius-xl);
+    background: var(--color-primary-100);
+  }
+  .what {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .live {
+    background: var(--color-primary-fill);
+    color: #fff;
+  }
+  /* The line from the stage before */
+  .next::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--space-8);
+    height: 2px;
+    background: var(--color-primary-400);
+  }
+  @media (max-width: 700px) {
+    .path {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .next::before {
+      top: auto;
+      right: auto;
+      bottom: 100%;
+      left: 50%;
+      width: 2px;
+      height: var(--space-6);
+    }
+  }
+</style>

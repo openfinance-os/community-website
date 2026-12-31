@@ -2,9 +2,12 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import ScopeFigure from '@components/learn/figures/ScopeFigure.astro';
+import ConnectionFigure from '@components/learn/figures/ConnectionFigure.astro';
 import { guideSchema } from '@lib/guide-schema';
 
 const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
+const FCA_ACCOUNTS = 'https://handbook.fca.org.uk/handbook/PERG/15/3.html';
 const FCA = 'https://www.fca.org.uk/firms/open-banking-open-finance';
 
 const rows = [
@@ -32,7 +35,7 @@ const rows = [
 
 const title = 'Open banking vs open finance in the UAE: the difference';
 const description =
-  'Open banking covers payment accounts. Open finance adds savings, loans, mortgages and insurance. The UAE regulates open finance, through one central API Hub.';
+  'Open banking covers payment accounts. Open finance adds loans, mortgages and insurance. The UAE regulates open finance, through one central API Hub.';
 ---
 
 <PageLayout
@@ -58,8 +61,31 @@ const description =
       <PageUpdated date="2026-12-31" />
     </Fragment>
 
+    <section aria-labelledby="covers">
+      <h2 id="covers">What each one covers</h2>
+      <ScopeFigure />
+      <p>
+        In the UK, open banking covers <a href={FCA_ACCOUNTS}>payment accounts</a>. The UAE’s rules
+        go further. Article 5 of the regulation lists the products, which include current and
+        savings accounts, credit and debit cards, standing orders, direct debits, prepaid accounts,
+        personal loans, mortgages, foreign exchange, and life and general insurance.
+      </p>
+      <p>
+        Products regulated by the Securities and Commodities Authority are left out unless that
+        authority approves them.
+      </p>
+      <p>
+        The regulation arrives in phases. The first covers banks, including branches of foreign
+        banks, and insurance companies. A product being in scope does not mean every bank offers it
+        through an API today. The{' '}
+        <a href="/observatory/participants/">list of banks, insurers and providers</a> shows what
+        each one has published.
+      </p>
+    </section>
+
     <section aria-labelledby="compare">
       <h2 id="compare">How UAE Open Finance compares with UK open banking</h2>
+      <ConnectionFigure />
       <table>
         <thead>
           <tr>
@@ -82,26 +108,6 @@ const description =
         Sources: <a href={FCA}>FCA on open banking and open finance</a> and Article 5 of the{' '}
         <a href={REGULATION}>CBUAE Open Finance Regulation</a>. The UK is also working on open
         finance. Our <a href="/global/uk/">UK page</a> has more.
-      </p>
-    </section>
-
-    <section aria-labelledby="covers">
-      <h2 id="covers">What UAE Open Finance covers</h2>
-      <p>
-        Article 5 of the regulation lists the products. They include current and savings accounts,
-        credit and debit cards, standing orders, direct debits, prepaid accounts, personal loans,
-        mortgages, foreign exchange, and life and general insurance.
-      </p>
-      <p>
-        Products regulated by the Securities and Commodities Authority are left out unless that
-        authority approves them.
-      </p>
-      <p>
-        The regulation arrives in phases. The first covers banks, including branches of foreign
-        banks, and insurance companies. A product being in scope does not mean every bank offers it
-        through an API today. The{' '}
-        <a href="/observatory/participants/">list of banks, insurers and providers</a> shows what
-        each one has published.
       </p>
     </section>
 

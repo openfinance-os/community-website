@@ -2,6 +2,7 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import SandboxFlow from '@components/learn/figures/SandboxFlow.astro';
 import { guideSchema } from '@lib/guide-schema';
 
 const MCP_URL = 'https://mcp.openfinance-os.org/mcp';
@@ -48,6 +49,8 @@ const description =
       <PageUpdated date="2026-12-31" />
     </Fragment>
 
+    <SandboxFlow />
+
     <section aria-labelledby="connect">
       <h2 id="connect">Connect your assistant</h2>
       <p>Server address:</p>
@@ -77,26 +80,38 @@ const description =
 
     <section aria-labelledby="try">
       <h2 id="try">Try a first question</h2>
-      <pre><code>Open the salaried expat in the Open Finance sandbox. What is in the current account, and what leaves it every month?</code></pre>
-      <p>To answer, the agent can call these tools. This is what they return:</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Tool</th>
-            <th scope="col">Returns</th>
-          </tr>
-        </thead>
-        <tbody>
-          {calls.map((call) => (
+      <div class="chat">
+        <p class="who">You ask</p>
+        <p class="bubble ask">
+          Open the salaried expat in the Open Finance sandbox. What is in the current account, and
+          what leaves it every month?
+        </p>
+        <p class="who">The assistant looks it up with these tools</p>
+        <table>
+          <thead>
             <tr>
-              <th scope="row">
-                <code>{call.tool}</code>
-              </th>
-              <td>{call.returns}</td>
+              <th scope="col">Tool</th>
+              <th scope="col">Returns</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {calls.map((call) => (
+              <tr>
+                <th scope="row">
+                  <code>{call.tool}</code>
+                </th>
+                <td>{call.returns}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="who">What it can tell you</p>
+        <p class="bubble">
+          The current account holds AED 122,842.03. Fixed payments take AED 8,679 a month: rent of
+          AED 8,000, utilities of AED 407 and telecoms of AED 272.
+        </p>
+      </div>
+      <p>The figures come from the sandbox. Your assistant will word its answer in its own way.</p>
     </section>
 
     <section aria-labelledby="contents">
@@ -142,3 +157,34 @@ const description =
     </section>
   </GuideArticle>
 </PageLayout>
+
+<style>
+  .chat {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    background: var(--color-card);
+  }
+  .who {
+    margin: var(--space-5) 0 var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+  .who:first-child {
+    margin-top: 0;
+  }
+  .bubble {
+    max-width: 34rem;
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-xl);
+    background: var(--color-soft);
+    line-height: 1.5;
+  }
+  .ask {
+    background: var(--color-primary-fill);
+    color: #fff;
+  }
+</style>

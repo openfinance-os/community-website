@@ -4,6 +4,8 @@ import PageLayout from '@layouts/PageLayout.astro';
 import { roleLabels } from '@lib/taxonomy';
 import OperatorPointer from '@components/learn/OperatorPointer.astro';
 import GuideArticle from '@components/learn/GuideArticle.astro';
+import LicenceRoutes from '@components/learn/figures/LicenceRoutes.astro';
+import GoLivePath from '@components/learn/figures/GoLivePath.astro';
 import { guideSchema } from '@lib/guide-schema';
 
 const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
@@ -55,34 +57,10 @@ const description =
 
     <section aria-labelledby="licence">
       <h2 id="licence">Do you need a licence?</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Your company</th>
-            <th scope="col">What you need</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">
-              Bank, finance company, insurer, insurance broker, stored value facility or retail
-              payment service provider, already licensed by the CBUAE
-            </th>
-            <td>
-              No separate licence, but written notice to the CBUAE and its approval before you start
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Any other company, even with a different CBUAE licence</th>
-            <td>An Open Finance Licence, before you offer the service</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="after-table">
-        The CBUAE decides within 60 working days. For a notice, the time runs from the date of the
-        notice (<a href={DEEMED}>Article 3</a>). For a licence, it runs from the day you meet all
-        the conditions (Article 2). If the time passes without an answer, the request counts as
-        refused.
+      <LicenceRoutes />
+      <p>
+        If the 60 days pass without an answer, the request counts as refused. The rules are in
+        Article 2 for a licence and <a href={DEEMED}>Article 3</a> for a notice.
       </p>
     </section>
 
@@ -116,6 +94,7 @@ const description =
 
     <section aria-labelledby="steps">
       <h2 id="steps">Steps from idea to go-live</h2>
+      <GoLivePath />
       <ol class="steps">
         <li>
           <h3>Choose your services</h3>
