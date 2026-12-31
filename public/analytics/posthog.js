@@ -8,6 +8,23 @@
   if (window.__analyticsInitialized.productionPostHog) return;
   window.__analyticsInitialized.productionPostHog = true;
   const isWatcher = /^\/observatory\/watch\/?$/.test(window.location.pathname);
+  // Cookieless mode drops the IP address before PostHog can look up a country, so ask Cloudflare,
+  // which serves this site, on the site's own address. Only the two country letters are used.
+  // Visits are counted without a country if there is no answer within a second.
+  let country = {};
+  const countryKnown = Promise.resolve()
+    .then(() => fetch('/cdn-cgi/trace', { signal: AbortSignal.timeout(1000) }))
+    .then((response) => response.text())
+    .then((text) => {
+      const code = /^loc=([A-Z]{2})$/m.exec(text)?.[1];
+      if (!code || code === 'XX') return;
+      country = {
+        $geoip_country_code: code,
+        $geoip_country_name: new Intl.DisplayNames(['en'], { type: 'region' }).of(code),
+      };
+    })
+    .catch(() => {});
+
   !(function (t, e) {
     var o, n, p, r;
     e.__SV ||
@@ -31,7 +48,9 @@
           (p.onerror = function () {
             p = null;
           }),
-          (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(p, r));
+          countryKnown.then(function () {
+            (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(p, r);
+          }));
         var u = e;
         for (
           void 0 !== a ? (u = e[a] = []) : (a = 'posthog'),
@@ -66,16 +85,20 @@
       }),
       (e.__SV = 1));
   })(document, window.posthog || []);
-  posthog.init('phc_D5a06AlAIDy5EjIXmlLjhQMIAtBNfdtNyoybsJD3Ewv', {
-    api_host: 'https://us.i.posthog.com',
+  // EU cloud, project 305682, shared with www.middleleap.com: filter by host.
+  posthog.init('phc_uX5aZfGT4fK8gyHT8tTyagfDDiKkuekFpy8eiSuHbtK2', {
+    api_host: 'https://eu.i.posthog.com',
+    ui_host: 'https://eu.posthog.com',
     defaults: '2025-11-30',
     person_profiles: 'identified_only',
-    // Privacy notice (/privacy): no cookie and no ID that outlives the tab,
+    // Privacy notice (/privacy): no cookie, nothing stored in the browser,
     // no session recording, no surveys, and Do Not Track is honoured.
-    persistence: 'sessionStorage',
+    cookieless_mode: 'always',
     disable_session_recording: true,
     disable_surveys: true,
     respect_dnt: true,
+    before_send: (event) =>
+      event && { ...event, properties: { ...event.properties, ...country } },
     ...(isWatcher
       ? {
           capture_pageview: true,
@@ -84,6 +107,11 @@
         }
       : {}),
   });
+
+  // Broken links and mistyped addresses, so they can be found and fixed.
+  if (document.querySelector('[data-not-found]')) {
+    window.posthog.capture('page_not_found', { path: window.location.pathname });
+  }
 
   if (!isWatcher) return;
   // Only explicit public navigation events; no free text, payload data or replay.

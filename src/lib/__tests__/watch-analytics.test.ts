@@ -13,6 +13,9 @@ function browser(host = 'openfinance-os.org', path = '/observatory/watch/') {
   const globals: Record<string, any> = {
     Element,
     URL,
+    Intl,
+    AbortSignal,
+    fetch: async () => new Response('ip=192.0.2.7\nloc=DK\ntls=TLSv1.3\n'),
     location: { hostname: host, pathname: path, href: `https://${host}${path}` },
     document: {
       createElement: () => ({}),
@@ -23,6 +26,8 @@ function browser(host = 'openfinance-os.org', path = '/observatory/watch/') {
         listeners[type] = handler;
       },
       getElementById: (id: string) => (id === 'operations' ? {} : null),
+      querySelector: (selector: string) =>
+        selector === '[data-not-found]' && path === '/no-such-page' ? {} : null,
     },
   };
   globals.window = globals;
@@ -83,20 +88,21 @@ describe('standalone Watcher analytics', () => {
     }
   );
 
-  it('loads the existing US project once with page events and no Watcher replay/autocapture', () => {
+  it('loads the EU project once with page events and no Watcher replay/autocapture', async () => {
     const b = browser();
     b.run();
     b.run();
-    expect(b.scripts).toHaveLength(1);
+    expect(b.globals.posthog._i).toHaveLength(1);
+    await vi.waitFor(() => expect(b.scripts).toHaveLength(1));
     expect(b.scripts[0]).toMatchObject({
       async: true,
       crossOrigin: 'anonymous',
-      src: 'https://us-assets.i.posthog.com/static/array.js',
+      src: 'https://eu-assets.i.posthog.com/static/array.js',
       type: 'text/javascript',
     });
     expect(b.globals.posthog._i).toHaveLength(1);
     expect(b.globals.posthog._i[0][1]).toMatchObject({
-      api_host: 'https://us.i.posthog.com',
+      api_host: 'https://eu.i.posthog.com',
       capture_pageview: true,
       capture_pageleave: true,
       autocapture: false,
@@ -108,16 +114,46 @@ describe('standalone Watcher analytics', () => {
     const b = browser('openfinance-os.org', '/learn/');
     b.run();
     expect(b.globals.posthog._i[0][1]).toEqual({
-      api_host: 'https://us.i.posthog.com',
+      api_host: 'https://eu.i.posthog.com',
+      ui_host: 'https://eu.posthog.com',
       defaults: '2025-11-30',
       person_profiles: 'identified_only',
-      persistence: 'sessionStorage',
+      cookieless_mode: 'always',
       disable_session_recording: true,
       disable_surveys: true,
       respect_dnt: true,
+      before_send: expect.any(Function),
     });
     b.click('https://example.org/');
     expect(b.globals.posthog).toHaveLength(0);
+  });
+
+  it('adds the country from Cloudflare, and still loads when there is no answer', async () => {
+    const seen = async (fetchStub?: () => Promise<Response>) => {
+      const b = browser('openfinance-os.org', '/learn/');
+      if (fetchStub) b.globals.fetch = fetchStub;
+      b.run();
+      await vi.waitFor(() => expect(b.scripts).toHaveLength(1));
+      const { before_send } = b.globals.posthog._i[0][1];
+      expect(before_send(null)).toBeNull();
+      return { ...before_send({ properties: { $pathname: '/learn/' } }).properties };
+    };
+    expect(await seen()).toEqual({
+      $pathname: '/learn/',
+      $geoip_country_code: 'DK',
+      $geoip_country_name: 'Denmark',
+    });
+    expect(await seen(() => Promise.reject(new Error('offline')))).toEqual({
+      $pathname: '/learn/',
+    });
+  });
+
+  it('reports an address that has no page', () => {
+    const b = browser('openfinance-os.org', '/no-such-page');
+    b.run();
+    expect(JSON.parse(JSON.stringify(b.globals.posthog))).toEqual([
+      ['capture', 'page_not_found', { path: '/no-such-page' }],
+    ]);
   });
 
   it('tracks existing section selection and strips query strings from outbound sources', () => {

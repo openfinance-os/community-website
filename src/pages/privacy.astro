@@ -1,8 +1,8 @@
 ---
 import PageLayout from '@layouts/PageLayout.astro';
 
-const lastUpdated = '2026-12-22';
-const lastUpdatedLabel = '22 December 2026';
+const lastUpdated = '2026-12-31';
+const lastUpdatedLabel = '31 December 2026';
 ---
 
 <PageLayout
@@ -31,7 +31,7 @@ const lastUpdatedLabel = '22 December 2026';
           <a href="https://posthog.com/" rel="noopener noreferrer">
             PostHog
           </a>
-          , hosted in the United States, to measure how the site is used. While you browse, it
+          , on servers in the European Union, to measure how the site is used. While you browse, it
           records:
         </p>
         <ul>
@@ -44,20 +44,23 @@ const lastUpdatedLabel = '22 December 2026';
           <li>the site or campaign link that brought you here</li>
           <li>page loading times, and script errors that help us find broken pages</li>
           <li>
-            your browser, device type and approximate location, which PostHog derives from your IP
-            address
+            your browser, device type and country, which Cloudflare works out from your IP address
           </li>
         </ul>
         <p>
-          PostHog keeps a random identifier in your browser's session storage so that the pages of
-          one visit can be counted together. It is deleted when you close the tab. The site sets no
-          analytics cookies, does not record your session on screen, and shows no surveys. Apart
-          from search, text you type into forms is not recorded.
+          PostHog sets no cookies and stores nothing in your browser. To count the pages of one
+          visit together it uses a code made from your IP address and browser type, which changes
+          every day, and it does not keep the address. The site does not record your session on
+          screen and shows no surveys. Apart from search, text you type into forms is not recorded.
         </p>
         <p>
           The <a href="/learn/readiness">readiness worksheet</a> loads no analytics at all. The
           <a href="/observatory/watch">Watch</a> page records only page views and which section or
           source you open.
+        </p>
+        <p>
+          Cloudflare, which hosts the site, also counts page views and loading times. It sets no
+          cookies for this.
         </p>
       </section>
 
@@ -93,7 +96,8 @@ const lastUpdatedLabel = '22 December 2026';
         </ul>
         <p>
           Earlier versions of the site kept a visitor ID and visit count in local storage, and
-          PostHog kept its identifier in a cookie. The site now deletes both when you next visit.
+          PostHog kept its identifier in a cookie or in session storage. The site now deletes the
+          first two when you next visit, and your browser deletes the last when you close the tab.
         </p>
       </section>
 
