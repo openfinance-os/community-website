@@ -1,0 +1,323 @@
+---
+/** One plain, readable list of who is in UAE Open Finance. */
+import PageLayout from '@layouts/PageLayout.astro';
+import ObservatoryNav from '@components/observatory/ObservatoryNav.astro';
+import ObservatoryBand from '@components/observatory/ObservatoryBand.astro';
+import { getDirectoryRecords, getObservatorySnapshot } from '@lib/observatory-data';
+import { longDate } from '@lib/observatory-visuals';
+import {
+  buildParticipantList,
+  type ListedParticipant,
+  type ParticipantGroup,
+} from '@lib/participant-list';
+import { apiFamilyLabel } from '@lib/taxonomy';
+
+const { timestamp, source } = getObservatorySnapshot('production');
+const { participants, unmatched, liveAsOf, liveSource } =
+  buildParticipantList(getDirectoryRecords());
+
+const inGroup = (group: ParticipantGroup) => participants.filter((p) => p.group === group);
+const banks = inGroup('bank');
+const insurers = inGroup('insurer');
+const providers = inGroup('provider');
+const technical = inGroup('technical');
+const other = inGroup('other');
+
+const banksLive = banks.filter((p) => p.liveSince).length;
+const insurersLive = insurers.filter((p) => p.liveSince).length;
+const providersLive = providers.filter((p) => p.providerLiveSince).length;
+const banksAsProvider = banks.filter((p) => p.providerLiveSince).length;
+
+const apis = (p: ListedParticipant) => p.families.map(apiFamilyLabel).join(', ');
+const services = (p: ListedParticipant) =>
+  [
+    p.roles.includes('BDSP') && 'Read bank data',
+    p.roles.includes('BSIP') && 'Start payments',
+    p.roles.includes('ISP') && 'Insurance',
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+interface Column {
+  label: string;
+  value: (p: ListedParticipant) => string;
+  /** Shown when there is no value. */
+  none: string;
+  date?: boolean;
+}
+const opened: Column = {
+  label: 'Live since',
+  value: (p) => p.liveSince ?? '',
+  none: 'Not live',
+  date: true,
+};
+const published: Column = { label: 'APIs published', value: apis, none: 'None' };
+
+interface Section {
+  id: string;
+  heading: string;
+  intro: string;
+  rows: ListedParticipant[];
+  columns: Column[];
+}
+const groups: Section[] = [
+  {
+    id: 'banks',
+    heading: `Banks (${banks.length})`,
+    intro: `${banksLive} of ${banks.length} banks are commercially live, so licensed providers can reach their customers' accounts with consent. ${banksAsProvider} banks are also live as providers themselves, reading data from other banks or starting payments there.`,
+    rows: banks,
+    columns: [
+      published,
+      opened,
+      {
+        label: 'Live as a provider since',
+        value: (p) => p.providerLiveSince ?? '',
+        none: 'Not live',
+        date: true,
+      },
+    ],
+  },
+  {
+    id: 'insurers',
+    heading: `Insurers (${insurers.length})`,
+    intro:
+      insurersLive === 0
+        ? 'No insurer is commercially live yet.'
+        : `${insurersLive} of ${insurers.length} insurers are commercially live.`,
+    rows: insurers,
+    columns: [published, opened],
+  },
+  {
+    id: 'providers',
+    heading: `Third-party providers (${providers.length})`,
+    intro: `Companies that are not banks or insurers and read data or start payments with a customer's consent. ${providersLive} of ${providers.length} are commercially live.`,
+    rows: providers,
+    columns: [
+      { label: 'Registered to', value: services, none: 'Not published' },
+      { ...opened, value: (p) => p.providerLiveSince ?? '' },
+    ],
+  },
+  {
+    id: 'technical',
+    heading: `Technical service providers (${technical.length})`,
+    intro: 'Companies registered to supply technology or testing to the others.',
+    rows: technical,
+    columns: [],
+  },
+  {
+    id: 'other',
+    heading: `Other registrations (${other.length})`,
+    intro: 'Registrations we have not placed in a group yet.',
+    rows: other,
+    columns: [published, opened],
+  },
+];
+const sections = groups.filter((section) => section.rows.length > 0);
+---
+
+<PageLayout
+  title="Banks, insurers and TPPs in UAE Open Finance"
+  description={`${banks.length} banks, ${insurers.length} insurers and ${providers.length} third-party providers are registered in UAE Open Finance. See who is live, since when, and with which APIs.`}
+  lastUpdated={timestamp}
+  breadcrumbCurrent="Participants"
+>
+  <ObservatoryNav current="participants" />
+  <div class="participants-page">
+    <header>
+      <ObservatoryBand
+        art="field"
+        eyebrow="Participant list"
+        title="Who is in UAE Open Finance"
+        lede={`${banks.length} banks, ${insurers.length} insurers and ${providers.length} third-party providers are registered. ${banksLive} banks, ${insurersLive === 0 ? 'no insurers' : `${insurersLive} insurers`} and ${providersLive} of those providers are commercially live.`}
+      />
+      <p class="checked">
+        Registrations checked <time datetime={timestamp}>{longDate(timestamp.slice(0, 10))}</time>,
+        go-live dates <time datetime={liveAsOf}>{longDate(liveAsOf)}</time>.
+      </p>
+    </header>
+
+    {sections.map(({ id, heading, intro, rows, columns }) => (
+      <section aria-labelledby={id}>
+        <h2 id={id}>{heading}</h2>
+        <p>{intro}</p>
+        <table role="table" aria-labelledby={id}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                Name
+              </th>
+              {columns.map((column) => (
+                <th scope="col" role="columnheader" class:list={[{ 'date-column': column.date }]}>
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {rows.map((p) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  <a href={p.profileUrl}>{p.name}</a>
+                  {p.fullName && <span class="full-name">{p.fullName}</span>}
+                </th>
+                {columns.map((column) => {
+                  const value = column.value(p);
+                  return (
+                    <td role="cell" data-label={column.label} class:list={[{ none: !value }]}>
+                      {value && column.date ? (
+                        <time datetime={value}>{longDate(value)}</time>
+                      ) : (
+                        value || column.none
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))}
+
+    <section aria-labelledby="reading">
+      <h2 id="reading">How to read this list</h2>
+      <p>
+        <strong>Registered</strong> means listed in the public
+        <a href={source}>UAE Open Finance directory</a>. It is not a licence, and it does not mean a
+        service is open. An organisation can hold more than one registration, and names appear as
+        the directory publishes them.
+      </p>
+      <p>
+        <strong>Live</strong> dates come from
+        <a href={liveSource}>What’s Live on nebras-open-finance.com</a>, a community site that is
+        not official. For banks and insurers it means a certified go-live approval. For providers it
+        means a recorded go-live date and calls in the last 30 days, so a provider can drop out when
+        its calls stop. <a href="/observatory/methodology#live">How we count</a> has the detail.
+      </p>
+      {unmatched.length > 0 && (
+        <p>
+          Also listed as live, under a name we could not match to a registration:{' '}
+          {unmatched.join(', ')}.
+        </p>
+      )}
+      <p>
+        You may quote this list with a link. The records behind it are free to download under
+        <a href="/observatory/data">Datasets</a>, and
+        <a href="/observatory/coverage/">Compare API coverage</a> shows every API version.
+      </p>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .participants-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-4) var(--space-16);
+  }
+
+  .checked {
+    margin-top: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  section {
+    margin-top: var(--space-10);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-xl);
+    font-weight: 600;
+  }
+
+  section > p {
+    max-width: 800px;
+    margin-bottom: var(--space-3);
+    line-height: 1.7;
+  }
+
+  section a {
+    color: var(--color-brand-ink);
+  }
+
+  table {
+    width: 100%;
+    margin-top: var(--space-4);
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  thead th {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .date-column {
+    width: 20%;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  .full-name {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+
+  .none {
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 760px) {
+    table,
+    tbody,
+    tr,
+    tbody th,
+    td {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    tbody th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    td {
+      margin-top: var(--space-1);
+    }
+
+    td::before {
+      content: attr(data-label) ': ';
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

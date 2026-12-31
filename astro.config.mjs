@@ -40,10 +40,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: includeInSitemap,
-      customPages: [
-        'https://openfinance-os.org/brand/openfinance-os-brand-guidelines.html',
-        'https://openfinance-os.org/brand/logo-preview.html',
-      ],
+      customPages: ['https://openfinance-os.org/brand/openfinance-os-brand-guidelines.html'],
       serialize(item) {
         const pathname = new URL(item.url).pathname;
         const key = pathname.endsWith('/') ? pathname : `${pathname}/`;

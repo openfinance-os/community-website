@@ -86,6 +86,14 @@ export const observatoryMenu: ObservatoryMenuGroup[] = [
     icon: 'list',
     links: [
       {
+        label: 'Participant list',
+        icon: 'people',
+        key: 'participants',
+        pill: 'Participants',
+        href: '/observatory/participants/',
+        description: 'Every bank, insurer and provider, with published APIs and go-live dates',
+      },
+      {
         label: 'Production directory',
         icon: 'building',
         key: 'production',

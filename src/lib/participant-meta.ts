@@ -28,17 +28,16 @@ export function participantPageMeta(input: ParticipantMetaInput): {
     };
   }
 
+  // Lead with the words people search for. The registration ID is on the page
+  // itself; it is only needed here to tell two registrations of one name apart.
   const idSuffix = input.nameCollides ? ` (${input.id.slice(0, 8)})` : '';
   const title =
     input.environment === 'sandbox'
-      ? `${input.name}${idSuffix} (Sandbox)`
-      : `${input.name}${idSuffix}`;
+      ? `${input.name}${idSuffix}: UAE Open Finance sandbox`
+      : `${input.name}${idSuffix} in UAE Open Finance: roles and APIs`;
 
-  const identity = `${envLabel} registration ${input.id}`;
   const profile = input.profileDescription?.trim().replace(/\s+/g, ' ');
-  const description = profile
-    ? `${identity}. ${profile}`
-    : `${identity}. ${input.name} is listed in the UAE Open Finance ${envWord} directory with roles: ${input.roles.join(', ') || 'not published'}.`;
+  const summary = `${input.name}${idSuffix} in the UAE Open Finance ${envWord} directory. Roles: ${input.roles.join(', ') || 'not published'}. Published APIs, checked daily.`;
 
-  return { title, description };
+  return { title, description: profile ? `${summary} ${profile}` : summary };
 }
