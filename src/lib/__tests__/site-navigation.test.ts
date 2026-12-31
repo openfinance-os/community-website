@@ -23,6 +23,7 @@ describe('site navigation', () => {
     expect(tools.href).toBeUndefined();
     expect(tools.menu!.flatMap((group) => group.links.map((link) => link.href))).toEqual([
       '/data-sandbox',
+      '/data-sandbox/mcp',
       '/back-office',
     ]);
     // The arcade teaches, so it sits with the guides rather than the tools.

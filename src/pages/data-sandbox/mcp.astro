@@ -1,0 +1,129 @@
+---
+import PageUpdated from '@components/learn/PageUpdated.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import GuideArticle from '@components/learn/GuideArticle.astro';
+
+const MCP_URL = 'https://mcp.openfinance-os.org/mcp';
+const OFFICIAL_SANDBOX =
+  'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/195788812/API+Hub+Sandbox+User+Guide';
+
+// Values returned by the hosted server on 31 December 2026 for persona
+// salaried_expat_mid, median profile, seed 4729. The same three always return the same data.
+const calls = [
+  { tool: 'set_session', returns: 'Sara, a salaried expat' },
+  { tool: 'get_accounts', returns: 'A current account and a credit card' },
+  { tool: 'get_balances', returns: 'AED 122,842.03 in the current account' },
+  { tool: 'get_standing_orders', returns: 'Rent of AED 8,000 a month' },
+];
+---
+
+<PageLayout
+  title="Open banking MCP server with test data for AI agents"
+  breadcrumbCurrent="MCP server"
+  description="A free MCP server that gives Claude, ChatGPT and other AI agents synthetic UAE bank and insurance data. No sign-in, no API key and no real customers."
+>
+  <GuideArticle
+    heading="Test bank data for AI agents, over MCP"
+    answer="This free server gives an AI agent fictional UAE customers to work with: accounts, balances, transactions and insurance policies in the format of the UAE Open Finance Standards. It needs no sign-in or API key."
+    crumbs={[{ label: 'Data Sandbox', href: '/data-sandbox' }, { label: 'MCP server' }]}
+  >
+    <Fragment slot="updated">
+      <PageUpdated date="2026-12-31" />
+    </Fragment>
+
+    <section aria-labelledby="connect">
+      <h2 id="connect">Connect your assistant</h2>
+      <p>Server address:</p>
+      <pre><code>{MCP_URL}</code></pre>
+      <ul>
+        <li>
+          <strong>Claude:</strong> open{' '}
+          <a href="https://claude.ai/customize/connectors">Connectors</a>, choose Add custom
+          connector and paste the address. On Team and Enterprise plans, an owner adds it first.
+        </li>
+        <li>
+          <strong>ChatGPT:</strong> follow{' '}
+          <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">
+            OpenAI’s guide
+          </a>{' '}
+          to add a custom MCP server, and choose No authentication.
+        </li>
+        <li>
+          <strong>Other clients:</strong> use the Streamable HTTP transport.
+        </li>
+      </ul>
+      <p>For Claude Code, run:</p>
+      <pre><code>claude mcp add --transport http of-data-sandbox {MCP_URL}</code></pre>
+    </section>
+
+    <section aria-labelledby="try">
+      <h2 id="try">Try a first question</h2>
+      <pre><code>Open the salaried expat in the Open Finance sandbox. What is in the current account, and what leaves it every month?</code></pre>
+      <p>To answer, the agent can call these tools. This is what they return:</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Returns</th>
+          </tr>
+        </thead>
+        <tbody>
+          {calls.map((call) => (
+            <tr>
+              <th scope="row">
+                <code>{call.tool}</code>
+              </th>
+              <td>{call.returns}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="contents">
+      <h2 id="contents">What is in it</h2>
+      <ul>
+        <li>38 fictional customers, from a domestic worker to a corporate treasury</li>
+        <li>Bank accounts, balances, transactions, standing orders and direct debits</li>
+        <li>Motor, home, health, life, travel, renters and employment insurance</li>
+        <li>A fictional ATM directory</li>
+        <li>A builder that makes a new banking customer from a description</li>
+      </ul>
+      <p>
+        The same customer, settings and seed number always return the same data, so you can repeat a
+        test. You can also choose how many optional fields the bank fills in, to see how your agent
+        copes with gaps.
+      </p>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">What it does not do</h2>
+      <ul>
+        <li>It does not connect to a real bank or hold any real customer’s data.</li>
+        <li>It is read-only, so an agent cannot make a payment.</li>
+        <li>It does not ask for or enforce customer consent. A real service must.</li>
+        <li>
+          It follows version 2.1 of the Standards and is separate from the{' '}
+          <a href={OFFICIAL_SANDBOX}>official API Hub sandbox</a>.
+        </li>
+      </ul>
+      <p>
+        To see how consent works when an agent uses a real account, read{' '}
+        <a href="/learn/agentic/">agentic access to bank accounts in the UAE</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="code">
+      <h2 id="code">Code and licence</h2>
+      <p>
+        The code is open source under the MIT licence and the data is CC0, so you can use both in
+        your own tests and demos. See the{' '}
+        <a href="https://github.com/openfinance-os/data-sandbox/tree/main/packages/sandbox-mcp">
+          source on GitHub
+        </a>{' '}
+        for details. You can also <a href="/data-sandbox/">browse the customers</a> without an AI
+        assistant.
+      </p>
+    </section>
+  </GuideArticle>
+</PageLayout>

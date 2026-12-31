@@ -219,7 +219,7 @@ test.describe('Observatory submenu', () => {
     const panel = page.locator('#tools-menu');
     expect(
       await panel.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    ).toEqual(['/data-sandbox', '/back-office']);
+    ).toEqual(['/data-sandbox', '/data-sandbox/mcp', '/back-office']);
     await expect(panel.locator('a[href="/back-office"]')).toHaveAttribute('aria-current', 'page');
     await panel.locator('a[href="/data-sandbox"]').click();
     await expect(page).toHaveURL(/\/data-sandbox\/?$/);

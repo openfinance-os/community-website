@@ -31,7 +31,7 @@ export const learnMenu: DataMenuGroup[] = [
         label: 'TPP guide',
         icon: 'code',
         href: '/learn/tpp-guide',
-        description: 'For fintechs and other third-party providers',
+        description: 'Licence, certification and steps to go live',
       },
       {
         label: 'Bank guide',
@@ -89,6 +89,12 @@ export const learnMenu: DataMenuGroup[] = [
     icon: 'expand',
     links: [
       {
+        label: 'Open banking vs open finance',
+        icon: 'grid',
+        href: '/learn/open-banking-vs-open-finance',
+        description: 'What the UAE covers that open banking does not',
+      },
+      {
         label: 'Global perspective',
         icon: 'globe',
         href: '/global',
@@ -115,6 +121,12 @@ export const toolsMenu: DataMenuGroup[] = [
         icon: 'database',
         href: '/data-sandbox',
         description: 'Sample accounts, transactions and insurance payloads for fictional customers',
+      },
+      {
+        label: 'MCP server',
+        icon: 'braces',
+        href: '/data-sandbox/mcp',
+        description: 'Test bank data for Claude, ChatGPT and other AI agents',
       },
       {
         label: 'Back Office',
