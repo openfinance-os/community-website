@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 import { initEnhancedAnalytics } from '../../scripts/enhanced-analytics';
+import { analyticsVersion } from '../analytics-version';
 import { renderWatchContent } from '../watch-document';
 
 const bootstrap = readFileSync('public/analytics/posthog.js', 'utf8');
@@ -42,6 +43,13 @@ function browser(host = 'openfinance-os.org', path = '/observatory/watch/') {
 }
 
 describe('standalone Watcher analytics', () => {
+  it('gives the script a versioned address, so pages never keep an old security policy', () => {
+    expect(analyticsVersion).toMatch(/^[0-9a-f]{10}$/);
+    expect(readFileSync('src/layouts/BaseLayout.astro', 'utf8')).toContain(
+      '/analytics/posthog.js?v=${analyticsVersion}'
+    );
+  });
+
   it.each(['/learn/readiness', '/learn/readiness/'])(
     'does not load analytics or replay on the editable worksheet at %s',
     (path) => {
