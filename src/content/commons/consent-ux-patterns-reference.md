@@ -33,6 +33,8 @@ disclaimers:
 featured: false
 ---
 
+For the UAE rules, the consent states and what to build, read [how consent management works in the UAE](/learn/consent-management/).
+
 ## Key Takeaways for UAE Implementation
 
 The article outlines the OBIE (Open Banking Implementation Entity) three-stage consent model, which provides a useful framework for Al Tareq implementations:
@@ -65,7 +67,7 @@ The article emphasizes several principles that align with CBUAE's customer prote
 When building on the Al Tareq platform, consider:
 
 1. **Pre-consent education** - Help users understand Open Finance before the flow begins
-2. **Consent duration visibility** - Make the 90-day consent window clear
+2. **Consent duration visibility** - Show when the consent ends. In the UAE it can last up to one year
 3. **Account selection UX** - Allow granular control when multiple accounts exist
 4. **Post-consent confirmation** - Summarize what was shared and for how long
 

@@ -59,6 +59,12 @@ export const learnMenu: DataMenuGroup[] = [
         description: 'The API families and how they fit together',
       },
       {
+        label: 'Consent management',
+        icon: 'sliders',
+        href: '/learn/consent-management',
+        description: 'How customers allow, check and stop access',
+      },
+      {
         label: 'V2.2 deadline',
         icon: 'calendar',
         href: '/learn/uae-open-finance-v2-2-deadline',
@@ -88,6 +94,12 @@ export const learnMenu: DataMenuGroup[] = [
     heading: 'Wider view',
     icon: 'expand',
     links: [
+      {
+        label: 'Open finance platform',
+        icon: 'building',
+        href: '/learn/open-finance-platform',
+        description: 'What a platform does and who runs the UAE one',
+      },
       {
         label: 'Open banking vs open finance',
         icon: 'grid',
