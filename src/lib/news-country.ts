@@ -293,6 +293,7 @@ const COUNTRY_CENTROIDS: Partial<Record<NewsCountryCode, { lon: number; lat: num
   EU: { lon: 4.3517, lat: 50.8503 },
   FR: { lon: 2.2137, lat: 46.2276 },
   GB: { lon: -2.5, lat: 54.0 },
+  GE: { lon: 43.4, lat: 42.3 },
   GH: { lon: -1.0232, lat: 7.9465 },
   HK: { lon: 114.1694, lat: 22.3193 },
   IN: { lon: 78.9629, lat: 20.5937 },
