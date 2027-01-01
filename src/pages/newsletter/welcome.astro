@@ -3,21 +3,28 @@ import PageLayout from '@layouts/PageLayout.astro';
 import SlackJoin from '@components/common/SlackJoin.astro';
 import { REGISTRY_SNAPSHOT, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
 
-const pageDescription =
-  'Thanks for subscribing. The Open Finance OS briefing arrives every Monday at noon Dubai time.';
+const pageDescription = 'Thanks for subscribing to the Open Finance OS briefing.';
 const archiveUrl = '/newsletter/archive';
 ---
 
-<PageLayout title="Thanks for subscribing" description={pageDescription} robots="noindex, follow">
+<PageLayout
+  footerNewsletter={false}
+  title="Thanks for subscribing"
+  description={pageDescription}
+  robots="noindex, follow"
+>
   <div class="welcome-page">
     <section class="welcome page-intro" aria-labelledby="welcome-heading">
       <div class="welcome-inner">
         <p class="confirmed">You're confirmed</p>
         <h1 id="welcome-heading">Thanks for subscribing</h1>
-        <p class="cadence">The newsletter arrives every Monday at noon Dubai time.</p>
+        <p class="cadence">
+          The next issue comes to your inbox. We aim for once a week, and skip a week when there is
+          little to report.
+        </p>
 
         <article class="snapshot">
-          <h2>UAE Open Finance registry snapshot</h2>
+          <h2>UAE Open Finance registry snapshot, October 2026</h2>
           <p class="snapshot-lead">
             29 organisations, 30 registration IDs, 12 publish an auth server.
             <span class="as-of">Data as of 28 Oct 2026.</span>
@@ -40,7 +47,7 @@ const archiveUrl = '/newsletter/archive';
         </article>
 
         <nav class="next-links" aria-label="Where to go next">
-          <a href="/observatory">Observatory</a>
+          <a href="/observatory">Today's registry in the Observatory</a>
           <a href={archiveUrl}>Newsletter archive</a>
         </nav>
 
@@ -49,6 +56,14 @@ const archiveUrl = '/newsletter/archive';
     </section>
   </div>
 </PageLayout>
+
+<script>
+  // No form on this page, so bind the download and Slack links here.
+  import { bindSlackJoinLinks, bindSnapshotDownloadLinks } from '@lib/newsletter';
+
+  bindSlackJoinLinks(document);
+  bindSnapshotDownloadLinks(document);
+</script>
 
 <style>
   .welcome-page {

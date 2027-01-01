@@ -4,7 +4,12 @@ import Breadcrumb from '@components/common/Breadcrumb.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import SlackJoin from '@components/common/SlackJoin.astro';
 import rawIssues from '@data/newsletter/issues.json';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
+import {
+  NEWSLETTER_HEADING,
+  NEWSLETTER_PITCH,
+  NEWSLETTER_SOURCES,
+  SLACK_JOIN_PLACEMENTS,
+} from '@lib/newsletter';
 import {
   assertIssues,
   issueExcerpt,
@@ -60,6 +65,7 @@ const articleSchema = {
 ---
 
 <PageLayout
+  footerNewsletter={false}
   title={issue.subject}
   description={description}
   ogImage={ogImage}
@@ -113,7 +119,7 @@ const articleSchema = {
       <NewsletterSignup
         source={NEWSLETTER_SOURCES.archive}
         variant="card"
-        heading="Newsletter"
+        heading={NEWSLETTER_HEADING}
         description={NEWSLETTER_PITCH}
       />
       <p class="slack-cta">

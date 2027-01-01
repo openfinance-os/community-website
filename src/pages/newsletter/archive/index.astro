@@ -2,7 +2,7 @@
 import PageLayout from '@layouts/PageLayout.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import rawIssues from '@data/newsletter/issues.json';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
+import { NEWSLETTER_HEADING, NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import {
   assertIssues,
   issueExcerpt,
@@ -31,6 +31,7 @@ const formatCardDate = (iso: string) =>
 ---
 
 <PageLayout
+  footerNewsletter={false}
   title="Newsletter archive"
   description={description}
   ogImage={ARCHIVE_OG_PATH}
@@ -113,7 +114,7 @@ const formatCardDate = (iso: string) =>
         <NewsletterSignup
           source={NEWSLETTER_SOURCES.archive}
           variant="card"
-          heading="Newsletter"
+          heading={NEWSLETTER_HEADING}
           description={NEWSLETTER_PITCH}
         />
       </div>

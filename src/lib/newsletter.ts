@@ -12,7 +12,6 @@ export const SLACK_JOIN_PLACEMENTS = {
   newsletter: 'newsletter',
   thanks: 'newsletter-thanks',
   footer: 'footer',
-  home: 'home',
   nav: 'nav',
   archive: 'newsletter_archive',
   welcome: 'newsletter_welcome',
@@ -30,8 +29,11 @@ export const SNAPSHOT_DOWNLOAD_EVENT = REGISTRY_SNAPSHOT.event;
 
 export type SlackJoinPlacement = (typeof SLACK_JOIN_PLACEMENTS)[keyof typeof SLACK_JOIN_PLACEMENTS];
 
+export const NEWSLETTER_HEADING = 'Get the open finance briefing by email';
+
+/** What an issue holds. Check it against the last few issues before changing it. */
 export const NEWSLETTER_PITCH =
-  'Weekly UAE Open Finance and agentic finance briefing. One email, no spam.';
+  'One UAE Open Finance story explained, and the news worth knowing from other markets. About once a week, five minutes to read.';
 
 /** Hidden `tag` values sent with the Buttondown embed form. */
 export const NEWSLETTER_SOURCES = {

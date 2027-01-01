@@ -2,13 +2,21 @@
 import MiddleLeapLogo from './MiddleLeapLogo.astro';
 import MiddleLeapHelp from './MiddleLeapHelp.astro';
 import NewsletterSignup from './NewsletterSignup.astro';
-import { NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS, SLACK_JOIN_URL } from '../../lib/newsletter';
+import {
+  NEWSLETTER_HEADING,
+  NEWSLETTER_PITCH,
+  NEWSLETTER_SOURCES,
+  SLACK_JOIN_PLACEMENTS,
+  SLACK_JOIN_URL,
+} from '../../lib/newsletter';
 
 interface Props {
   lastUpdated?: string;
+  /** Off on pages whose own sign-up form sits near the end. */
+  newsletter?: boolean;
 }
 
-const { lastUpdated } = Astro.props;
+const { lastUpdated, newsletter = true } = Astro.props;
 // Keep the MiddleLeap help line off Observatory evidence and data pages, and off
 // the homepage, where the two teasers already carry it.
 const showHelpLine = Astro.url.pathname !== '/' && !Astro.url.pathname.startsWith('/observatory');
@@ -191,12 +199,14 @@ const formatDate = (dateStr: string) => {
     </div>
   </div>
 
-  <NewsletterSignup
-    source={NEWSLETTER_SOURCES.footer}
-    variant="footer"
-    heading="Weekly newsletter"
-    description="Weekly UAE Open Finance briefing. One email, no spam."
-  />
+  {newsletter && (
+    <NewsletterSignup
+      source={NEWSLETTER_SOURCES.footer}
+      variant="footer"
+      heading={NEWSLETTER_HEADING}
+      description={NEWSLETTER_PITCH}
+    />
+  )}
 
   <div class="footer-bottom">
     <div class="footer-bottom-inner">

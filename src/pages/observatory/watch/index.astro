@@ -54,6 +54,9 @@ const readouts = [
           through <time datetime={pulse.asOfData}>{longDate(pulse.asOfData)}</time>. Logs carry no
           environment label, and no public source reports uptime or latency.
         </p>
+        <p class="band-follow">
+          <a href="/newsletter/">Get the briefing by email</a>
+        </p>
         <ul class="watch-readouts">
           {readouts.map((r) => (
             <li>
@@ -87,6 +90,15 @@ const readouts = [
     max-width: 1256px;
     margin: 0 auto var(--space-6);
     padding: 0 var(--space-4);
+  }
+  .band-follow a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #f5c989;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .watch-readouts {
     list-style: none;
@@ -138,6 +150,15 @@ const readouts = [
     color: var(--color-text-secondary);
   }
   @media (min-width: 900px) {
+    .band-follow a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: #f5c989;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
     .watch-readouts {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

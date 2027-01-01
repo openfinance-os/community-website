@@ -61,7 +61,7 @@ describe('newsletter signup contract', () => {
 
   it('uses the public briefing pitch', () => {
     expect(NEWSLETTER_PITCH).toBe(
-      'Weekly UAE Open Finance and agentic finance briefing. One email, no spam.'
+      'One UAE Open Finance story explained, and the news worth knowing from other markets. About once a week, five minutes to read.'
     );
   });
 });
