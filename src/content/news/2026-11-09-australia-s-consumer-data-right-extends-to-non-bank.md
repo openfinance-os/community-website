@@ -6,8 +6,8 @@ region: global
 country: AU
 author: Banking Day
 source: https://www.bankingday.com/non-bank-lenders-join-the-consumer-data-right-for-consented-individual-data-sharing
-description: "Since 9 November, Australia's first designated non-bank lenders must share customer loan data, with the customer's consent, through the Consumer Data Right. Larger non-bank lenders follow from May 2027."
+description: "Since 9 November, Australia's first designated non-bank lenders must share customer loan data, with the customer's consent, through the Consumer Data Right. Further non-bank lenders follow from May 2027."
 external: true
 ---
 
-Since 9 November, Australia's first designated non-bank lenders must share customer loan data, with the customer's consent, through the Consumer Data Right. Larger non-bank lenders follow from May 2027.
+Since 9 November, Australia's first designated non-bank lenders must share customer loan data, with the customer's consent, through the Consumer Data Right. Further non-bank lenders follow from May 2027.
