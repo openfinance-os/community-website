@@ -1,25 +1,20 @@
 ---
 import PageLayout from '@layouts/PageLayout.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
-import { NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
-import { assertIssues, sortIssuesNewestFirst } from '@lib/newsletter-archive';
+import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
+import { assertIssues, formatIssueDate, sortIssuesNewestFirst } from '@lib/newsletter-archive';
 import registry from '../../../data/observatory/snapshots/latest.json';
 import watch from '../../../data/watch/payload.json';
 import rawIssues from '@data/newsletter/issues.json';
 import SlackJoin from '@components/common/SlackJoin.astro';
 import { ISSUE_OG_HEIGHT, ISSUE_OG_WIDTH, NEWSLETTER_OG_PATH } from '@lib/newsletter-images.mjs';
 
-const latestIssue = sortIssuesNewestFirst(assertIssues(rawIssues))[0];
-const latestIssuePath = latestIssue
-  ? `/newsletter/archive/${latestIssue.slug}`
-  : '/newsletter/archive';
+const [latestIssue, ...earlierIssues] = sortIssuesNewestFirst(assertIssues(rawIssues));
+const recentIssues = earlierIssues.slice(0, 4);
 
 const ogAlt =
   'Open Finance OS weekly briefing: the 5-minute weekly on UAE Open Finance, for the people building it.';
 const pageDescription = 'The 5-minute weekly on UAE Open Finance, for the people building it';
-const leadMagnet =
-  'Subscribe and get the UAE Open Finance registry snapshot: every bank, insurer and TPP registered in production, on one page.';
-
 // Read from the same saved data as the Observatory, so these never go stale.
 const { liveInProduction: withIssuer, totalParticipants: registered } = registry.production.summary;
 const snapshotDate = registry.production.timestamp.slice(0, 10);
@@ -70,6 +65,7 @@ const faqSchema = {
 ---
 
 <PageLayout
+  footerNewsletter={false}
   title="Newsletter"
   description={pageDescription}
   ogImage={NEWSLETTER_OG_PATH}
@@ -82,72 +78,41 @@ const faqSchema = {
     <section class="hero page-intro">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="issue-badge">
-            {latestIssue ? 'Latest briefing available' : 'Newsletter archive'}
-          </p>
           <h1>The 5-minute weekly on UAE Open Finance, for the people building it</h1>
           <p class="audience">
             For banks and LFIs, TPPs and fintechs, product teams, and policy people.
           </p>
-          <p class="issue-link">
-            <a href={latestIssuePath}>
-              {latestIssue ? 'Read the latest issue' : 'Browse the archive'}
-            </a>
-          </p>
-          <!-- Confirmed subscribers land on /newsletter/welcome for the registry snapshot. -->
           <NewsletterSignup
             source={NEWSLETTER_SOURCES.page}
             variant="page"
-            description={leadMagnet}
+            description={NEWSLETTER_PITCH}
           />
-          <p class="trust">
-            Curated by the Open Finance OS community · Free · Weekly · Unsubscribe anytime
-          </p>
           <!--
             TODO: social proof slot. Do not add invented subscriber counts or testimonials.
             When a real quote or a verified count exists, render it here.
           -->
         </div>
-        <figure class="hero-art">
-          <figcaption>In the briefing</figcaption>
-          <ul class="stat-chips">
-            <li>
-              <strong>
-                {withIssuer} of {registered}
-              </strong>
-              <span>production registrations publish an authorization server</span>
-              <small>Directory snapshot, {shortDate(snapshotDate)}</small>
-            </li>
-            <li>
-              <strong>{(watch.headline.totalAll / 1e6).toFixed(1)}M</strong>
-              <span>API calls logged from Nov 2025 to {shortDate(watch.asOfData)}</span>
-              <small>Public API log on nebras-open-finance.com, a community site</small>
-            </li>
-          </ul>
-          <a class="stat-source" href="/observatory/methodology">
-            How we count these numbers
-          </a>
-        </figure>
+        {latestIssue && (
+          <article class="latest-issue">
+            <p class="issue-date">Latest issue, {formatIssueDate(latestIssue.publish_date)}</p>
+            <h2>
+              <a href={`/newsletter/archive/${latestIssue.slug}`}>{latestIssue.subject}</a>
+            </h2>
+            {latestIssue.description && <p>{latestIssue.description}</p>}
+            <p class="issue-read" aria-hidden="true">
+              Read the latest issue →
+            </p>
+          </article>
+        )}
       </div>
     </section>
 
-    <section class="band band-tint" aria-labelledby="why-heading">
+    <section class="band band-tint" aria-labelledby="weekly-heading">
       <div class="section-inner">
-        <h2 id="why-heading">Why subscribe</h2>
-        <p class="section-lead">What changed in the ecosystem this week, with the numbers.</p>
-        <p class="why-source">Built from the public registry and platform data this site tracks.</p>
-        <ul class="why-list">
-          <li>New LFI and TPP registrations</li>
-          <li>API call volumes</li>
-          <li>Payment success rates</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="weekly-heading">
-      <div class="section-inner">
-        <h2 id="weekly-heading">What you get each week</h2>
-        <p class="section-lead">Three kinds of note, in the same short email.</p>
+        <h2 id="weekly-heading">What you get</h2>
+        <p class="section-lead">
+          Built from the public registry and platform data this site tracks.
+        </p>
         <div class="points">
           <article class="point">
             <div class="point-icon" aria-hidden="true">
@@ -164,7 +129,9 @@ const faqSchema = {
               </svg>
             </div>
             <h3>UAE Open Finance news</h3>
-            <p>Registry changes, bank launches, and the regulatory notes that matter this week.</p>
+            <p>
+              New LFI and TPP registrations, bank launches, and the regulatory notes that matter.
+            </p>
           </article>
           <article class="point">
             <div class="point-icon" aria-hidden="true">
@@ -183,9 +150,7 @@ const faqSchema = {
               </svg>
             </div>
             <h3>Agentic finance</h3>
-            <p>
-              How an agent, a consent, and a payment rail reach a bank, without the marketing fog.
-            </p>
+            <p>How AI agents will access UAE bank data and payments, explained as it happens.</p>
           </article>
           <article class="point">
             <div class="point-icon" aria-hidden="true">
@@ -203,71 +168,34 @@ const faqSchema = {
               </svg>
             </div>
             <h3>Data and charts</h3>
-            <p>Counts and comparisons from the public record, with the dates attached.</p>
+            <p>API call volumes and payment success rates, with the dates attached.</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="band band-tint" aria-labelledby="agentic-heading">
-      <div class="section-inner">
-        <h2 id="agentic-heading">As it happens</h2>
-        <p class="hook">
-          How AI agents will access UAE bank data and payments, explained as it happens.
+        <p class="counts">
+          On {shortDate(snapshotDate)}, {withIssuer} of {registered} production registrations
+          published an authorization server. The{' '}
+          <a href="https://nebras-open-finance.com/metrics">public API log</a>, kept by a community
+          site, held {(watch.headline.totalAll / 1e6).toFixed(1)}M calls from Nov 2025 to{' '}
+          {shortDate(watch.asOfData)}.{' '}
+          <a href="/observatory/methodology">How we count these numbers</a>
         </p>
       </div>
     </section>
 
-    <section class="band" aria-labelledby="issue-heading">
+    <section class="band" aria-labelledby="recent-heading">
       <div class="section-inner">
-        <h2 id="issue-heading">Inside an issue</h2>
-        <p class="section-lead">A sample of the 29 October briefing. The pictures are the email.</p>
-        <figure class="issue-frame">
-          <figcaption>Sample issue</figcaption>
-          <div class="issue-grid">
-            <img
-              src="/newsletter/story-registry-light.webp"
-              width="2400"
-              height="1000"
-              alt="UAE registry: 12 of 30 production registrations publish an authorization server. Production directory snapshot, 28 October 2026."
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src="/newsletter/story-calls-light.webp"
-              width="2400"
-              height="1000"
-              alt="Weekly digest: 1.42 million cumulative API calls from November 2025 to September 2026. Al Tareq platform logs via Ecosystem Watch, observed 26 October 2026."
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              class="issue-diagram"
-              src="/newsletter/agent-access.webp"
-              width="1800"
-              height="1350"
-              alt="Diagram of how an AI agent reaches a UAE bank: the customer gives consent, a licensed TPP acts within it, the Nebras API Hub stores authorization, and the bank returns data or executes the payment. Al Tareq is the customer-facing brand and Aani is the instant payment rail. Simplified community illustration, not an official diagram."
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src="/newsletter/story-nbf-light.webp"
-              width="2400"
-              height="1000"
-              alt="UAE banks: NBF Direct adds Open Finance with multi-bank access."
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src="/newsletter/topics.webp"
-              width="1800"
-              height="780"
-              alt="Bar chart of this issue’s seven stories: three on the UAE ecosystem, two on agentic payments, one on Pay by Bank in Europe, and one on commercial models."
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </figure>
+        <h2 id="recent-heading">Earlier issues</h2>
+        <ul class="issue-list">
+          {recentIssues.map((issue) => (
+            <li>
+              <a href={`/newsletter/archive/${issue.slug}`}>{issue.subject}</a>
+              <time datetime={issue.publish_date}>{formatIssueDate(issue.publish_date)}</time>
+            </li>
+          ))}
+        </ul>
+        <p class="all-issues">
+          <a href="/newsletter/archive">All issues</a>
+        </p>
       </div>
     </section>
 
@@ -300,7 +228,7 @@ const faqSchema = {
           source={NEWSLETTER_SOURCES.page}
           variant="band"
           idSuffix="cta"
-          description="One email a week. No spam."
+          description={NEWSLETTER_PITCH}
         />
       </div>
     </section>
@@ -332,27 +260,6 @@ const faqSchema = {
     align-items: center;
   }
 
-  .issue-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: var(--space-4);
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .issue-badge::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--color-accent);
-  }
-
   .newsletter-page h1,
   .newsletter-page h2 {
     font-family: var(--font-display);
@@ -375,64 +282,111 @@ const faqSchema = {
     line-height: 1.6;
   }
 
-  .issue-link {
-    margin-top: var(--space-4);
+  .latest-issue {
+    position: relative;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
   }
 
-  .issue-link a,
-  .stat-source {
+  .latest-issue:hover {
+    border-color: var(--color-brand-ink);
+  }
+
+  .latest-issue p {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .latest-issue h2 {
+    margin: var(--space-3) 0;
+    font-size: var(--text-2xl);
+  }
+
+  .latest-issue h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-xl);
+  }
+
+  .latest-issue .issue-read {
+    margin-top: var(--space-4);
+    color: var(--color-brand-ink);
+    font-weight: 600;
+  }
+
+  .latest-issue h2 a:focus-visible {
+    outline: none;
+  }
+
+  .latest-issue h2 a:focus-visible::after,
+  .issue-list a:focus-visible,
+  .all-issues a:focus-visible,
+  .counts a:focus-visible,
+  .faq summary:focus-visible {
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: 3px;
+  }
+
+  .issue-list {
+    margin: var(--space-6) 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .issue-list li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-6);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .issue-list li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .issue-list a {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .issue-list a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .issue-list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .issue-list time {
+    color: var(--color-text-secondary);
+  }
+
+  .all-issues a,
+  .counts a {
     color: var(--color-brand-ink);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  .issue-link a:focus-visible,
-  .stat-source:focus-visible,
-  .faq summary:focus-visible {
-    outline: 2px solid var(--color-accent-600);
-    outline-offset: 3px;
-  }
-
-  .trust {
-    max-width: 36rem;
-    margin-top: var(--space-4);
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-    line-height: 1.5;
-  }
-
-  .why-source {
-    max-width: 40rem;
-    margin-bottom: var(--space-5);
+  .counts {
+    max-width: 46rem;
+    margin-top: var(--space-6);
     color: var(--color-text-secondary);
     line-height: 1.6;
   }
 
-  .why-list {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .why-list li {
-    padding: var(--space-4);
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .hook {
-    max-width: 40rem;
-    margin-top: var(--space-4);
-    color: var(--color-brand-ink);
-    font-size: var(--text-2xl);
-    font-weight: 500;
-    line-height: 1.4;
+  .faq {
+    margin-top: var(--space-6);
   }
 
   .faq details {
@@ -474,63 +428,6 @@ const faqSchema = {
   .point p,
   .section-lead {
     color: var(--color-text-secondary);
-  }
-
-  .hero-art {
-    margin: 0;
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-
-  .hero-art figcaption {
-    color: var(--color-text-secondary);
-    font-size: var(--text-xs);
-    font-weight: 600;
-  }
-
-  .stat-chips {
-    display: grid;
-    gap: var(--space-3);
-    margin: var(--space-4) 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .stat-chips li {
-    min-width: 0;
-    padding: var(--space-4);
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .stat-chips strong {
-    display: block;
-    color: var(--color-brand-ink);
-    font-size: var(--text-3xl);
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-
-  .stat-chips span {
-    display: block;
-    margin-top: var(--space-1);
-    color: var(--color-text);
-    font-size: var(--text-base);
-  }
-
-  .stat-chips small {
-    display: block;
-    margin-top: var(--space-2);
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-  }
-
-  .stat-source {
-    font-size: var(--text-sm);
   }
 
   .band-tint {
@@ -581,34 +478,6 @@ const faqSchema = {
     line-height: 1.6;
   }
 
-  .issue-frame {
-    margin: 0;
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-
-  .issue-frame figcaption {
-    margin-bottom: var(--space-5);
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .issue-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  .issue-grid img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
   .signup-band {
     background: var(--color-primary);
   }
@@ -618,20 +487,8 @@ const faqSchema = {
   }
 
   @media (min-width: 800px) {
-    .why-list,
     .points {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .issue-grid {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
-
-    .issue-grid .issue-diagram {
-      grid-column: 1 / -1;
-      width: min(100%, 720px);
-      margin-inline: auto;
     }
   }
 

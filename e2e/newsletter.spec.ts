@@ -57,28 +57,18 @@ test('newsletter page has metadata, the embed form, and a thank-you state', asyn
     'content',
     /weekly briefing/i
   );
-  await expect(page.getByRole('heading', { name: 'What you get each week' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Inside an issue' })).toBeVisible();
-  await expect(page.getByText('Latest briefing available')).toBeVisible();
-  await expect(page.locator('.hero-art')).toContainText(
+  await expect(page.getByRole('heading', { name: 'What you get' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Earlier issues' })).toBeVisible();
+  await expect(page.locator('.counts')).toContainText(
     `${summary.liveInProduction} of ${summary.totalParticipants}`
   );
-  await expect(page.locator('.hero-art')).toContainText('API calls logged');
-  await expect(page.locator('img[src="/newsletter/story-registry-light.webp"]')).toHaveAttribute(
-    'loading',
-    'lazy'
-  );
-  await expect(page.locator('img[src="/newsletter/story-registry.webp"]')).toHaveCount(0);
-  await expect(page.locator('img[src="/newsletter/agent-access.webp"]')).toHaveAttribute(
-    'loading',
-    'lazy'
-  );
+  await expect(page.locator('.counts')).toContainText('calls from Nov 2025');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://openfinance-os.org/newsletter/'
   );
   await expect(page.getByRole('heading', { level: 1, name: pitch })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Read the latest issue' })).toHaveAttribute(
+  await expect(page.locator('.latest-issue a')).toHaveAttribute(
     'href',
     `/newsletter/archive/${latestIssue.slug}`
   );
@@ -144,17 +134,18 @@ test('newsletter page has metadata, the embed form, and a thank-you state', asyn
   await expect(page.locator('[data-newsletter-thanks-title]')).toBeFocused();
 });
 
-test('homepage strip and nav expose the newsletter and Slack invite', async ({ page }) => {
+test('homepage has one form beside the news, and one in the footer', async ({ page }) => {
   await page.goto('/');
   const slackUrl =
     'https://join.slack.com/t/openfinance-os/shared_invite/zt-4f6yrsi0w-qPd32ve~7Czekf0BWJRgLQ';
-  await expect(page.getByRole('heading', { name: 'Stay in the loop' })).toBeVisible();
-  await expect(
-    page.locator('.stay-loop form[data-newsletter-signup] input[name="tag"]')
-  ).toHaveValue('home');
-  const homeSlack = page.locator('a[data-slack-join="home"]');
-  await expect(homeSlack).toHaveAttribute('href', slackUrl);
-  await expect(homeSlack).toHaveText(/Join the Slack/);
+  const homeForm = page.locator('main form[data-newsletter-signup]');
+  await expect(homeForm).toHaveCount(1);
+  await expect(homeForm.locator('input[name="tag"]')).toHaveValue('home');
+  await expect(page.locator('.newsletter-latest a')).toHaveAttribute(
+    'href',
+    `/newsletter/archive/${latestIssue.slug}`
+  );
+  await expect(page.locator('footer form[data-newsletter-signup]')).toHaveCount(1);
   const navSlack = page.locator('a[data-slack-join="nav"]').first();
   await expect(navSlack).toHaveAttribute('href', slackUrl);
   await expect(page.locator('header.header .header-actions a[href="/newsletter"]')).toBeVisible();
@@ -179,6 +170,8 @@ test('footer and news forms post to Buttondown with a source tag', async ({ page
   const articleForm = page.locator('main form[data-newsletter-signup]');
   await expect(articleForm.locator('input[name="tag"]')).toHaveValue('news');
   await expect(articleForm.locator('input[name="email"]')).toHaveAttribute('required', '');
+  // One form at the end of the page, not two in a row.
+  await expect(page.locator('footer form[data-newsletter-signup]')).toHaveCount(0);
 });
 
 test('confirmed subscribers land on a noindex welcome page', async ({ page }) => {
@@ -193,7 +186,7 @@ test('confirmed subscribers land on a noindex welcome page', async ({ page }) =>
   await expect(
     page.getByRole('heading', { level: 1, name: 'Thanks for subscribing' })
   ).toBeVisible();
-  await expect(page.locator('main')).toContainText('every Monday at noon Dubai time');
+  await expect(page.locator('main')).toContainText('We aim for once a week');
   await expect(page.locator('main')).toContainText('29 organisations');
   await expect(page.locator('main')).toContainText('30 registration IDs');
   await expect(page.locator('main')).toContainText('12 publish an auth server');
@@ -254,9 +247,10 @@ test('confirmed subscribers land on a noindex welcome page', async ({ page }) =>
     )
     .toEqual([['slack_join_click', expect.objectContaining({ placement: 'newsletter_welcome' })]]);
 
-  await expect(
-    page.locator('main').getByRole('link', { name: 'Observatory', exact: true })
-  ).toHaveAttribute('href', '/observatory');
+  await expect(page.locator('main').getByRole('link', { name: /Observatory/ })).toHaveAttribute(
+    'href',
+    '/observatory'
+  );
   const archive = page.locator('main').getByRole('link', { name: /Newsletter archive/ });
   await expect(archive).toHaveAttribute('href', '/newsletter/archive');
   await expect(page.locator('header.header .header-actions a[href="/newsletter"]')).toBeVisible();

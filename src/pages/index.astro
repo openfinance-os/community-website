@@ -13,8 +13,7 @@ import EcosystemRecord from '@components/home/EcosystemRecord.astro';
 import LatestNews from '@components/home/LatestNews.astro';
 import WatchBriefing from '@components/home/WatchBriefing.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
-import SlackJoin from '@components/common/SlackJoin.astro';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES, SLACK_JOIN_PLACEMENTS } from '@lib/newsletter';
+import { NEWSLETTER_HEADING, NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import type { ObservatorySnapshot } from '@lib/types';
 // Import observatory data
 import snapshot from '../../data/observatory/snapshots/latest.json';
@@ -91,6 +90,16 @@ const heroObservation = (data: ObservatorySnapshot, points: typeof history.produ
   <ArcadeStrip />
   <StartingPoints />
   <LatestNews limit={4} skip={3} />
+  <div class="home-newsletter">
+    <div class="home-newsletter-inner">
+      <NewsletterSignup
+        source={NEWSLETTER_SOURCES.home}
+        variant="home"
+        heading={NEWSLETTER_HEADING}
+        description={NEWSLETTER_PITCH}
+      />
+    </div>
+  </div>
   <DeadlineCallout placement="home" />
   <SandboxTeaser />
   <OpenCircuit />
@@ -102,19 +111,6 @@ const heroObservation = (data: ObservatorySnapshot, points: typeof history.produ
   <WatchBriefing />
 
   <EcosystemRecord />
-
-  <section class="stay-loop" aria-labelledby="stay-loop-title">
-    <div class="stay-loop-inner">
-      <div class="stay-loop-copy">
-        <h2 id="stay-loop-title">Stay in the loop</h2>
-        <p>{NEWSLETTER_PITCH}</p>
-      </div>
-      <div class="stay-loop-actions">
-        <NewsletterSignup source={NEWSLETTER_SOURCES.home} variant="home" />
-        <SlackJoin placement={SLACK_JOIN_PLACEMENTS.home} label="Join the Slack" variant="button" />
-      </div>
-    </div>
-  </section>
 
   <section class="community-section" aria-labelledby="community-title">
     <div class="community-band">
@@ -146,55 +142,16 @@ const heroObservation = (data: ObservatorySnapshot, points: typeof history.produ
 </PageLayout>
 
 <style>
-  .stay-loop {
+  .home-newsletter {
+    margin-bottom: var(--section-space);
     padding: var(--band-space) var(--section-gutter);
     background: var(--color-soft);
     border-block: 1px solid var(--color-border);
   }
 
-  .stay-loop-inner {
-    display: grid;
-    gap: var(--space-6);
+  .home-newsletter-inner {
     max-width: 1224px;
     margin: 0 auto;
-    align-items: end;
-  }
-
-  .stay-loop h2 {
-    color: var(--color-text);
-    font-size: var(--text-2xl);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-  }
-
-  .stay-loop-copy p {
-    max-width: 36rem;
-    margin-top: var(--space-3);
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
-
-  .stay-loop-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
-  }
-
-  .stay-loop :global(.newsletter-signup--home) {
-    flex: 1 1 18rem;
-  }
-
-  @media (min-width: 900px) {
-    .stay-loop-inner {
-      grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.4fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .stay-loop :global(.slack-join--button) {
-      width: 100%;
-    }
   }
 
   .community-section {

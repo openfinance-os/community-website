@@ -4,6 +4,8 @@ import {
   SLACK_JOIN_PLACEMENTS,
   type NewsletterSource,
 } from '../../lib/newsletter';
+import { assertIssues, formatIssueDate, sortIssuesNewestFirst } from '../../lib/newsletter-archive';
+import rawIssues from '../../../data/newsletter/issues.json';
 import SlackJoin from './SlackJoin.astro';
 
 interface Props {
@@ -15,6 +17,12 @@ interface Props {
 }
 
 const { source, variant = 'card', heading, description, idSuffix } = Astro.props;
+const latestIssue = sortIssuesNewestFirst(assertIssues(rawIssues))[0];
+// A real issue is the best reason to subscribe. The newsletter and archive pages show their own.
+const showLatest =
+  latestIssue &&
+  (variant === 'card' || variant === 'home') &&
+  !Astro.url.pathname.startsWith('/newsletter/');
 const fieldKey = idSuffix ? `${source}-${idSuffix}` : source;
 const headingId = `newsletter-heading-${fieldKey}`;
 const pitchId = `newsletter-pitch-${fieldKey}`;
@@ -38,6 +46,12 @@ const emailId = `newsletter-email-${fieldKey}`;
         {description && (
           <p id={pitchId} class="newsletter-pitch">
             {description}
+          </p>
+        )}
+        {showLatest && (
+          <p class="newsletter-latest">
+            Latest issue, {formatIssueDate(latestIssue.publish_date)}:{' '}
+            <a href={`/newsletter/archive/${latestIssue.slug}`}>{latestIssue.subject}</a>
           </p>
         )}
       </div>
@@ -73,12 +87,10 @@ const emailId = `newsletter-email-${fieldKey}`;
           Subscribe
         </button>
       </form>
-      {variant === 'page' && (
-        <p class="newsletter-privacy">
-          Your address goes to Buttondown, which sends the briefing.
-          <a href="/privacy">Privacy notice</a>
-        </p>
-      )}
+      <p class="newsletter-privacy">
+        Free. Buttondown sends it and emails you a link to confirm. Unsubscribe any time.{' '}
+        <a href="/privacy">Privacy notice</a>
+      </p>
     </div>
 
     {(variant === 'page' || variant === 'band') && (
@@ -90,7 +102,7 @@ const emailId = `newsletter-email-${fieldKey}`;
         >
           Thanks for subscribing.
         </p>
-        <p>Check your inbox to confirm. One email, no spam.</p>
+        <p>Check your inbox and press the link to confirm.</p>
         {variant === 'page' && (
           <p class="thanks-next">
             <SlackJoin placement={SLACK_JOIN_PLACEMENTS.thanks} />
@@ -213,7 +225,27 @@ const emailId = `newsletter-email-${fieldKey}`;
     color: var(--color-text-secondary);
   }
 
+  .newsletter-latest {
+    font-size: var(--text-base);
+    margin-bottom: var(--space-4);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .newsletter-latest a {
+    color: var(--color-brand-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .newsletter-signup--footer .newsletter-privacy,
+  .newsletter-signup--band .newsletter-privacy {
+    color: #c1d5ce;
+  }
+
   .newsletter-privacy a {
+    color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
@@ -302,13 +334,31 @@ const emailId = `newsletter-email-${fieldKey}`;
     box-shadow: 0 0 0 4px rgba(245, 201, 137, 0.35);
   }
 
-  .newsletter-signup--home {
-    margin: 0;
-    max-width: none;
+  .newsletter-signup--home .newsletter-heading {
+    font-size: var(--text-2xl);
+    font-weight: 500;
   }
 
-  .newsletter-signup--home .newsletter-form {
-    margin: 0;
+  .newsletter-signup--home .newsletter-pitch,
+  .newsletter-signup--home .newsletter-latest {
+    max-width: 36rem;
+  }
+
+  .newsletter-signup--home .newsletter-latest {
+    margin-bottom: 0;
+  }
+
+  .newsletter-signup--home .newsletter-layout {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .newsletter-signup--home .newsletter-layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-12);
+    }
   }
 
   .newsletter-signup--home .newsletter-input {

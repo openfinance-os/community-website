@@ -19,6 +19,8 @@ interface Props {
   articleSchema?: object;
   robots?: string;
   breadcrumbCurrent?: string;
+  /** Set to false when the page has its own sign-up form near the end. */
+  footerNewsletter?: boolean;
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   articleSchema,
   robots,
   breadcrumbCurrent,
+  footerNewsletter,
 } = Astro.props;
 // Arabic editions set the page language and direction in BaseLayout. Site chrome
 // stays English, so the header and footer opt back out and keep their layout.
@@ -67,7 +70,7 @@ const chrome = pageLang(Astro.url.pathname) === 'ar' ? ({ lang: 'en', dir: 'ltr'
       <slot />
     </main>
     <div class="chrome" {...chrome}>
-      <Footer lastUpdated={lastUpdated} />
+      <Footer lastUpdated={lastUpdated} newsletter={footerNewsletter} />
     </div>
   </div>
 </BaseLayout>

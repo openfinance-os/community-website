@@ -5,7 +5,7 @@ import NewsMap from '@components/news/NewsMap.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
 import { countryName, countryStoryLabel, newsCountries } from '@lib/news-country';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
+import { NEWSLETTER_HEADING, NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import { newsOrigin } from '@lib/news-origin';
 
 // One list, newest first. Origin stays on each card; do not split own posts out.
@@ -47,6 +47,7 @@ const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').len
 ---
 
 <PageLayout
+  footerNewsletter={false}
   title="News and analysis"
   description="News, weekly digests and analysis from the UAE and global Open Finance community."
 >
@@ -245,7 +246,7 @@ const originalCount = sortedNews.filter((a) => newsOrigin(a) !== 'external').len
         <NewsletterSignup
           source={NEWSLETTER_SOURCES.news}
           variant="card"
-          heading="Newsletter"
+          heading={NEWSLETTER_HEADING}
           description={NEWSLETTER_PITCH}
         />
 

@@ -4,7 +4,7 @@ import NewsCard from '@components/news/NewsCard.astro';
 import NewsFilter from '@components/news/NewsFilter.astro';
 import NewsletterSignup from '@components/common/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
-import { NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
+import { NEWSLETTER_HEADING, NEWSLETTER_PITCH, NEWSLETTER_SOURCES } from '@lib/newsletter';
 import { newsOrigin } from '@lib/news-origin';
 
 // One list, newest first. The hero is the latest item of either origin.
@@ -78,6 +78,7 @@ const getSourceName = (url: string, author?: string): string => {
 ---
 
 <PageLayout
+  footerNewsletter={false}
   title="News"
   description="Community-curated news and updates from the UAE Open Finance ecosystem."
 >
@@ -243,7 +244,7 @@ const getSourceName = (url: string, author?: string): string => {
         <NewsletterSignup
           source={NEWSLETTER_SOURCES.news}
           variant="card"
-          heading="Newsletter"
+          heading={NEWSLETTER_HEADING}
           description={NEWSLETTER_PITCH}
         />
       </div>
