@@ -41,7 +41,7 @@ test('English pages do not download the Arabic font', async ({ page }) => {
 
 test('Arabic pages fit a phone without horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const path of ['/ar/', ...pages.map(([, arabic]) => arabic)]) {
+  for (const path of ['/ar/', '/ar/learn/questions/', ...pages.map(([, arabic]) => arabic)]) {
     await page.goto(path);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width, path).toBeLessThanOrEqual(360);

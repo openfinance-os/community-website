@@ -42,6 +42,8 @@ const pages: Array<[path: string, eyebrow: string, title: string]> = [
   ['/learn/getting-started/', 'Learn', 'Getting started with UAE Open Finance'],
   ['/learn/tpp-guide/', 'Learn', 'How to become a TPP in the UAE'],
   ['/learn/open-banking-vs-open-finance/', 'Learn', 'Open banking vs open finance in the UAE'],
+  ['/learn/open-finance-platform/', 'Learn', 'What is an open finance platform?'],
+  ['/learn/consent-management/', 'Learn', 'How consent management works in the UAE'],
   ['/data-sandbox/mcp/', 'Data Sandbox', 'Test bank data for AI agents, over MCP'],
   ['/learn/bank-guide/', 'Learn', 'What a bank or LFI provides'],
   ['/learn/api-guide/', 'Learn', 'The UAE Open Finance APIs at a glance'],

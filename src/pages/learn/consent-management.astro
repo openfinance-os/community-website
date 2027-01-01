@@ -1,0 +1,153 @@
+---
+import PageUpdated from '@components/learn/PageUpdated.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import GuideArticle from '@components/learn/GuideArticle.astro';
+import { guideSchema } from '@lib/guide-schema';
+
+const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
+const REQUIREMENTS = 'https://nebras-open-finance.com/tech/tpp-standards/v2.1/consent/requirements';
+const INTERFACE =
+  'https://nebras-open-finance.com/tech/tpp-standards/v2.1/consent/consent-management-interface/';
+
+const states = [
+  { state: 'Awaiting authorisation', meaning: 'The customer has not approved it yet' },
+  { state: 'Authorised', meaning: 'The app can use it' },
+  { state: 'Suspended', meaning: 'Access is on hold' },
+  { state: 'Consumed', meaning: 'A one-time consent, such as a single payment, has been used' },
+  { state: 'Rejected', meaning: 'The request was turned down' },
+  { state: 'Revoked', meaning: 'It was withdrawn' },
+  { state: 'Expired', meaning: 'Its end date has passed' },
+];
+
+const title = 'Open banking consent management: how it works in the UAE';
+const description =
+  'How a customer gives, checks and withdraws consent in UAE Open Finance, who keeps the record, how long it lasts, and what apps and banks must build.';
+---
+
+<PageLayout
+  title={title}
+  breadcrumbCurrent="Consent management"
+  description={description}
+  type="article"
+  modifiedTime="2027-01-01"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/learn/consent-management/',
+    updated: '2027-01-01',
+    site: Astro.site,
+  })}
+>
+  <GuideArticle
+    heading="Consent management in open banking and open finance"
+    answer="Consent management is how a customer allows an app to use their financial data or make a payment, sees what they have allowed, and stops it. In the UAE, the central API Hub keeps the one official record of each consent. Apps and banks show it to the customer."
+    crumbs={[{ label: 'Learn', href: '/learn' }, { label: 'Consent management' }]}
+  >
+    <Fragment slot="updated">
+      <PageUpdated date="2027-01-01" />
+    </Fragment>
+
+    <section aria-labelledby="steps">
+      <h2 id="steps">How a consent works, step by step</h2>
+      <ol class="steps">
+        <li>
+          <h3>The app asks</h3>
+          <p>It tells the customer what it wants, why and for how long.</p>
+        </li>
+        <li>
+          <h3>The API Hub records the request</h3>
+          <p>From here the terms cannot change. Different terms need a new consent.</p>
+        </li>
+        <li>
+          <h3>The customer approves with their bank or insurer</h3>
+          <p>
+            They prove who they are to the bank, choose the accounts and approve. The app never sees
+            their password.
+          </p>
+        </li>
+        <li>
+          <h3>The app uses it</h3>
+          <p>The API Hub checks that the consent is still valid on every request.</p>
+        </li>
+        <li>
+          <h3>It ends</h3>
+          <p>
+            The consent expires, is used up, or is withdrawn by the customer. The API Hub then
+            refuses any further requests.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="rules">
+      <h2 id="rules">What the UAE rules require</h2>
+      <p>
+        Article 22 of the <a href={REGULATION}>CBUAE Open Finance Regulation</a> says a consent must
+        be:
+      </p>
+      <ul>
+        <li>
+          <strong>Explicit and specific.</strong> A clear action by the customer, for a stated
+          purpose. Two purposes need two consents that are easy to tell apart.
+        </li>
+        <li>
+          <strong>Limited.</strong> Asking for more data than the purpose needs makes the consent
+          invalid.
+        </li>
+        <li>
+          <strong>Time-bound.</strong> For recurring transactions, 12 months at most. The technical
+          standards apply a <a href={REQUIREMENTS}>one-year limit to every consent</a>.
+        </li>
+        <li>
+          <strong>Easy to withdraw.</strong> At any time, for any reason, and as simply as it was
+          given.
+        </li>
+      </ul>
+      <p>
+        Providers must keep consent records for at least five years (Article 13), even after the
+        customer withdraws.
+      </p>
+    </section>
+
+    <section aria-labelledby="states">
+      <h2 id="states">The states a consent can be in</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">State</th>
+            <th scope="col">What it means</th>
+          </tr>
+        </thead>
+        <tbody>
+          {states.map(({ state, meaning }) => (
+            <tr>
+              <th scope="row">{state}</th>
+              <td>{meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="build">
+      <h2 id="build">What to build</h2>
+      <p>
+        <strong>An app</strong> needs a <a href={INTERFACE}>consent management screen</a>. It lists
+        current and past consents, and lets the customer open, pause, restart or stop each one. Ask
+        for confirmation before a change, then make it take effect at once. Pausing only stops your
+        app from using the consent. Stopping ends it in the API Hub. A one-time consent that has
+        been used cannot be stopped.
+      </p>
+      <p>
+        <strong>A bank or insurer</strong> shows the approval screen with exactly what the app asked
+        for, and lets the customer see and withdraw consents. It reads the record from the API Hub
+        and does not keep a separate one.
+      </p>
+      <p>
+        For screen ideas, see these{' '}
+        <a href="/commons/consent-ux-patterns-reference/">consent design patterns from the UK</a>.
+        The <a href="/back-office/">back office guide</a> covers the daily work after launch.
+      </p>
+    </section>
+  </GuideArticle>
+</PageLayout>

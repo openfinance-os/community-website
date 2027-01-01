@@ -1,0 +1,117 @@
+---
+import PageUpdated from '@components/learn/PageUpdated.astro';
+import PageLayout from '@layouts/PageLayout.astro';
+import GuideArticle from '@components/learn/GuideArticle.astro';
+import ConnectionFigure from '@components/learn/figures/ConnectionFigure.astro';
+import { guideSchema } from '@lib/guide-schema';
+
+const REGULATION = 'https://rulebook.centralbank.ae/en/rulebook/open-finance-regulation-0';
+
+const title = 'Open finance platform: what it is and how the UAE’s works';
+const description =
+  'An open finance platform connects apps with banks and insurers, with the customer’s consent. What it does, who runs the UAE’s, and what to ask a supplier.';
+---
+
+<PageLayout
+  title={title}
+  breadcrumbCurrent="Open finance platform"
+  description={description}
+  type="article"
+  modifiedTime="2027-01-01"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/learn/open-finance-platform/',
+    updated: '2027-01-01',
+    site: Astro.site,
+  })}
+>
+  <GuideArticle
+    heading="What is an open finance platform?"
+    answer="An open finance platform connects licensed apps with banks and insurers, so that customers can share their financial data or pay from their account. The UAE has one national platform, the API Hub. Companies also sell platforms: software that helps a bank or an app connect to it."
+    crumbs={[{ label: 'Learn', href: '/learn' }, { label: 'Open finance platform' }]}
+  >
+    <Fragment slot="updated">
+      <PageUpdated date="2027-01-01" />
+    </Fragment>
+
+    <section aria-labelledby="does">
+      <h2 id="does">What an open finance platform does</h2>
+      <ul>
+        <li>
+          <strong>Checks who is asking.</strong> Only registered providers can connect.
+        </li>
+        <li>
+          <strong>Manages consent.</strong> It records what the customer agreed to, and stops access
+          when they withdraw it. See <a href="/learn/consent-management/">how consent works</a>.
+        </li>
+        <li>
+          <strong>Carries the request.</strong> It passes data and payment requests between the app
+          and the bank through <a href="/learn/api-guide/">standard APIs</a>.
+        </li>
+        <li>
+          <strong>Keeps everyone on the same rules.</strong> One standard, one test process and one
+          directory of who takes part.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="designs">
+      <h2 id="designs">One central platform, or many connections</h2>
+      <ConnectionFigure />
+      <p>
+        Countries choose different designs. In the UK, each bank runs its own interface and apps
+        connect to every bank, or use a company that has already done so. In the UAE, the platform
+        is shared and central. An app never calls a bank directly.
+      </p>
+    </section>
+
+    <section aria-labelledby="runs">
+      <h2 id="runs">Who runs the UAE platform: Nebras, Al Tareq and the CBUAE</h2>
+      <ul>
+        <li>
+          <strong>Nebras</strong> operates the platform, including the API Hub.
+        </li>
+        <li>
+          <strong>Al Tareq</strong> is the brand customers see.
+        </li>
+        <li>
+          <strong>The Central Bank of the UAE (CBUAE)</strong> sets the rules in its{' '}
+          <a href={REGULATION}>Open Finance Regulation</a>, licenses providers and supervises them.
+        </li>
+      </ul>
+      <p>
+        The <a href="/observatory/participants/">list of banks, insurers and providers</a> shows who
+        is registered on it. Open Finance OS is independent and runs none of it.
+      </p>
+    </section>
+
+    <section aria-labelledby="choose">
+      <h2 id="choose">Choosing a platform supplier</h2>
+      <p>
+        A bank or an app can build its own connection to the API Hub or buy software for it. Buying
+        software does not replace a licence, and your company stays responsible for services it
+        outsources. Ask each supplier:
+      </p>
+      <ol>
+        <li>Which side do you support: banks and insurers, or the apps that use their data?</li>
+        <li>Who is live with you in the UAE today, and for which services?</li>
+        <li>Which version of the UAE standards do you support, and how soon do you update?</li>
+        <li>Where is customer data stored? The rules require the UAE, with narrow exceptions.</li>
+        <li>What do you handle after launch, such as consent, disputes and reports?</li>
+      </ol>
+      <p>
+        The <a href="/back-office/">back office guide</a> covers the last question in detail.
+      </p>
+    </section>
+
+    <section aria-labelledby="try">
+      <h2 id="try">See the data before you choose</h2>
+      <p>
+        The <a href="/data-sandbox/">Data Sandbox</a> shows what a licensed app would receive, using
+        fictional customers. It is free and needs no licence. To offer a real service, read{' '}
+        <a href="/learn/tpp-guide/">how to become a provider in the UAE</a>.
+      </p>
+    </section>
+  </GuideArticle>
+</PageLayout>
