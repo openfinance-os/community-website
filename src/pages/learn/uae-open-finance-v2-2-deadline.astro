@@ -110,7 +110,7 @@ const structuredData = v22StructuredData({ pageUrl, imageUrl, publisherUrl, publ
         <OperatorPointer
           heading={copy.sourceHeading}
           intro={copy.sourceIntro}
-          links={[{ label: copy.sourceLabel, href: copy.sourceUrl }]}
+          links={[{ label: copy.sourceLabel, href: copy.sourceUrl }, ...copy.moreSources]}
         />
         <aside class="newsletter-cta" aria-labelledby="newsletter-title">
           <h2 id="newsletter-title">{copy.newsletter.heading}</h2>

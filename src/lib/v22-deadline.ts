@@ -6,7 +6,8 @@
  * The later version says only that the date has passed. No public source says which institutions
  * met it, so neither does the page.
  *
- * Dates are taken from Roadmap v3.0 (published 25 March 2026) and nowhere else.
+ * Dates are taken from Roadmap v3.0 (published 25 March 2026) and nowhere else. The state of the
+ * standards after the deadline comes from Nebras's standards site, with the day it was checked.
  * https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap
  */
 export const V22_DEADLINE = {
@@ -19,6 +20,7 @@ export const V22_DEADLINE = {
     'Tier-1 production release, public go-live after buddy testing, and a V2.2 publication date that is still TBC.',
   sourceUrl: 'https://openfinanceuae.atlassian.net/wiki/spaces/OF/pages/6259008/Roadmap',
   sourceLabel: 'Roadmap v3.0, published 25 March 2026',
+  moreSources: [] as readonly { label: string; href: string }[],
   kicker: 'Learn / UAE Open Finance',
   lead: 'A bank, an insurer, a licensed app and a merchant are all waiting on one release. The roadmap already names when Tier-1 institutions must ship it, and when customers can use it. The standards themselves are still to be published.',
   story: [
@@ -117,11 +119,18 @@ export const V22_DEADLINE_PASSED: V22Copy = {
   ...V22_DEADLINE,
   searchDescription:
     'The Tier-1 production deadline has passed. Public go-live after buddy testing is next, and the V2.2 publication date is TBC in the roadmap.',
-  lead: 'The Tier-1 production deadline for V2.2 passed on 31 December 2026. The next date in the roadmap is the public go-live on 31 March 2027, when customers are meant to be able to use it. Roadmap v3.0 still lists the publication of the standards as TBC.',
+  moreSources: [
+    {
+      label: 'V2.2 release candidate, on the Nebras standards site',
+      href: 'https://nebras-open-finance.com/tech/tpp-standards/v2.2-rc2/banking/service-initiation/domestic-payments/multi-payments/variable-periodic-schedule/api-guide',
+    },
+  ],
+  lead: 'The Tier-1 production deadline for V2.2 passed on 31 December 2026 without a final V2.2 standard in the public sources we checked on 1 January 2027. The next date in the roadmap is the public go-live on 31 March 2027, when customers are meant to be able to use it.',
   story: [
     V22_DEADLINE.story[0],
     V22_DEADLINE.story[1],
-    'A TBC publication date in the roadmap sits next to a production deadline that has passed. The roadmap does not say which institutions met that deadline, and this page does not guess.',
+    'On 1 January 2027, the Nebras standards site offered V2.2 only as a release candidate, v2.2-rc2. It says the candidate "is not ratified and MUST NOT be used for production", and it lists V2.1 as the current version. The roadmap had not changed since 25 March 2026, and we found no public notice that moves the deadline.',
+    'The roadmap does not say which institutions met that deadline, and this page does not guess.',
   ],
   datesIntro:
     'For Tier-1 banks and insurers, the roadmap separates a production release from a public launch. The first date has passed. The second is still ahead.',
@@ -151,7 +160,11 @@ export const V22_DEADLINE_PASSED: V22Copy = {
     V22_DEADLINE.parties[2],
   ],
   faqs: [
-    V22_DEADLINE.faqs[0],
+    {
+      question: 'Is V2.2 published?',
+      answer:
+        'Only as a release candidate, v2.2-rc2, when we checked on 1 January 2027. Nebras says it must not be used for production, and V2.1 is the current version. Roadmap v3.0 lists the publication date of the final version as TBC.',
+    },
     {
       question: 'What happened on 31 December 2026?',
       answer:
@@ -159,6 +172,13 @@ export const V22_DEADLINE_PASSED: V22Copy = {
     },
     ...V22_DEADLINE.faqs.slice(2),
   ],
+  sourceHeading: 'Official sources',
+  sourceIntro:
+    'The dates come from the public roadmap, and the state of V2.2 from the Nebras standards site. This page does not add deadlines of its own.',
+  newsletter: {
+    ...V22_DEADLINE.newsletter,
+    body: 'The final V2.2 is still to come. The weekly briefing follows UAE Open Finance as the roadmap moves.',
+  },
   callout: {
     kicker: 'The next V2.2 date',
     body: 'For Tier-1 banks and insurers, the production release deadline passed on 31 December 2026. Public go\u2011live, after buddy testing, is 31 March 2027. The roadmap still lists the V2.2 publication date as TBC.',
