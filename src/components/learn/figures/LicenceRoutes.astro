@@ -1,0 +1,111 @@
+---
+/** The one question that decides which permission a company asks the CBUAE for. */
+---
+
+<figure class="routes">
+  <div class="question">
+    <p class="ask">Does the CBUAE already license your company as one of these?</p>
+    <ul>
+      <li>Bank</li>
+      <li>Finance company</li>
+      <li>Insurer</li>
+      <li>Insurance broker</li>
+      <li>Stored value facility</li>
+      <li>Retail payment service provider</li>
+    </ul>
+  </div>
+  <div class="answers">
+    <div class="route">
+      <p class="answer">Yes</p>
+      <p class="need">Written notice and approval</p>
+      <p>
+        You need no separate licence. Tell the CBUAE, and wait for its approval before you start.
+      </p>
+      <p>The CBUAE decides within 60 working days of your notice.</p>
+    </div>
+    <div class="route">
+      <p class="answer">No</p>
+      <p class="need">Open Finance Licence</p>
+      <p>You need it before you offer the service, even if you hold a different CBUAE licence.</p>
+      <p>The CBUAE decides within 60 working days of the day you meet all the conditions.</p>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .routes {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  p {
+    margin: 0;
+  }
+  .question {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--color-primary-100);
+  }
+  .ask,
+  .need {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--space-1) 2.75rem;
+    margin: var(--space-3) 0 0;
+    padding-inline-start: var(--space-5);
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+  /* The line that joins the question to each answer */
+  .route {
+    position: relative;
+    margin-top: var(--space-8);
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--color-soft);
+  }
+  .route::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--space-8));
+    left: calc(var(--space-5) + 1.5rem);
+    width: 2px;
+    height: var(--space-8);
+    background: var(--color-primary-400);
+  }
+  .answer {
+    position: absolute;
+    top: -1rem;
+    left: var(--space-5);
+    min-width: 3rem;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-primary-fill);
+    color: #fff;
+    font-weight: 600;
+    line-height: 2rem;
+    text-align: center;
+  }
+  .need + p,
+  .need + p + p {
+    margin-top: var(--space-2);
+  }
+  @media (max-width: 640px) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+    .answers {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+/** UK: every app joins every bank. UAE: everyone joins one hub. */
+const y = [40, 110, 180];
+const pairs = y.flatMap((from) => y.map((to) => ({ from, to })));
+const NODE = { width: 76, height: 40, rx: 8 };
+---
+
+<figure class="connections">
+  <div>
+    <p class="name">UK open banking</p>
+    <svg
+      class="uk"
+      viewBox="0 0 320 220"
+      role="img"
+      aria-label="Three apps and three banks. Each app has its own connection to each bank, nine in total."
+    >
+      {pairs.map(({ from, to }) => (
+        <line x1="78" y1={from} x2="242" y2={to} />
+      ))}
+      {y.map((cy) => (
+        <>
+          <rect x="2" y={cy - 20} {...NODE} />
+          <text x="40" y={cy + 5}>
+            App
+          </text>
+          <rect x="242" y={cy - 20} {...NODE} />
+          <text x="280" y={cy + 5}>
+            Bank
+          </text>
+        </>
+      ))}
+    </svg>
+    <p>Each app connects to every bank separately.</p>
+  </div>
+  <div>
+    <p class="name">UAE Open Finance</p>
+    <svg
+      class="uae"
+      viewBox="0 0 320 220"
+      role="img"
+      aria-label="Three apps, one API Hub, and two banks and an insurer. Each app and each institution has one connection, to the hub."
+    >
+      {y.map((cy) => (
+        <>
+          <line x1="78" y1={cy} x2="160" y2="110" />
+          <line x1="160" y1="110" x2="242" y2={cy} />
+          <rect x="2" y={cy - 20} {...NODE} />
+          <text x="40" y={cy + 5}>
+            App
+          </text>
+          <rect x="242" y={cy - 20} {...NODE} />
+          <text x="280" y={cy + 5}>
+            {cy === 180 ? 'Insurer' : 'Bank'}
+          </text>
+        </>
+      ))}
+      <rect class="hub" x="120" y="74" width="80" height="72" rx="12" />
+      <text class="hub-text" x="160" y="106">
+        API
+      </text>
+      <text class="hub-text" x="160" y="124">
+        Hub
+      </text>
+    </svg>
+    <p>Each app connects once, to the central API Hub.</p>
+  </div>
+</figure>
+
+<style>
+  .connections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+    margin: 0 0 var(--space-6);
+  }
+  p {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  .name {
+    margin: 0 0 var(--space-3);
+    font-weight: 600;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+  }
+  text {
+    fill: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;
+    text-anchor: middle;
+  }
+  line {
+    stroke-width: 2;
+  }
+  .uk line {
+    stroke: var(--color-accent-600);
+  }
+  .uk rect {
+    fill: var(--color-accent-200);
+  }
+  .uae line {
+    stroke: var(--color-primary-400);
+  }
+  .uae rect {
+    fill: var(--color-primary-100);
+  }
+  .uae .hub {
+    fill: var(--color-primary-fill);
+  }
+  .hub-text {
+    fill: #fff;
+    font-weight: 600;
+  }
+  @media (max-width: 560px) {
+    .connections {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/** Open banking drawn inside open finance. Amber is open banking, teal is open finance. */
+import GuideIcon from './GuideIcon.astro';
+
+const banking = [
+  { icon: 'account', label: 'Current accounts' },
+  { icon: 'savings', label: 'Easy-access savings' },
+  { icon: 'card', label: 'Credit cards' },
+  { icon: 'prepaid', label: 'Prepaid accounts' },
+] as const;
+const finance = [
+  { icon: 'loan', label: 'Personal loans' },
+  { icon: 'home', label: 'Mortgages' },
+  { icon: 'exchange', label: 'Foreign exchange' },
+  { icon: 'shield', label: 'Life and general insurance' },
+] as const;
+---
+
+<figure class="scope">
+  <div class="finance">
+    <p class="name">Open finance</p>
+    <div class="banking">
+      <p class="name">Open banking</p>
+      <ul>
+        {banking.map((item) => (
+          <li>
+            <GuideIcon name={item.icon} />
+            {item.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="more">
+      {finance.map((item) => (
+        <li>
+          <GuideIcon name={item.icon} />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  </div>
+</figure>
+
+<style>
+  .scope {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+  .name {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 600;
+  }
+  .finance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-6);
+    padding: var(--space-5);
+    border-radius: var(--radius-2xl);
+    background: var(--color-primary-100);
+  }
+  .finance > .name {
+    grid-column: 1 / -1;
+  }
+  .banking {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--color-accent-200);
+  }
+  ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .more {
+    align-content: end;
+    padding-block: var(--space-5);
+  }
+  li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  @media (max-width: 560px) {
+    .finance {
+      grid-template-columns: 1fr;
+      padding: var(--space-4);
+    }
+    .banking {
+      padding: var(--space-4);
+    }
+    .more {
+      padding: var(--space-5) var(--space-4) var(--space-1);
+    }
+  }
+</style>

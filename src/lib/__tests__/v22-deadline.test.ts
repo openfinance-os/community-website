@@ -16,6 +16,10 @@ const ALLOWED_TOKENS = [
   '31 Mar 2027',
   '25 March 2026',
   '25 Mar 2026',
+  // What the Nebras standards site showed, and the day it was checked.
+  'v2.2-rc2',
+  'V2.1',
+  '1 January 2027',
 ];
 
 function leftoverDigits(value: string): string[] {
@@ -48,7 +52,7 @@ function walkStrings(value: unknown, path: string, hits: string[]): void {
 }
 
 describe('V2.2 deadline explainer facts', () => {
-  it('uses only the roadmap dates and version labels', () => {
+  it('uses only the sourced dates and version labels', () => {
     const hits: string[] = [];
     walkStrings(V22_DEADLINE, 'copy', hits);
     walkStrings(V22_DEADLINE_PASSED, 'passed', hits);
@@ -71,6 +75,9 @@ describe('V2.2 deadline explainer facts', () => {
     expect(blob).not.toContain('production release is 31 December 2026');
     expect(blob).not.toMatch(/(have|has) (all )?(met|released|gone live)/);
     expect(blob).toContain('passed on 31 December 2026');
+    // A statement about the state of the standards always carries the day it was checked.
+    expect(blob).toContain('v2.2-rc2');
+    expect(blob).toContain('checked on 1 January 2027');
     // The page title and its social card are shared, so links and the image stay valid.
     expect(V22_DEADLINE_PASSED.title).toBe(V22_DEADLINE.title);
     expect(V22_DEADLINE_PASSED.path).toBe(V22_DEADLINE.path);

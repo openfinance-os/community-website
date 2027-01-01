@@ -1,0 +1,88 @@
+---
+/** What sits on each side of the sandbox MCP server. */
+import GuideIcon from './GuideIcon.astro';
+---
+
+<figure class="flow">
+  <div class="node">
+    <GuideIcon name="chat" size={28} />
+    <p class="name">Your AI assistant</p>
+    <p>Claude, ChatGPT or your own agent</p>
+  </div>
+  <div class="node server">
+    <GuideIcon name="server" size={28} />
+    <p class="name">MCP server</p>
+    <p>Turns a question into read-only data requests</p>
+  </div>
+  <div class="node">
+    <GuideIcon name="people" size={28} />
+    <p class="name">38 fictional customers</p>
+    <p>Bank and insurance data, and no real people</p>
+  </div>
+</figure>
+
+<style>
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+    margin: var(--space-8) 0 0;
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+  .node {
+    position: relative;
+    padding: var(--space-5) var(--space-4);
+    border-radius: var(--radius-xl);
+    background: var(--color-primary-100);
+  }
+  .server {
+    background: var(--color-primary-fill);
+    color: #fff;
+  }
+  p {
+    margin: 0;
+  }
+  .name {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .node + .node::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--space-8);
+    height: 2px;
+    background: var(--color-primary-400);
+  }
+  @media (max-width: 640px) {
+    .flow {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .node {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-4);
+      padding: var(--space-4);
+    }
+    .node > :global(svg) {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+    .name {
+      margin-top: 0;
+    }
+    .node + .node::before {
+      top: auto;
+      right: auto;
+      bottom: 100%;
+      left: calc(var(--space-4) + 13px);
+      width: 2px;
+      height: var(--space-6);
+    }
+  }
+</style>
