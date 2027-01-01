@@ -1,31 +1,64 @@
 ---
 /** Permission and certification run side by side, and both must finish before production. */
+const TEXT = {
+  en: {
+    label: 'The path to go-live',
+    together: 'At the same time',
+    permission: ['CBUAE', 'Licence or approval', 'Up to 60 working days'],
+    certification: [
+      'Nebras',
+      'Four certifications',
+      'Functional, user experience, FAPI and security',
+    ],
+    trial: [
+      'With partner banks',
+      'Prove it in production',
+      'Two weeks to a month, test users only',
+    ],
+    live: ['All customers', 'Go live', 'After Nebras approves the trial'],
+  },
+  ar: {
+    label: 'الطريق إلى الإطلاق',
+    together: 'في الوقت نفسه',
+    permission: ['المصرف المركزي', 'الترخيص أو الموافقة', 'مدة لا تتجاوز 60 يوم عمل'],
+    certification: ['نبراس', 'أربعة اعتمادات', 'الوظائف وتجربة المستخدم وFAPI والأمن'],
+    trial: [
+      'مع بنوك شريكة',
+      'التجربة في بيئة الإنتاج',
+      'من أسبوعين إلى شهر، مع مستخدمي اختبار فقط',
+    ],
+    live: ['جميع العملاء', 'الإطلاق', 'بعد أن توافق نبراس على نتائج التجربة'],
+  },
+} as const;
+
+interface Props {
+  lang?: keyof typeof TEXT;
+}
+const text = TEXT[Astro.props.lang ?? 'en'];
+const stages = [
+  { content: text.trial, class: 'next' },
+  { content: text.live, class: 'next live' },
+];
 ---
 
-<figure class="path" aria-label="The path to go-live">
+<figure class="path" aria-label={text.label}>
   <div class="together">
-    <p class="when">At the same time</p>
-    <div class="stage">
-      <p class="who">CBUAE</p>
-      <p class="what">Licence or approval</p>
-      <p>Up to 60 working days</p>
+    <p class="when">{text.together}</p>
+    {[text.permission, text.certification].map(([who, what, detail]) => (
+      <div class="stage">
+        <p class="who">{who}</p>
+        <p class="what">{what}</p>
+        <p>{detail}</p>
+      </div>
+    ))}
+  </div>
+  {stages.map(({ content: [who, what, detail], class: name }) => (
+    <div class={`stage ${name}`}>
+      <p class="who">{who}</p>
+      <p class="what">{what}</p>
+      <p>{detail}</p>
     </div>
-    <div class="stage">
-      <p class="who">Nebras</p>
-      <p class="what">Four certifications</p>
-      <p>Functional, user experience, FAPI and security</p>
-    </div>
-  </div>
-  <div class="stage next">
-    <p class="who">With partner banks</p>
-    <p class="what">Prove it in production</p>
-    <p>Two weeks to a month, test users only</p>
-  </div>
-  <div class="stage next live">
-    <p class="who">All customers</p>
-    <p class="what">Go live</p>
-    <p>After Nebras approves the trial</p>
-  </div>
+  ))}
 </figure>
 
 <style>
@@ -72,7 +105,7 @@
     content: '';
     position: absolute;
     top: 50%;
-    right: 100%;
+    inset-inline-end: 100%;
     width: var(--space-8);
     height: 2px;
     background: var(--color-primary-400);
@@ -84,7 +117,7 @@
     }
     .next::before {
       top: auto;
-      right: auto;
+      inset-inline-end: auto;
       bottom: 100%;
       left: 50%;
       width: 2px;

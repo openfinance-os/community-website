@@ -2,123 +2,179 @@
 import PageUpdated from '@components/learn/PageUpdated.astro';
 import PageLayout from '@layouts/PageLayout.astro';
 import OperatorPointer from '@components/learn/OperatorPointer.astro';
+import GuideArticle from '@components/learn/GuideArticle.astro';
+import LicenceRoutes from '@components/learn/figures/LicenceRoutes.astro';
+import GoLivePath from '@components/learn/figures/GoLivePath.astro';
 import { arabicPointer } from '@lib/i18n';
+import { guideSchema } from '@lib/guide-schema';
+
+// The regulatory terms follow the official Arabic text of Circular 3/2025.
+const REGULATION = 'https://rulebook.centralbank.ae/ar/entiresection/5641';
+const CERTIFICATION =
+  'https://nebras-open-finance.com/tech/tpp-standards/production/testing-certification/overview';
+const LIVE_PROVING = 'https://nebras-open-finance.com/tech/tpp-standards/production/live-proving';
+
+const title = 'كيف تصبح مزوّد خدمة طرف ثالث (TPP) في الإمارات: الترخيص والخطوات';
+const description =
+  'ما يفعله مزوّد خدمة الطرف الثالث في التمويل المفتوح بالإمارات، ومن يحتاج إلى ترخيص، ورأس المال والتأمين المطلوبان، والخطوات من تقديم الطلب إلى الإطلاق.';
 ---
 
 <PageLayout
-  title="مزوّد خدمة الطرف الثالث (TPP)"
-  description="ما يفعله مزوّد خدمة الطرف الثالث عبر مركز واجهات برمجة التطبيقات في الإمارات، وأين تجد إرشادات المشاركة والتكامل."
+  title={title}
+  description={description}
+  type="article"
+  modifiedTime="2027-01-01"
+  articleSchema={guideSchema({
+    title,
+    description,
+    path: '/ar/learn/tpp-guide/',
+    updated: '2027-01-01',
+    site: Astro.site,
+    lang: 'ar',
+  })}
 >
-  <div class="guide-page">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="مسار التنقل">
-        <a href="/ar/learn/">تعلّم</a>
-        <span>/</span>
-        <span>مزوّد خدمة الطرف الثالث</span>
-      </nav>
+  <GuideArticle
+    lang="ar"
+    heading="كيف تصبح مزوّد خدمة طرف ثالث في الإمارات"
+    answer="تحتاج إلى إذن من مصرف الإمارات العربية المتحدة المركزي، وأربعة اعتمادات تقنية، وتجربة تحت الإشراف في بيئة الإنتاج. تتقدّم معظم الشركات بطلب للحصول على ترخيص التمويل المفتوح. أما البنوك وشركات التأمين وبعض الجهات الأخرى التي رخّصها المصرف المركزي من قبل، فتطلب موافقته بدلاً من ذلك."
+    crumbs={[{ label: 'تعلّم', href: '/ar/learn/' }, { label: 'مزوّد خدمة الطرف الثالث' }]}
+  >
+    <PageUpdated slot="updated" date="2027-01-01" lang="ar" />
 
-      <header class="page-intro page-header">
-        <h1>ما هو مزوّد خدمة الطرف الثالث؟</h1>
-        <PageUpdated date="2026-11-28" lang="ar" />
-        <p class="subtitle">شرح مبسّط، مع روابط إلى الوثائق الرسمية والمراجع التقنية المجتمعية.</p>
-      </header>
+    <section aria-labelledby="what">
+      <h2 id="what">ما الذي يفعله مزوّد خدمة الطرف الثالث؟</h2>
+      <p>
+        <strong>مزوّد خدمة الطرف الثالث (TPP)</strong> جهة تستخدم خدمات التمويل المفتوح عبر مركز
+        واجهات برمجة التطبيقات المركزي (API Hub). وبعد الحصول على موافقة العميل المطلوبة، يمكنه
+        قراءة البيانات المالية أو بدء المدفوعات. وتدعم هذه القدرات تطبيقات إدارة الميزانية، والدفع
+        المباشر من الحساب المصرفي عند الشراء، وتجميع الحسابات، والإقراض المبني على التدفقات النقدية.
+        ويمكن للبنك أو شركة التأمين العمل أيضاً بصفة مزوّد طرف ثالث متى سمحت بذلك الصلاحيات والترخيص.
+      </p>
+    </section>
 
-      <section class="concept">
-        <p>
-          <strong>مزوّد خدمة الطرف الثالث (TPP)</strong> جهة تستخدم خدمات التمويل المفتوح عبر مركز
-          واجهات برمجة التطبيقات المركزي (API Hub). وبعد الحصول على موافقة العميل المطلوبة، يمكنه
-          قراءة البيانات المالية أو بدء المدفوعات. وتدعم هذه القدرات تطبيقات إدارة الميزانية، والدفع
-          المباشر من الحساب المصرفي عند الشراء، وتجميع الحسابات، والإقراض المبني على التدفقات
-          النقدية. ويمكن للمؤسسة المالية المرخّصة (LFI) أن تعمل أيضاً بصفة مزوّد طرف ثالث متى سمحت بذلك
-          صلاحياتها وترخيصها.
-        </p>
-        <p>
-          في الإمارات، يسجّل مزوّدو خدمات الطرف الثالث في دليل إطار الثقة، ويحصلون على الاعتماد، ثم
-          يتكاملون عبر مركز واجهات برمجة التطبيقات المركزي. ومن الأدوار المعلنة في الدليل:
-          <strong>BDSP</strong> (مزوّد مشاركة البيانات المصرفية)، و<strong>BSIP</strong> (مزوّد بدء
-          الخدمات المصرفية)، و<strong>ISP</strong> (مزوّد خدمات التأمين). تصف هذه الأدوار صلاحيات،
-          وليست تصنيفاً لترخيص المزوّد. ويسجّل
-          <a href="/observatory" hreflang="en">
-            المرصد
-          </a>{' '}
-          (بالإنجليزية) ما نرصده من تسجيلات وموارد منشورة في الدليل، ولا يتحقق من أن المزوّد مرخّص
-          لخدمة بعينها أو أنه يستخدم واجهة برمجية فعلياً.
-        </p>
-      </section>
+    <section aria-labelledby="licence">
+      <h2 id="licence">هل تحتاج إلى ترخيص؟</h2>
+      <LicenceRoutes lang="ar" />
+      <p>
+        إذا انقضت مدة 60 يوم عمل من دون رد، فيُعدّ الطلب مرفوضاً. ترد القواعد في المادة 2 للترخيص، وفي
+        المادة 3 للإشعار.
+      </p>
+    </section>
 
-      <OperatorPointer
-        {...arabicPointer}
-        intro="راجع متطلبات المشاركة الرسمية قبل التخطيط للتكامل. ويقدّم موقع المعايير المجتمعي أدلة تقنية ومراجع للمواصفات (بالإنجليزية):"
-        links={[
-          {
-            label: 'وثائق التمويل المفتوح الرسمية',
-            href: 'https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview',
-          },
-          {
-            label: 'معايير مزوّدي خدمات الطرف الثالث — مرجع مجتمعي',
-            href: 'https://nebras-open-finance.com/tech/tpp-standards',
-          },
-          {
-            label: 'الاختبار والاعتماد — مرجع مجتمعي',
-            href: 'https://nebras-open-finance.com/tech/tpp-standards/production/testing-certification/overview',
-          },
-          {
-            label: 'مواصفات واجهات برمجة التطبيقات — مرجع مجتمعي',
-            href: 'https://nebras-open-finance.com/tech/api-specs/',
-          },
-        ]}
-      />
-    </div>
-  </div>
+    <section aria-labelledby="requirements">
+      <h2 id="requirements">متطلبات ترخيص التمويل المفتوح</h2>
+      <ul>
+        <li>
+          <strong>شركة في الإمارات:</strong> يجب أن تكون الشركة مقدّمة الطلب مؤسَّسة في الدولة (المادة
+          1).
+        </li>
+        <li>
+          <strong>رأس المال:</strong> 1,000,000 درهم على الأقل. وللمصرف المركزي أن يطلب أكثر (المادة
+          6).
+        </li>
+        <li>
+          <strong>تأمين التعويض المهني:</strong> 5,000,000 درهم على الأقل للمطالبة الواحدة. ويجب ألا
+          يقل الإجمالي السنوي عن 5,000,000 درهم أو نصف دخلك السنوي من خدمات التمويل المفتوح، أيهما
+          أعلى (المادة 9).
+        </li>
+        <li>
+          <strong>الشكل القانوني ومتطلبات الجدارة والنزاهة:</strong> يجب أن تستوفيها عند تقديم الطلب
+          (المادة 2).
+        </li>
+      </ul>
+      <p>
+        لا يسمح لك الترخيص بالاحتفاظ بأموال العملاء أو تحويلها، أو تقديم المشورة بشأن حساب أو منتج
+        معيّن، أو تلقّي رسوم أو عمولة من مزوّد المنتج، أو ممارسة وساطة التأمين، أو معالجة البيانات
+        الحسّاسة (المادة 4). ولا ينطبق القيد إذا كان لديك أيضاً الترخيص الذي يتطلبه النشاط من المصرف
+        المركزي. النص الكامل في <a href={REGULATION}>نظام التمويل المفتوح، التعميم 3/2025</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="steps">
+      <h2 id="steps">الخطوات من الفكرة إلى الإطلاق</h2>
+      <GoLivePath lang="ar" />
+      <ol class="steps">
+        <li>
+          <h3>اختر خدماتك</h3>
+          <p>
+            تحدّد في طلبك هل تريد مشاركة البيانات، أو بدء الخدمة (مثل بدء المدفوعات)، أو كليهما.
+            وتغيير اختيارك لاحقاً يعني تقديم طلب جديد (المادة 2).
+          </p>
+        </li>
+        <li>
+          <h3>تواصل مع المصرف المركزي</h3>
+          <p>اسأل عن المتطلبات التي تنطبق على خدمتك، ثم قدّم طلب الترخيص أو أرسل إشعارك الكتابي.</p>
+        </li>
+        <li>
+          <h3>ابنِ واختبر أثناء الانتظار</h3>
+          <p>
+            يمكنك العمل على الاعتماد بينما يراجع المصرف المركزي طلبك. ولاستكشاف البيانات أولاً،
+            استخدم <a href="/data-sandbox/">بيئة البيانات التجريبية</a> (بالإنجليزية). عملاؤها
+            خياليون، ولا تحتاج إلى ترخيص لاستخدامها.
+          </p>
+        </li>
+        <li>
+          <h3>احصل على الاعتمادات الأربعة</h3>
+          <p>
+            ترسل الأدلة إلى نبراس، مشغّل مركز واجهات برمجة التطبيقات، في أربعة مجالات: الوظائف،
+            وتجربة المستخدم، ونتائج مجموعة اختبارات FAPI من مؤسسة OpenID، والأمن. وتجد الأدلة
+            المطلوبة لكل مجال في <a href={CERTIFICATION}>نظرة عامة على الاعتماد</a> (بالإنجليزية).
+          </p>
+        </li>
+        <li>
+          <h3>جرّب الخدمة في بيئة الإنتاج</h3>
+          <p>
+            تختبر مع عدد قليل من البنوك الشريكة ومع مستخدمي اختبار فقط. توقّع أن يستغرق ذلك{' '}
+            <a href={LIVE_PROVING}>من أسبوعين إلى شهر</a>. ولا تُطبَّق رسوم التمويل المفتوح في هذه
+            المرحلة.
+          </p>
+        </li>
+        <li>
+          <h3>احصل على الموافقة على الإطلاق</h3>
+          <p>
+            تراجع نبراس نتائج التجربة. وبعد الموافقة يمكنك خدمة جميع العملاء والعمل مع كل بنك في
+            بيئة الإنتاج، لكن كل بنك جديد يحتاج إلى فحوصه الخاصة.
+          </p>
+        </li>
+      </ol>
+      <p>
+        يتطلب الوصول إلى بيئة الإنتاج ترخيصاً مؤكَّداً من المصرف المركزي واعتماداً من نبراس معاً. ولا يغني
+        أحدهما عن الآخر.
+      </p>
+    </section>
+
+    <section aria-labelledby="directory">
+      <h2 id="directory">كيف يظهر المزوّدون في الدليل</h2>
+      <p>
+        يسجّل مزوّدو خدمات الطرف الثالث في دليل إطار الثقة بدور واحد أو أكثر:
+        <strong>BDSP</strong> (مزوّد مشاركة البيانات المصرفية)، و<strong>BSIP</strong> (مزوّد بدء
+        الخدمات المصرفية)، و<strong>ISP</strong> (مزوّد خدمات التأمين). تصف هذه الأدوار صلاحيات،
+        وليست نوعاً من التراخيص. وتعرض <a href="/observatory/participants/">قائمة المشاركين</a>{' '}
+        (بالإنجليزية) الجهات المسجّلة، ولا تتحقق من أن المزوّد مرخّص لخدمة بعينها.
+      </p>
+    </section>
+
+    <OperatorPointer
+      {...arabicPointer}
+      intro="هذا الدليل ملخّص، وليس مشورة قانونية. تأكّد من متطلبات خدمتك لدى المصرف المركزي. ويقدّم موقع المعايير المجتمعي أدلة تقنية (بالإنجليزية):"
+      links={[
+        {
+          label: 'وثائق التمويل المفتوح الرسمية',
+          href: 'https://openfinanceuae.atlassian.net/wiki/spaces/OF/overview',
+        },
+        {
+          label: 'معايير مزوّدي خدمات الطرف الثالث — مرجع مجتمعي',
+          href: 'https://nebras-open-finance.com/tech/tpp-standards',
+        },
+        {
+          label: 'الاختبار والاعتماد — مرجع مجتمعي',
+          href: 'https://nebras-open-finance.com/tech/tpp-standards/production/testing-certification/overview',
+        },
+        {
+          label: 'مواصفات واجهات برمجة التطبيقات — مرجع مجتمعي',
+          href: 'https://nebras-open-finance.com/tech/api-specs/',
+        },
+      ]}
+    />
+  </GuideArticle>
 </PageLayout>
-
-<style>
-  .guide-page {
-    padding: var(--space-12) var(--space-4) var(--space-16);
-  }
-  .container {
-    max-width: 760px;
-    margin: 0 auto;
-    padding-inline: 0;
-  }
-  .breadcrumb {
-    min-width: 0;
-    display: flex;
-    gap: var(--space-2);
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-4);
-  }
-  .breadcrumb a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-  .breadcrumb a:hover {
-    color: var(--color-brand-ink);
-  }
-  .page-header h1 {
-    font-family: var(--font-display);
-    font-size: var(--text-title);
-    font-weight: 500;
-    margin: 0 0 var(--space-2);
-    color: var(--color-text);
-    letter-spacing: -0.02em;
-  }
-  .subtitle {
-    margin: 0 0 var(--space-8);
-    color: var(--color-text-secondary);
-    font-size: var(--text-md);
-  }
-  .concept p {
-    color: var(--color-text);
-    font-size: var(--text-md);
-    line-height: 1.7;
-    margin: 0 0 var(--space-4);
-  }
-  .concept strong {
-    color: var(--color-text);
-  }
-  :global([data-theme='dark']) .concept p {
-    color: var(--color-text-secondary);
-  }
-</style>

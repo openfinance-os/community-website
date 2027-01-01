@@ -10,14 +10,15 @@ interface Props {
   heading: string;
   answer: string;
   crumbs: { label: string; href?: string }[];
+  lang?: 'en' | 'ar';
 }
 
-const { heading, answer, crumbs } = Astro.props;
+const { heading, answer, crumbs, lang = 'en' } = Astro.props;
 ---
 
 <div class="guide-page">
-  <article class="guide">
-    <Breadcrumb items={crumbs} />
+  <article class="guide" lang={lang}>
+    <Breadcrumb items={crumbs} lang={lang} />
     <header class="page-intro">
       <h1>{heading}</h1>
       <slot name="updated" />
@@ -45,6 +46,11 @@ const { heading, answer, crumbs } = Astro.props;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
+  }
+  /* Tighter letters break the joins in Arabic script. */
+  .guide:lang(ar) h1 {
+    letter-spacing: 0;
+    line-height: 1.4;
   }
   .answer {
     margin: var(--space-4) 0 0;
