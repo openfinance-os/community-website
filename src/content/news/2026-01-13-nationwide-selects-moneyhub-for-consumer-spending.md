@@ -1,13 +1,13 @@
 ---
 title: "Nationwide Selects Moneyhub for Consumer Spending Insights"
 date: 2026-01-13
-type: official
+type: milestone
 region: global
 country: GB
-author: Finovate
-source: https://finovate.com/nationwide-selects-moneyhub-for-consumer-spending-insights/
-description: "UK financial services company Nationwide has selected open data platform&#160;Moneyhub&#160;to help categorize, enrich, and better understand consumer transaction data. Nationwide will leverage Moneyhub’s AI-driven Categorization and Enrichment engine to analyze consumer transactions made on card..."
+author: Moneyhub
+source: https://moneyhub.com/press-releases/nationwide-building-society-selects-moneyhub-as-its-data-enrichment-and-categorisation-partner/
+description: "Nationwide chose Moneyhub's AI-driven categorisation and enrichment engine to analyse its 16 million customers' transactions, from card payments to direct debits. Customers will see richer details such as merchant identification and payment location, to help them manage their money and spot fraud."
 external: true
 ---
 
-UK financial services company Nationwide has selected open data platform&#160;Moneyhub&#160;to help categorize, enrich, and better understand consumer transaction data. Nationwide will leverage Moneyhub’s AI-driven Categorization and Enrichment engine to analyze consumer transactions made on card...
+Nationwide chose Moneyhub's AI-driven categorisation and enrichment engine to analyse its 16 million customers' transactions, from card payments to direct debits. Customers will see richer details such as merchant identification and payment location, to help them manage their money and spot fraud.

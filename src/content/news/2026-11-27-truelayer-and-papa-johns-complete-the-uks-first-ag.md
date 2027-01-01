@@ -1,6 +1,6 @@
 ---
 title: "TrueLayer and Papa Johns complete the UK's first agentic Pay by Bank payment"
-date: 2026-11-27
+date: 2026-12-02
 type: global
 region: global
 topics: ["agentic"]
