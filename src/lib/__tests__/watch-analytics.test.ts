@@ -136,6 +136,21 @@ describe('standalone Watcher analytics', () => {
     expect(b.globals.posthog).toHaveLength(0);
   });
 
+  it('sends nothing from a device that was left out on /privacy', () => {
+    const b = browser('openfinance-os.org', '/learn/');
+    const stored: Record<string, string> = { 'do-not-count': '1' };
+    b.globals.localStorage = { getItem: (key: string) => stored[key] ?? null };
+    b.run();
+    expect(b.globals.posthog).toBeUndefined();
+
+    delete stored['do-not-count'];
+    b.run();
+    const { before_send } = b.globals.posthog._i[0][1];
+    expect(before_send({ properties: {} })).not.toBeNull();
+    stored['do-not-count'] = '1';
+    expect(before_send({ properties: {} })).toBeNull();
+  });
+
   it('adds the country from Cloudflare, and still loads when there is no answer', async () => {
     const seen = async (fetchStub?: () => Promise<Response>) => {
       const b = browser('openfinance-os.org', '/learn/');
