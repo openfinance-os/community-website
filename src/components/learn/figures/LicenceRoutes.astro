@@ -1,34 +1,85 @@
 ---
-/** The one question that decides which permission a company asks the CBUAE for. */
+/**
+ * The one question that decides which permission a company asks the CBUAE for.
+ * The Arabic terms follow the official Arabic text of Circular 3/2025.
+ */
+const TEXT = {
+  en: {
+    question: 'Does the CBUAE already license your company as one of these?',
+    kinds: [
+      'Bank',
+      'Finance company',
+      'Insurer',
+      'Insurance broker',
+      'Stored value facility',
+      'Retail payment service provider',
+    ],
+    routes: [
+      {
+        answer: 'Yes',
+        need: 'Written notice and approval',
+        rule: 'You need no separate licence. Tell the CBUAE, and wait for its approval before you start.',
+        time: 'The CBUAE decides within 60 working days of your notice.',
+      },
+      {
+        answer: 'No',
+        need: 'Open Finance Licence',
+        rule: 'You need it before you offer the service, even if you hold a different CBUAE licence.',
+        time: 'The CBUAE decides within 60 working days of the day you meet all the conditions.',
+      },
+    ],
+  },
+  ar: {
+    question: 'هل رخّص المصرف المركزي شركتك بالفعل بوصفها إحدى هذه الجهات؟',
+    kinds: [
+      'بنك',
+      'شركة تمويل',
+      'شركة تأمين',
+      'وسيط تأمين',
+      'مزوّد تسهيلات القيم المخزّنة',
+      'مزوّد خدمات الدفع بالتجزئة',
+    ],
+    routes: [
+      {
+        answer: 'نعم',
+        need: 'إشعار كتابي وموافقة',
+        rule: 'لا تحتاج إلى ترخيص منفصل. أرسل إشعاراً إلى المصرف المركزي، وانتظر موافقته قبل أن تبدأ.',
+        time: 'يصدر المصرف المركزي قراره خلال 60 يوم عمل من تاريخ الإشعار.',
+      },
+      {
+        answer: 'لا',
+        need: 'ترخيص التمويل المفتوح',
+        rule: 'تحتاج إليه قبل تقديم الخدمة، حتى لو كان لديك ترخيص آخر من المصرف المركزي.',
+        time: 'يصدر المصرف المركزي قراره خلال 60 يوم عمل من تاريخ استيفائك جميع الشروط.',
+      },
+    ],
+  },
+} as const;
+
+interface Props {
+  lang?: keyof typeof TEXT;
+}
+const text = TEXT[Astro.props.lang ?? 'en'];
 ---
 
 <figure class="routes">
   <div class="question">
-    <p class="ask">Does the CBUAE already license your company as one of these?</p>
+    <p class="ask">{text.question}</p>
     <ul>
-      <li>Bank</li>
-      <li>Finance company</li>
-      <li>Insurer</li>
-      <li>Insurance broker</li>
-      <li>Stored value facility</li>
-      <li>Retail payment service provider</li>
+      {text.kinds.map((kind) => (
+        <li>{kind}</li>
+      ))}
     </ul>
   </div>
   <div class="answers">
-    <div class="route">
-      <p class="answer">Yes</p>
-      <p class="need">Written notice and approval</p>
-      <p>
-        You need no separate licence. Tell the CBUAE, and wait for its approval before you start.
-      </p>
-      <p>The CBUAE decides within 60 working days of your notice.</p>
-    </div>
-    <div class="route">
-      <p class="answer">No</p>
-      <p class="need">Open Finance Licence</p>
-      <p>You need it before you offer the service, even if you hold a different CBUAE licence.</p>
-      <p>The CBUAE decides within 60 working days of the day you meet all the conditions.</p>
-    </div>
+    {text.routes.map((route) => (
+      <div class="route">
+        <p class="answer">{route.answer}</p>
+        <p class="need">{route.need}</p>
+        <p>{route.rule}</p>
+        <p>{route.time}</p>
+      </div>
+    ))}
   </div>
 </figure>
 
@@ -77,7 +128,7 @@
     content: '';
     position: absolute;
     top: calc(-1 * var(--space-8));
-    left: calc(var(--space-5) + 1.5rem);
+    inset-inline-start: calc(var(--space-5) + 1.5rem);
     width: 2px;
     height: var(--space-8);
     background: var(--color-primary-400);
@@ -85,7 +136,7 @@
   .answer {
     position: absolute;
     top: -1rem;
-    left: var(--space-5);
+    inset-inline-start: var(--space-5);
     min-width: 3rem;
     padding: 0 var(--space-3);
     border-radius: var(--radius-full);

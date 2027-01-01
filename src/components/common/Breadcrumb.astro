@@ -6,12 +6,17 @@ export interface BreadcrumbItem {
 
 interface Props {
   items: BreadcrumbItem[];
+  lang?: 'en' | 'ar';
 }
 
-const { items } = Astro.props;
+const { items, lang = 'en' } = Astro.props;
+const text =
+  lang === 'ar'
+    ? { label: 'مسار التنقل', home: 'الرئيسية', href: '/ar/' }
+    : { label: 'Breadcrumb', home: 'Home', href: '/' };
 ---
 
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label={text.label}>
   <ol class="breadcrumb-list" itemscope itemtype="https://schema.org/BreadcrumbList">
     <li
       class="breadcrumb-item"
@@ -19,7 +24,7 @@ const { items } = Astro.props;
       itemscope
       itemtype="https://schema.org/ListItem"
     >
-      <a href="/" itemprop="item">
+      <a href={text.href} itemprop="item">
         <svg
           width="16"
           height="16"
@@ -33,7 +38,7 @@ const { items } = Astro.props;
           <polyline points="9 22 9 12 15 12 15 22"></polyline>
         </svg>
         <span itemprop="name" class="sr-only">
-          Home
+          {text.home}
         </span>
       </a>
       <meta itemprop="position" content="1" />
@@ -119,6 +124,9 @@ const { items } = Astro.props;
   .breadcrumb-separator {
     color: var(--color-text-secondary);
     flex-shrink: 0;
+  }
+  .breadcrumb:dir(rtl) .breadcrumb-separator {
+    transform: scaleX(-1);
   }
 
   /* Dark mode */
