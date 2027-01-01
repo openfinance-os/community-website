@@ -4,6 +4,15 @@
   if (!['openfinance-os.org', 'www.openfinance-os.org'].includes(window.location.hostname)) return;
   // The editable worksheet must not load autocapture, replay, or page analytics.
   if (/^\/learn\/readiness\/?$/.test(window.location.pathname)) return;
+  // Set by the button on /privacy. Browsers that block storage are counted as usual.
+  const leftOut = () => {
+    try {
+      return window.localStorage.getItem('do-not-count') === '1';
+    } catch {
+      return false;
+    }
+  };
+  if (leftOut()) return;
   window.__analyticsInitialized = window.__analyticsInitialized || {};
   if (window.__analyticsInitialized.productionPostHog) return;
   window.__analyticsInitialized.productionPostHog = true;
@@ -98,7 +107,9 @@
     disable_surveys: true,
     respect_dnt: true,
     before_send: (event) =>
-      event && { ...event, properties: { ...event.properties, ...country } },
+      event && !leftOut()
+        ? { ...event, properties: { ...event.properties, ...country } }
+        : null,
     ...(isWatcher
       ? {
           capture_pageview: true,

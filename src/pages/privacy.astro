@@ -1,8 +1,8 @@
 ---
 import PageLayout from '@layouts/PageLayout.astro';
 
-const lastUpdated = '2026-12-31';
-const lastUpdatedLabel = '31 December 2026';
+const lastUpdated = '2027-01-01';
+const lastUpdatedLabel = '1 January 2027';
 ---
 
 <PageLayout
@@ -70,6 +70,16 @@ const lastUpdatedLabel = '31 December 2026';
           Turn on Do Not Track in your browser and the site stops sending analytics. Content
           blockers that block PostHog work too. The site works the same either way.
         </p>
+        <p>
+          You can also press the button below. PostHog then records nothing from this browser on
+          this site. Cloudflare still counts page views.
+        </p>
+        <div class="count-choice">
+          <button type="button" id="count-device" hidden>
+            Stop counting this device
+          </button>
+          <span role="status" id="count-status"></span>
+        </div>
       </section>
 
       <section class="privacy-section" aria-labelledby="newsletter-title">
@@ -89,6 +99,10 @@ const lastUpdatedLabel = '31 December 2026';
         <h2 id="browser-title">What stays in your browser</h2>
         <ul>
           <li>Your light or dark theme choice, kept in local storage until you clear it.</li>
+          <li>
+            Your choice not to be counted, if you made one above, kept in local storage until you
+            bring it back or clear it.
+          </li>
           <li>
             The campaign link and referring site for the current visit, kept in session storage and
             deleted when you close the tab.
@@ -135,6 +149,11 @@ const lastUpdatedLabel = '31 December 2026';
     </article>
   </div>
 </PageLayout>
+
+<script>
+  import { initCountDevice } from '../scripts/count-device';
+  initCountDevice();
+</script>
 
 <style>
   .privacy-page {
@@ -192,6 +211,28 @@ const lastUpdatedLabel = '31 December 2026';
   .privacy-section ul {
     margin: 0 0 var(--space-4);
     padding-left: var(--space-5);
+  }
+  .count-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    color: var(--color-text-secondary);
+  }
+  .count-choice button {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-text-secondary);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .count-choice button:hover {
+    border-color: var(--color-text);
   }
   .privacy-section a {
     text-decoration: underline;
